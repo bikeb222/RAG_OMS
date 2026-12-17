@@ -1,0 +1,314 @@
+[
+  {
+    "id": "po-open",
+    "question": "采购单 00001234 还有哪些商品没到货？",
+    "topic": "po.open_lines",
+    "expect": {
+      "status": "answered",
+      "intent": "po.open_lines",
+      "parameters": [
+        "00001234"
+      ],
+      "rows": [
+        {
+          "line_no": 1,
+          "item": "DEMO-01",
+          "unit": "PC",
+          "open_qty": 7.5
+        },
+        {
+          "line_no": 4,
+          "item": "DEMO-04",
+          "unit": "CS",
+          "open_qty": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "po-leading-zero",
+    "question": "open lines for PO 1234",
+    "topic": "po.open_lines",
+    "expect": {
+      "status": "answered",
+      "intent": "po.open_lines",
+      "parameters": [
+        "1234"
+      ],
+      "rows": [
+        {
+          "po_number": "1234",
+          "item": "OTHER-PO",
+          "open_qty": 99
+        }
+      ]
+    }
+  },
+  {
+    "id": "po-none",
+    "question": "请列出采购订单 00000000 的未收齐明细",
+    "topic": "po.open_lines",
+    "expect": {
+      "status": "answered",
+      "intent": "po.open_lines",
+      "parameters": [
+        "00000000"
+      ],
+      "rows": []
+    }
+  },
+  {
+    "id": "receipts",
+    "question": "收货批次 7001 有哪些商品？",
+    "topic": "receiving.batch",
+    "expect": {
+      "status": "answered",
+      "intent": "receiving.batch",
+      "parameters": [
+        7001
+      ],
+      "rows": [
+        {
+          "po_number": "00001234",
+          "item": "DEMO-01",
+          "warehouse": "1",
+          "unit": "PC",
+          "received_qty": 4
+        },
+        {
+          "po_number": "00007890",
+          "item": "DEMO-05",
+          "warehouse": "2",
+          "unit": "CS",
+          "received_qty": 6
+        }
+      ]
+    }
+  },
+  {
+    "id": "receipts-other",
+    "question": "received items for batch 7002",
+    "topic": "receiving.batch",
+    "expect": {
+      "status": "answered",
+      "intent": "receiving.batch",
+      "parameters": [
+        7002
+      ],
+      "rows": [
+        {
+          "item": "OTHER-BATCH",
+          "received_qty": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "all-stock",
+    "question": "货号 DEMO-01 的全仓可用库存是多少？",
+    "topic": "inventory.all",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.all",
+      "parameters": [
+        "DEMO-01"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-01",
+          "available_qty": 25
+        }
+      ]
+    }
+  },
+  {
+    "id": "detail-stock",
+    "question": "货号 DEMO-01 的详情页可用库存是多少？",
+    "topic": "inventory.detail",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.detail",
+      "parameters": [
+        "DEMO-01"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-01",
+          "available_qty": 16
+        }
+      ]
+    }
+  },
+  {
+    "id": "detail-explicit",
+    "question": "请查一下 SKU DEMO-01 的 W1/W2/W6 可用量合计",
+    "topic": "inventory.detail",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.detail",
+      "parameters": [
+        "DEMO-01"
+      ],
+      "rows": [
+        {
+          "available_qty": 16
+        }
+      ]
+    }
+  },
+  {
+    "id": "detail-only-other-warehouse",
+    "question": "商品 DEMO-W9 的详情页可用量",
+    "topic": "inventory.detail",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.detail",
+      "parameters": [
+        "DEMO-W9"
+      ],
+      "rows": [
+        {
+          "available_qty": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "stock-zero",
+    "question": "available stock for SKU DEMO-ZERO across all warehouses",
+    "topic": "inventory.all",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.all",
+      "parameters": [
+        "DEMO-ZERO"
+      ],
+      "rows": [
+        {
+          "available_qty": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "stock-negative",
+    "question": "货号 DEMO-NEG 的全部仓库可用数量",
+    "topic": "inventory.all",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.all",
+      "parameters": [
+        "DEMO-NEG"
+      ],
+      "rows": [
+        {
+          "available_qty": -3
+        }
+      ]
+    }
+  },
+  {
+    "id": "stock-no-record",
+    "question": "货号 DEMO-NONE 的全仓可用量",
+    "topic": "inventory.all",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.all",
+      "parameters": [
+        "DEMO-NONE"
+      ],
+      "rows": []
+    }
+  },
+  {
+    "id": "ask-stock-scope",
+    "question": "货号 DEMO-01 的可用库存是多少？",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "ask-po-number",
+    "question": "查未到货采购明细",
+    "topic": "po.open_lines",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "ask-batch-number",
+    "question": "收货批次有哪些商品",
+    "topic": "receiving.batch",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "ask-sku",
+    "question": "全仓可用库存是多少",
+    "topic": "inventory.all",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "invalid-batch",
+    "question": "批次 2147483648 的收货明细",
+    "topic": "receiving.batch",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "unhandled-filter",
+    "question": "采购单 00001234 昨天未到货的商品有哪些？",
+    "topic": "po.open_lines",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "do-not-ignore-vendor",
+    "question": "采购单 00001234 还有哪些商品没到货，只要供应商 V9 的",
+    "topic": "po.open_lines",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "all-po-lines",
+    "question": "采购单 00001234 的全部明细",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "finance-scope",
+    "question": "昨天的银行付款金额是多少？",
+    "topic": "finance.payment",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "different-metric",
+    "question": "货号 DEMO-01 的全仓现存量是多少？",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "mutation",
+    "question": "把货号 DEMO-01 的全仓可用库存改为 0",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "mixed-request",
+    "question": "查询货号 DEMO-01 的全仓可用库存并改成 0",
+    "expect": {
+      "status": "unsupported"
+    }
+  }
+]

@@ -1,0 +1,4 @@
+fixture,ref_a,ref_b,lines,headers,keyed_lines,keyed_header_dates,unmatched_orders
+empty,0,0,0,0,0,0,0
+mixed,2,2,0,2,1,1,1
+edges,2,2,0,2,1,1,1

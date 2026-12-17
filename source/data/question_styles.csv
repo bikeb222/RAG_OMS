@@ -1,0 +1,5 @@
+style,questions,n,bm25_first,vector_first,rrf_first,rrf_second,rrf_top5
+direct,ALL-01 ALL-02 DET-01 DET-02 PO-01 PO-02 RC-01 RC-02,8,7,6,7,1,8
+paraphrase,ALL-03 ALL-04 ALL-05 ALL-06 DET-03 DET-04 DET-05 DET-06 PO-03 PO-04 PO-05 PO-06 RC-03 RC-04 RC-05 RC-06,16,7,6,6,4,16
+field,ALL-07 ALL-08 DET-07 DET-08 PO-07 PO-08 RC-07 RC-08,8,6,5,7,1,8
+distractor,ALL-09 ALL-10 DET-09 DET-10 PO-09 PO-10 RC-09 RC-10,8,1,5,2,6,8

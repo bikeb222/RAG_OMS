@@ -1,0 +1,13 @@
+pool,outcome,count
+holdout,match,45
+holdout,no_answer,2
+holdout,wrong_fields,1
+holdout,wrong_rows,3
+holdout,wrong_order,1
+holdout,wrong_values,1
+holdout,wrong_status,1
+paraphrases,match,51
+paraphrases,wrong_rows,2
+paraphrases,wrong_values,1
+paraphrases,wrong_fields,1
+paraphrases,no_answer,5

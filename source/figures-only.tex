@@ -1,0 +1,96 @@
+% !TeX program = xelatex
+% Compile with XeLaTeX + BibTeX, or run tectonic main.tex.
+\documentclass[a4paper,11pt]{article}
+\usepackage[left=26mm,right=26mm,top=26mm,bottom=26mm,headheight=15pt,headsep=13pt,footskip=30pt]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,xcolor,caption,fancyhdr,titlesec,placeins}
+\usepackage{fontspec,unicode-math,needspace,setspace}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf,Ligatures=TeX]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf,Scale=MatchLowercase]
+\setmathfont{texgyretermes-math.otf}
+\usepackage[numbers,sort&compress]{natbib}
+% Match the PDF version of the vector diagrams.
+\usepackage[unicode,pdfversion=1.7]{hyperref}
+\definecolor{ink}{gray}{0}
+\definecolor{accent}{gray}{0}
+\definecolor{slate}{gray}{0.22}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Evaluating retrieval-augmented query planning in an order management system},
+  pdfauthor={Guowei Zhao},
+  pdfsubject={Business definitions and semantic evaluation of natural language database queries},
+  pdfkeywords={retrieval-augmented generation, text-to-SQL, order management, semantic evaluation}}
+\urlstyle{same}
+% The portable source archive collects the same vector originals under figures/.
+\IfFileExists{figures/deck/middle.pdf}
+  {\graphicspath{{figures/}}}
+  {\graphicspath{{../figure-guide/}{../figures/}}}
+\doublespacing
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{12pt plus 3pt minus 3pt}
+\setlength{\floatsep}{12pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.12}
+\renewcommand{\floatpagefraction}{.76}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\widowpenalty=10000 \clubpenalty=10000 \brokenpenalty=10000
+\displaywidowpenalty=10000 \hyphenpenalty=180
+\AddToHook{cmd/section/before}{\par\Needspace{4\baselineskip}}
+\AddToHook{cmd/subsection/before}{\par\Needspace{3.8\baselineskip}}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\textsc{OMS-RAG}}
+\fancyhead[R]{\small\color{slate}\itshape Retrieval-augmented query planning for order management}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\color{ink}\fontsize{14}{17}\selectfont\bfseries}{\thesection}{.65em}{}
+\titleformat{\subsection}{\color{ink}\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{18pt plus 3pt minus 3pt}{7pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{4pt}
+\DeclareCaptionFont{lab}{\color{ink}\bfseries}
+% setspace resets floats to single spacing. Restore double spacing inside them.
+\DeclareCaptionFont{doublecaption}{\doublespacing}
+\captionsetup{font={small,doublecaption},labelfont=lab,labelsep=period,singlelinecheck=false,skip=6pt}
+\captionsetup{hypcap=false}
+\newcommand{\paperfigure}[5][!htbp]{%
+  \begin{figure}[#1]
+    \centering
+    \includegraphics[width=\linewidth]{#3.pdf}
+    \caption{\textbf{#4} #5}\label{fig:#2}
+  \end{figure}}
+\newcommand{\fig}[1]{Figure~\ref{fig:#1}}
+\newcommand{\tbl}[1]{Table~\ref{tab:#1}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\tabstyle}{\small\doublespacing\setlength{\tabcolsep}{5pt}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\bibfont}{\normalsize\raggedright}
+\setlength{\bibsep}{7pt}
+\newcommand{\paperbyline}{\textbf{Author} Guowei Zhao\qquad\textbf{Professor} Erik K. Grimmelmann}
+
+% Reuse the original figure calls in manuscript order, with one figure per page.
+\hypersetup{pdftitle={Figures for Evaluating retrieval-augmented query planning in an order management system},pdfsubject={Figures 1 to 10 with captions}}
+\fancyhead[R]{\small\color{slate}\itshape Guowei Zhao\quad / \quad Figures for the accompanying manuscript}
+\fancyfoot[C]{\small Figure \thepage\ of 10}
+\renewcommand{\paperfigure}[5][!htbp]{%
+  \pdfbookmark[1]{Figure \thepage}{art#2}%
+  \begingroup\null\vfill
+  \noindent\includegraphics[width=\linewidth]{#3.pdf}\par
+  \captionof{figure}{\textbf{#4} #5}\label{fig:#2}
+  \vfill\null\par\endgroup\clearpage}
+\begin{document}
+\paperfigure{scope}{P07/OMS-RAG-warehouse-scope}{One product, three inventory totals.}{The five synthetic rows illustrate how the product page adds W2 and W6 to W1. The company-wide search also includes W9.}
+\paperfigure{system}{deck/middle}{Model-assisted planning.}{The model returns a JSON plan. The middle layer sends SQL and bound parameters to a read-only database session.}
+\paperfigure{sales}{deck/sales}{From a sales question to one row.}{The example simplifies the join and assumes comparable units. The bars show sample totals before \code{TOP 1} selects A1024. The OMS counts days from December 28, 1800.}
+\paperfigure{knowledge}{P02/OMS-RAG-knowledge}{Sources of field information.}{The application inventory and indexed snapshot overlap only partly. Catalog counts reflect permissions on November 25, 2026.}
+\paperfigure{hybrid}{deck/hybrid}{Rank fusion for the sales question in \fig{sales}.}{The bars use separate scales. This English example falls outside the retrieval benchmark.}
+\paperfigure{routes}{deck/routes}{Paths to the compiler.}{The highlighted route uses a reviewed dataset. A rule supplies a template directly, while table selection requires a field lookup.}
+\paperfigure{verification}{P11/OMS-RAG-verification}{Online checks and offline replay.}{Online checks can trigger replanning. Offline replay holds the query fixed and varies the records. Panel (c) pools both revised sealed sets.}
+\paperfigure{rivals}{P05/OMS-RAG-fusion-cases}{Two ways to rank second.}{The all-warehouse card lost a tie in \mbox{ALL-05} and trailed the product page card on score in \mbox{ALL-09}.}
+\paperfigure{outcomes}{charts-green/G06}{Scores under the revised configuration.}{The first two segments count ordinary matches. The 100 fresh tuning responses above the line fall outside the paired comparison.}
+\paperfigure{agent}{P08/OMS-RAG-agent}{Online review of an order date.}{Panel (a) shows the retry process. Panel (b) compares independent D30 submissions. November 11, 2026 corresponds to OMS day 82498.}
+\end{document}

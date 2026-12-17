@@ -1,0 +1,13 @@
+label,pool,before,after,candidate_sql,fixture_trace,cause
+H01,holdout,match_only,match_only,unavailable,unavailable,unresolved
+H02,holdout,match_only,match_only,unavailable,unavailable,unresolved
+H03,holdout,match_only,match_only,unavailable,unavailable,unresolved
+H04,holdout,mismatch,match_only,unavailable,unavailable,unresolved
+H05,holdout,strict,match_only,unavailable,unavailable,unresolved
+P01,paraphrases,match_only,match_only,unavailable,unavailable,unresolved
+P02,paraphrases,match_only,match_only,unavailable,unavailable,unresolved
+P03,paraphrases,match_only,match_only,unavailable,unavailable,unresolved
+P04,paraphrases,match_only,match_only,unavailable,unavailable,unresolved
+P05,paraphrases,match_only,match_only,unavailable,unavailable,unresolved
+P06,paraphrases,match_only,match_only,unavailable,unavailable,unresolved
+P07,paraphrases,strict,match_only,unavailable,unavailable,unresolved

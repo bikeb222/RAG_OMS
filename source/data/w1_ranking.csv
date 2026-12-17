@@ -1,0 +1,6 @@
+card,bm25,e5,exact_score,score,fused
+inventory.all,1,3,124/3843,0.032266,1
+inventory.detail,2,2,1/31,0.032258,2
+inventory.cover,4,1,125/3904,0.032018,3
+inventory.warehouse,3,5,128/4095,0.031258,4
+inventory.slow,5,4,129/4160,0.031010,5

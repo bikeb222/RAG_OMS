@@ -1,0 +1,273 @@
+[
+  {
+    "id": "E01",
+    "group": "订单履约",
+    "question": "2026年11月16日至22日下的当前销售订单里，约好稍后自提的每天有多少个不同的正数订单号？只列这种提货方式实际有单的日期，按日期先后排。",
+    "fields": {
+      "day": "date",
+      "orders": "number"
+    },
+    "sql": "SELECT CONVERT(char(10),DATEADD(day,o.ORD_DT,CONVERT(date,'18001228',112)),23) day,COUNT(DISTINCT o.ORD_NUM) orders FROM dbo.orders o WHERE o.ORD_DT BETWEEN ? AND ? AND LTRIM(RTRIM(o.SHIP_DESC))='PICK UP LATER' AND o.ORD_NUM>0 GROUP BY o.ORD_DT ORDER BY o.ORD_DT",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "E02",
+    "group": "订单履约",
+    "question": "2026年11月16日至22日的当前销售订单中，UPS 和 FedEx 的陆运各服务了几位客户？按表头发货方式列出原来的名称和不同非空客户编号数，按发货方式升序。",
+    "fields": {
+      "method": "text",
+      "customers": "number"
+    },
+    "sql": "SELECT LTRIM(RTRIM(o.SHIP_DESC)) method,COUNT(DISTINCT NULLIF(LTRIM(RTRIM(o.CUS_ID)),'')) customers FROM dbo.orders o WHERE o.ORD_DT BETWEEN ? AND ? AND LTRIM(RTRIM(o.SHIP_DESC)) IN ('UPS GROUND','FEDEX GROUND') GROUP BY LTRIM(RTRIM(o.SHIP_DESC)) ORDER BY method",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "E03",
+    "group": "订单履约",
+    "question": "2026年11月16日至22日下的当前销售订单里，发货方式为普通送货（DELIVERY）、表头状态未填、客户采购单号已填的，有多少个不同的正数订单号？纯空格也算未填。",
+    "fields": {
+      "orders": "number"
+    },
+    "sql": "SELECT COUNT(DISTINCT o.ORD_NUM) orders FROM dbo.orders o WHERE o.ORD_DT BETWEEN ? AND ? AND LTRIM(RTRIM(o.SHIP_DESC))='DELIVERY' AND NULLIF(LTRIM(RTRIM(o.STATUS)),'') IS NULL AND NULLIF(LTRIM(RTRIM(o.PO_NUM)),'') IS NOT NULL AND o.ORD_NUM>0",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ]
+  },
+  {
+    "id": "E04",
+    "group": "订单金额",
+    "question": "2026年11月16日至22日下的当前销售订单中，普通自提（PICKUP）、币种为美元且单张金额至少 1,000 美元的有几条表头，订单金额合计多少？空币种按 USD。",
+    "fields": {
+      "headers": "number",
+      "amount": "cents"
+    },
+    "sql": "SELECT COUNT_BIG(*) headers,SUM(o.ORD_AMT) amount FROM dbo.orders o WHERE o.ORD_DT BETWEEN ? AND ? AND LTRIM(RTRIM(o.SHIP_DESC))='PICKUP' AND COALESCE(NULLIF(UPPER(LTRIM(RTRIM(o.CURRENCY))),''),'USD')='USD' AND o.ORD_AMT>=1000",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ]
+  },
+  {
+    "id": "E05",
+    "group": "客户订单",
+    "question": "客户编号 1 在2026年11月16日至22日下的当前销售订单，按下单日和原币分别有几条表头、订单金额合计多少？客户号忽略两端空格，空币种算美元。先按日期，再按币种升序。",
+    "fields": {
+      "day": "date",
+      "currency": "text",
+      "headers": "number",
+      "amount": "cents"
+    },
+    "sql": "WITH headers AS (SELECT o.ORD_DT,COALESCE(NULLIF(UPPER(LTRIM(RTRIM(o.CURRENCY))),''),'USD') currency,o.ORD_AMT FROM dbo.orders o WHERE o.ORD_DT BETWEEN ? AND ? AND LTRIM(RTRIM(o.CUS_ID))='1') SELECT CONVERT(char(10),DATEADD(day,h.ORD_DT,CONVERT(date,'18001228',112)),23) day,h.currency,COUNT_BIG(*) headers,SUM(h.ORD_AMT) amount FROM headers h GROUP BY h.ORD_DT,h.currency ORDER BY h.ORD_DT,h.currency",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "E06",
+    "group": "仓库盘点",
+    "question": "六号仓有多少种非空货号，至少有一条库存记录没填库位、且这条记录的在库量达到 100？同一货号只算一次。",
+    "fields": {
+      "items": "number"
+    },
+    "sql": "SELECT COUNT(DISTINCT NULLIF(LTRIM(RTRIM(s.PROD_CD)),'')) items FROM dbo.inv_data s WHERE LTRIM(RTRIM(s.WHS_NUM))='6' AND NULLIF(LTRIM(RTRIM(s.INV_LOC)),'') IS NULL AND s.IN_STOCK>=100",
+    "params": []
+  },
+  {
+    "id": "E07",
+    "group": "采购收货",
+    "question": "核对采购单 7001 的实收。一号仓有几条实收量为正、收货行本身登记单位为“打”的流水？这些行合计收了多少打？",
+    "fields": {
+      "lines": "number",
+      "dozens": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) lines,SUM(p.LOG_QTY) dozens FROM dbo.plog p WHERE LTRIM(RTRIM(p.PUR_NUM))='7001' AND p.PUR_CD=2 AND LTRIM(RTRIM(p.WHS_NUM))='1' AND LTRIM(RTRIM(p.DEF_UT))='DZ' AND p.LOG_QTY>0",
+    "params": []
+  },
+  {
+    "id": "E08",
+    "group": "客户订单",
+    "question": "2026年11月16日至22日，有多少位客户至少下过两张普通自提的当前销售订单？看表头发货方式 PICKUP，按非空客户编号归并，两张单须有不同的正数订单号。",
+    "fields": {
+      "customers": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) customers FROM (SELECT LTRIM(RTRIM(o.CUS_ID)) customer FROM dbo.orders o WHERE o.ORD_DT BETWEEN ? AND ? AND LTRIM(RTRIM(o.SHIP_DESC))='PICKUP' AND NULLIF(LTRIM(RTRIM(o.CUS_ID)),'') IS NOT NULL AND o.ORD_NUM>0 GROUP BY LTRIM(RTRIM(o.CUS_ID)) HAVING COUNT(DISTINCT o.ORD_NUM)>=2) repeat_buyers",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ]
+  },
+  {
+    "id": "E09",
+    "group": "销售开票",
+    "question": "2026年10月开出的常规销售发票里，一号仓按打销售、发出数量为正的明细中，有多少种非空货号卖给了至少两位不同的客户？客户按非空编号计算。",
+    "fields": {
+      "items": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) items FROM (SELECT LTRIM(RTRIM(l.PROD_CD)) item FROM dbo.invt_log l WHERE l.INVS_CD=1 AND l.PROD_QTY>0 AND LTRIM(RTRIM(l.WHS_NUM))='1' AND LTRIM(RTRIM(l.DEF_UT))='DZ' AND NULLIF(LTRIM(RTRIM(l.PROD_CD)),'') IS NOT NULL AND EXISTS (SELECT 1 FROM dbo.invoice i WHERE i.INVS_CD=1 AND i.CUS_ID=l.CUS_ID AND i.INVS_NUM=l.INVS_NUM AND i.INVS_DT BETWEEN ? AND ?) GROUP BY LTRIM(RTRIM(l.PROD_CD)) HAVING COUNT(DISTINCT NULLIF(LTRIM(RTRIM(l.CUS_ID)),''))>=2) sold_items",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "E10",
+    "group": "仓库盘点",
+    "question": "仅看一号、二号和六号仓。有多少种非空货号在其中至少两个仓各有一条在库量为正的库存记录？同仓多条记录算一个仓。",
+    "fields": {
+      "items": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) items FROM (SELECT LTRIM(RTRIM(s.PROD_CD)) item FROM dbo.inv_data s WHERE LTRIM(RTRIM(s.WHS_NUM)) IN ('1','2','6') AND s.IN_STOCK>0 AND NULLIF(LTRIM(RTRIM(s.PROD_CD)),'') IS NOT NULL GROUP BY LTRIM(RTRIM(s.PROD_CD)) HAVING COUNT(DISTINCT LTRIM(RTRIM(s.WHS_NUM)))>=2) shared_items",
+    "params": []
+  },
+  {
+    "id": "E11",
+    "group": "采购收货",
+    "question": "2026年10月一号仓登记的正数收货中，有几张采购单收到了至少两种不同的货号？按非空采购号算一张，同一货号重复收货只算一种，空货号忽略。",
+    "fields": {
+      "purchases": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) purchases FROM (SELECT LTRIM(RTRIM(p.PUR_NUM)) purchase_no FROM dbo.plog p WHERE p.PUR_CD=2 AND p.LOG_DATE BETWEEN ? AND ? AND LTRIM(RTRIM(p.WHS_NUM))='1' AND p.LOG_QTY>0 AND NULLIF(LTRIM(RTRIM(p.PUR_NUM)),'') IS NOT NULL GROUP BY LTRIM(RTRIM(p.PUR_NUM)) HAVING COUNT(DISTINCT NULLIF(LTRIM(RTRIM(p.PROD_CD)),''))>=2) receipts",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "E12",
+    "group": "销售开票",
+    "question": "检查2026年10月开具的常规销售发票。金额表头保存的余额大于零又低于票面总额的，按原币列出表头数和不同非空客户编号数。以金额表头开票日期为准，空币种并入美元。",
+    "fields": {
+      "currency": "text",
+      "headers": "number",
+      "customers": "number"
+    },
+    "sql": "WITH partials AS (SELECT COALESCE(NULLIF(UPPER(LTRIM(RTRIM(s.CURRENCY))),''),'USD') currency,NULLIF(LTRIM(RTRIM(s.CUS_ID)),'') customer FROM dbo.ins_data s WHERE s.INVS_DT BETWEEN ? AND ? AND s.INVS_BAL>0 AND s.INVS_BAL<s.INVS_TTL AND EXISTS (SELECT 1 FROM dbo.invoice i WHERE i.CUS_ID=s.CUS_ID AND i.INVS_NUM=s.INVS_NUM AND i.INVS_CD=1)) SELECT currency,COUNT_BIG(*) headers,COUNT(DISTINCT customer) customers FROM partials GROUP BY currency",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "E13",
+    "group": "客户档案",
+    "question": "客户主档里，有几个不同的客户编号把账单州填成纽约州、送货州填成新泽西州？编号和州代码去掉首尾空格，空编号忽略。",
+    "fields": {
+      "customers": "number"
+    },
+    "sql": "SELECT COUNT(DISTINCT NULLIF(LTRIM(RTRIM(c.CUS_ID)),'')) customers FROM dbo.customer c WHERE LTRIM(RTRIM(c.STATE))='NY' AND LTRIM(RTRIM(c.SHP_STATE))='NJ'",
+    "params": []
+  },
+  {
+    "id": "E14",
+    "group": "包装条码",
+    "question": "附加条码登记中，B 型和 C 型分别覆盖多少种不同的非空货号？只数条码已填的登记，按类型升序列出类型和货号数。",
+    "fields": {
+      "type": "text",
+      "items": "number"
+    },
+    "sql": "SELECT LTRIM(RTRIM(u.UPC_TYPE)) type,COUNT(DISTINCT NULLIF(LTRIM(RTRIM(u.PROD_CD)),'')) items FROM dbo.inv_upc u WHERE LTRIM(RTRIM(u.UPC_TYPE)) IN ('B','C') AND NULLIF(LTRIM(RTRIM(u.UPC_CD)),'') IS NOT NULL GROUP BY LTRIM(RTRIM(u.UPC_TYPE)) ORDER BY type",
+    "params": [],
+    "ordered": true
+  },
+  {
+    "id": "E15",
+    "group": "采购单头",
+    "question": "2026年10月，有多少家供应商至少有一天开过两张不同的采购单？按采购单头的下单日判断，供应商号、采购号都要非空，一家供应商即使多天符合也只数一次。",
+    "fields": {
+      "vendors": "number"
+    },
+    "sql": "SELECT COUNT(DISTINCT d.vendor) vendors FROM (SELECT LTRIM(RTRIM(p.VEN_ID)) vendor,p.PUR_DT FROM dbo.pur_ord p WHERE p.PUR_DT BETWEEN ? AND ? AND NULLIF(LTRIM(RTRIM(p.VEN_ID)),'') IS NOT NULL GROUP BY LTRIM(RTRIM(p.VEN_ID)),p.PUR_DT HAVING COUNT(DISTINCT NULLIF(LTRIM(RTRIM(p.PUR_NUM)),''))>=2) d",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "E16",
+    "group": "银行存款",
+    "question": "按存款日查2026年10月，只登记了支票的存款单头每家银行有几张？给银行号、单头数和支票总笔数，按银行号升序。现金和其他收款笔数为空都按零。",
+    "fields": {
+      "bank": "number",
+      "deposits": "number",
+      "checks": "number"
+    },
+    "sql": "SELECT d.BANK_NUM bank,COUNT_BIG(*) deposits,SUM(d.NUM_CHK) checks FROM dbo.bnk_dpst d WHERE d.DEP_DT BETWEEN ? AND ? AND d.NUM_CHK>0 AND COALESCE(d.NUM_CASH,0)=0 AND COALESCE(d.NUM_OTHER,0)=0 GROUP BY d.BANK_NUM ORDER BY d.BANK_NUM",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "E17",
+    "group": "银行付款",
+    "question": "银行 29 在2026年10月哪五个支票日的正金额普通付款笔数最多？每条付款记录算一笔，列支票日和笔数，同数取较早日期。",
+    "fields": {
+      "day": "date",
+      "payments": "number"
+    },
+    "sql": "SELECT TOP(5) CONVERT(char(10),DATEADD(day,p.CHK_DT,CONVERT(date,'18001228',112)),23) day,COUNT_BIG(*) payments FROM dbo.bnk_pmt p WHERE p.CHK_DT BETWEEN ? AND ? AND p.TRS_TYPE=0 AND p.BANK_NUM=29 AND p.PAID_AMT>0 GROUP BY p.CHK_DT ORDER BY payments DESC,p.CHK_DT ASC",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "E18",
+    "group": "商品档案",
+    "question": "商品主档里，批发价为正且零售价高于批发价的货号，按商品分类代码统计，哪三个分类覆盖的不同货号最多？只看分类代码和货号均已填的记录，列分类代码、货号数，同数按分类代码升序。",
+    "fields": {
+      "class_code": "text",
+      "items": "number"
+    },
+    "sql": "SELECT TOP(3) LTRIM(RTRIM(m.CLASS_CD)) class_code,COUNT(DISTINCT LTRIM(RTRIM(m.PROD_CD))) items FROM dbo.inv m WHERE m.WHOLE_PRS>0 AND m.RETAIL_PRS>m.WHOLE_PRS AND NULLIF(LTRIM(RTRIM(m.CLASS_CD)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(m.PROD_CD)),'') IS NOT NULL GROUP BY LTRIM(RTRIM(m.CLASS_CD)) ORDER BY items DESC,class_code ASC",
+    "params": [],
+    "ordered": true
+  },
+  {
+    "id": "E19",
+    "group": "采购单头",
+    "question": "2026年10月下单、表头预计在11月到货的正金额采购单，按仓号各有几个不同的采购号、来自几家供应商？仓号、采购号和供应商号都要已填，按仓号升序。",
+    "fields": {
+      "warehouse": "text",
+      "purchases": "number",
+      "vendors": "number"
+    },
+    "sql": "SELECT LTRIM(RTRIM(p.WHS_NUM)) warehouse,COUNT(DISTINCT LTRIM(RTRIM(p.PUR_NUM))) purchases,COUNT(DISTINCT LTRIM(RTRIM(p.VEN_ID))) vendors FROM dbo.pur_ord p WHERE p.PUR_DT BETWEEN ? AND ? AND p.EST_DT BETWEEN ? AND ? AND p.PUR_AMT>0 AND NULLIF(LTRIM(RTRIM(p.WHS_NUM)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(p.PUR_NUM)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(p.VEN_ID)),'') IS NOT NULL GROUP BY LTRIM(RTRIM(p.WHS_NUM)) ORDER BY warehouse",
+    "params": [
+      "2026-10-01",
+      "2026-10-31",
+      "2026-11-01",
+      "2026-11-30"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "E20",
+    "group": "库存调整",
+    "question": "2026年10月登记的库存调整明细中，盘点（COUNT）类型在每个仓涉及多少种货号、多少个批次？按明细登记日，只计仓号和货号非空且批号为正的行，按仓号升序。",
+    "fields": {
+      "warehouse": "text",
+      "items": "number",
+      "batches": "number"
+    },
+    "sql": "SELECT LTRIM(RTRIM(a.WHS_NUM)) warehouse,COUNT(DISTINCT LTRIM(RTRIM(a.PROD_CD))) items,COUNT(DISTINCT a.BAT_NUM) batches FROM dbo.iadj_log a WHERE a.LOG_DT BETWEEN ? AND ? AND LTRIM(RTRIM(a.ADJ_TYPE))='COUNT' AND a.BAT_NUM>0 AND NULLIF(LTRIM(RTRIM(a.WHS_NUM)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(a.PROD_CD)),'') IS NOT NULL GROUP BY LTRIM(RTRIM(a.WHS_NUM)) ORDER BY warehouse",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "ordered": true
+  }
+]

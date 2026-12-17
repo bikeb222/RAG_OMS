@@ -1,0 +1,6 @@
+pool,phase,total,correct,strict_correct,model_calls,p50,p95,witness_fail
+holdout,before,54,43,40,111,11.9295,33.936,7
+holdout,after,54,45,40,114,11.4215,33.434,7
+paraphrases,before,60,45,37,139,15.533000000000001,63.419,12
+paraphrases,after,60,51,44,142,15.085,46.373,11
+tune100,after,100,95,84,214,14.7225,55.896,15

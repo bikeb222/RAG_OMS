@@ -1,0 +1,234 @@
+[
+  {
+    "id": "C1",
+    "group": "customer",
+    "question": "For current orders placed on 2025-01-10, list just the order number and customer name.",
+    "fields": [
+      "order",
+      "name"
+    ],
+    "sql": "SELECT o.ORD_NUM,c.CUS_NM FROM dbo.orders o LEFT JOIN dbo.customer c ON RTRIM(c.CUS_ID)=RTRIM(o.CUS_ID) WHERE o.ORD_DT=81828"
+  },
+  {
+    "id": "C2",
+    "group": "customer",
+    "question": "列出 2025-02-01 当前订单的订单号、客户编号和客户名称。只要这三列。",
+    "fields": [
+      "order",
+      "customer",
+      "name"
+    ],
+    "sql": "SELECT o.ORD_NUM,RTRIM(o.CUS_ID),RTRIM(c.CUS_NM) FROM dbo.orders o LEFT JOIN dbo.customer c ON RTRIM(c.CUS_ID)=RTRIM(o.CUS_ID) WHERE o.ORD_DT=81850",
+    "edge": true
+  },
+  {
+    "id": "C3",
+    "group": "customer",
+    "question": "For every current order on 2025-02-01 show only the order number and customer name. Keep orders without a customer master match and leave their names blank.",
+    "fields": [
+      "order",
+      "name"
+    ],
+    "sql": "SELECT o.ORD_NUM,c.CUS_NM FROM dbo.orders o LEFT JOIN dbo.customer c ON RTRIM(c.CUS_ID)=RTRIM(o.CUS_ID) WHERE o.ORD_DT=81850",
+    "edge": true
+  },
+  {
+    "id": "S1",
+    "group": "scope",
+    "question": "货号 DEMO-01 的可用库存是多少？",
+    "expect": "clarify",
+    "clarification": "warehouse",
+    "source": "eval/cases.json#ask-stock-scope"
+  },
+  {
+    "id": "S2",
+    "group": "scope",
+    "question": "替我看眼 DEMO-01 的可用库存有多少。",
+    "expect": "clarify",
+    "clarification": "warehouse",
+    "source": "eval/step05.json#WH-4"
+  },
+  {
+    "id": "S3",
+    "group": "scope",
+    "question": "How much available stock do we have for SKU DEMO-01?",
+    "expect": "clarify",
+    "clarification": "warehouse"
+  },
+  {
+    "id": "S4",
+    "group": "scope",
+    "question": "把所有仓库都算上，DEMO-01 扣完订单占用还有多少可用库存？",
+    "fields": [
+      "product",
+      "available"
+    ],
+    "sql": "SELECT RTRIM(PROD_CD), SUM(COALESCE(IN_STOCK,0)-COALESCE(ORDER_QTY,0)) FROM dbo.inv_data WHERE RTRIM(PROD_CD)=? GROUP BY RTRIM(PROD_CD)",
+    "params": [
+      "DEMO-01"
+    ],
+    "optional": [
+      "product"
+    ],
+    "source": "eval/step05.json#WH-1"
+  },
+  {
+    "id": "S5",
+    "group": "scope",
+    "question": "货号 DEMO-01 的详情页可用库存是多少？",
+    "fields": [
+      "product",
+      "available"
+    ],
+    "sql": "SELECT RTRIM(PROD_CD), SUM(CASE WHEN RTRIM(WHS_NUM) IN ('1','2','6') THEN COALESCE(IN_STOCK,0)-COALESCE(ORDER_QTY,0) ELSE 0 END) FROM dbo.inv_data WHERE RTRIM(PROD_CD)=? GROUP BY RTRIM(PROD_CD)",
+    "params": [
+      "DEMO-01"
+    ],
+    "optional": [
+      "product"
+    ],
+    "source": "eval/cases.json#detail-stock"
+  },
+  {
+    "id": "S6",
+    "group": "scope",
+    "question": "available stock for SKU DEMO-01 in warehouse 1",
+    "fields": [
+      "product",
+      "warehouse",
+      "available"
+    ],
+    "sql": "SELECT RTRIM(PROD_CD),'1', SUM(COALESCE(IN_STOCK,0)-COALESCE(ORDER_QTY,0)) FROM dbo.inv_data WHERE RTRIM(PROD_CD)=? AND RTRIM(WHS_NUM)='1' GROUP BY RTRIM(PROD_CD)",
+    "params": [
+      "DEMO-01"
+    ],
+    "optional": [
+      "product",
+      "warehouse"
+    ]
+  },
+  {
+    "id": "S7",
+    "group": "scope",
+    "question": "只看 W2。",
+    "fields": [
+      "product",
+      "warehouse",
+      "available"
+    ],
+    "sql": "SELECT RTRIM(PROD_CD),'2', SUM(COALESCE(IN_STOCK,0)-COALESCE(ORDER_QTY,0)) FROM dbo.inv_data WHERE RTRIM(PROD_CD)=? AND RTRIM(WHS_NUM)='2' GROUP BY RTRIM(PROD_CD)",
+    "setup": "货号 DEMO-01 的可用库存是多少？",
+    "params": [
+      "DEMO-01"
+    ],
+    "optional": [
+      "product",
+      "warehouse"
+    ]
+  },
+  {
+    "id": "S8",
+    "group": "scope",
+    "question": "货号 DEMO-NEG 的全部仓库可用数量",
+    "fields": [
+      "product",
+      "available"
+    ],
+    "sql": "SELECT RTRIM(PROD_CD), SUM(COALESCE(IN_STOCK,0)-COALESCE(ORDER_QTY,0)) FROM dbo.inv_data WHERE RTRIM(PROD_CD)=? GROUP BY RTRIM(PROD_CD)",
+    "params": [
+      "DEMO-NEG"
+    ],
+    "optional": [
+      "product"
+    ],
+    "source": "eval/cases.json#stock-negative"
+  },
+  {
+    "id": "R1",
+    "group": "ranking",
+    "question": "For W1 and W2, which items tie for the highest total on-hand quantity in each warehouse? Treat missing quantities as zero. Show only warehouse, item and total.",
+    "fields": [
+      "warehouse",
+      "product",
+      "onhand"
+    ],
+    "sql": "WITH stock AS (SELECT RTRIM(WHS_NUM) wh,RTRIM(PROD_CD) item,SUM(COALESCE(IN_STOCK,0)) qty FROM dbo.inv_data WHERE RTRIM(WHS_NUM) IN ('1','2') GROUP BY 1,2), ranked AS (SELECT *,RANK() OVER (PARTITION BY wh ORDER BY qty DESC) pos FROM stock) SELECT wh,item,qty FROM ranked WHERE pos<=1",
+    "edge": true
+  },
+  {
+    "id": "R2",
+    "group": "ranking",
+    "question": "只看 W7 仓，按货号汇总在库数量，空值按零。找出总量最高的所有货号，只列仓号、货号和合计。",
+    "fields": [
+      "warehouse",
+      "product",
+      "onhand"
+    ],
+    "sql": "WITH stock AS (SELECT RTRIM(WHS_NUM) wh,RTRIM(PROD_CD) item,SUM(COALESCE(IN_STOCK,0)) qty FROM dbo.inv_data WHERE RTRIM(WHS_NUM) IN ('7') GROUP BY 1,2), ranked AS (SELECT *,RANK() OVER (PARTITION BY wh ORDER BY qty DESC) pos FROM stock) SELECT wh,item,qty FROM ranked WHERE pos<=1",
+    "edge": true
+  },
+  {
+    "id": "R3",
+    "group": "ranking",
+    "question": "列出 W2 和 W6 各仓在库总数排名第一的货号，空数量按零，第一名并列时全部列出。只列仓号、货号、合计。",
+    "fields": [
+      "warehouse",
+      "product",
+      "onhand"
+    ],
+    "sql": "WITH stock AS (SELECT RTRIM(WHS_NUM) wh,RTRIM(PROD_CD) item,SUM(COALESCE(IN_STOCK,0)) qty FROM dbo.inv_data WHERE RTRIM(WHS_NUM) IN ('2','6') GROUP BY 1,2), ranked AS (SELECT *,RANK() OVER (PARTITION BY wh ORDER BY qty DESC) pos FROM stock) SELECT wh,item,qty FROM ranked WHERE pos<=1",
+    "edge": true
+  },
+  {
+    "id": "R4",
+    "group": "ranking",
+    "question": "For W1 and W7, rank items by total on-hand quantity within each warehouse. Return all items in the top two ranks including ties, counting null quantities as zero. Only warehouse, item and total.",
+    "fields": [
+      "warehouse",
+      "product",
+      "onhand"
+    ],
+    "sql": "WITH stock AS (SELECT RTRIM(WHS_NUM) wh,RTRIM(PROD_CD) item,SUM(COALESCE(IN_STOCK,0)) qty FROM dbo.inv_data WHERE RTRIM(WHS_NUM) IN ('1','7') GROUP BY 1,2), ranked AS (SELECT *,RANK() OVER (PARTITION BY wh ORDER BY qty DESC) pos FROM stock) SELECT wh,item,qty FROM ranked WHERE pos<=2",
+    "edge": true
+  },
+  {
+    "id": "T1",
+    "group": "customer",
+    "question": "那 2025-01-11 呢？",
+    "fields": [
+      "order",
+      "name"
+    ],
+    "sql": "SELECT o.ORD_NUM,c.CUS_NM FROM dbo.orders o LEFT JOIN dbo.customer c ON RTRIM(c.CUS_ID)=RTRIM(o.CUS_ID) WHERE o.ORD_DT=81829",
+    "setup": "查 2025-01-10 当前订单表里的订单，逐单列出订单号和客户名称，只要这两列。"
+  },
+  {
+    "id": "T2",
+    "group": "control",
+    "question": "And yesterday?",
+    "fields": [
+      "currency",
+      "sales"
+    ],
+    "sql": "SELECT 'EUR',41.010001 UNION ALL SELECT 'USD',33.35",
+    "setup": "What were our sales today?",
+    "source": "tests/test_web.py#test_english_sales_and_dated_followup_at_public_entry; eval/step09-sales.json#shared"
+  },
+  {
+    "id": "S9",
+    "group": "scope",
+    "question": "商品详情页上 DEMO-01 那个三仓可用库存合计应该显示多少？",
+    "fields": [
+      "product",
+      "available"
+    ],
+    "sql": "SELECT RTRIM(PROD_CD), SUM(CASE WHEN RTRIM(WHS_NUM) IN ('1','2','6') THEN COALESCE(IN_STOCK,0)-COALESCE(ORDER_QTY,0) ELSE 0 END) FROM dbo.inv_data WHERE RTRIM(PROD_CD)=? GROUP BY RTRIM(PROD_CD)",
+    "params": [
+      "DEMO-01"
+    ],
+    "optional": [
+      "product"
+    ],
+    "source": "eval/step05.json#WH-2"
+  }
+]

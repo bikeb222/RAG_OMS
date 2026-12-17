@@ -1,0 +1,2 @@
+# Optional for --target sqlserver. Use the ODBC driver configured for the read-only DSN.
+pyodbc==5.3.0

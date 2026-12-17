@@ -1,0 +1,31 @@
+example,prompt,method,ranking,status,intent,units
+ZH-ask,货号 DEMO-01 的可用库存是多少？,bm25,inventory.all inventory.detail inventory.warehouse inventory.cover inventory.slow,clarify,,
+ZH-ask,货号 DEMO-01 的可用库存是多少？,rrf,inventory.all inventory.cover inventory.detail inventory.slow inventory.warehouse,clarify,,
+ZH-W1,货号 DEMO-01 在 W1 的可用库存是多少？,bm25,inventory.all inventory.detail inventory.warehouse inventory.cover inventory.slow,answered,inventory.warehouse,12.0
+ZH-W1,货号 DEMO-01 在 W1 的可用库存是多少？,rrf,inventory.all inventory.detail inventory.cover inventory.warehouse inventory.slow,answered,inventory.warehouse,12.0
+ZH-detail,货号 DEMO-01 的详情页可用库存是多少？,bm25,inventory.detail inventory.all inventory.warehouse inventory.cover inventory.slow,answered,inventory.detail,16
+ZH-detail,货号 DEMO-01 的详情页可用库存是多少？,rrf,inventory.detail inventory.cover inventory.all inventory.slow inventory.warehouse,answered,inventory.detail,16
+ZH-all,货号 DEMO-01 的全仓可用库存是多少？,bm25,inventory.all inventory.detail inventory.cover inventory.warehouse inventory.slow,answered,inventory.all,25
+ZH-all,货号 DEMO-01 的全仓可用库存是多少？,rrf,inventory.all inventory.cover inventory.detail inventory.warehouse inventory.slow,answered,inventory.all,25
+EN-ask,Available stock for SKU DEMO-01,bm25,inventory.all inventory.detail inventory.warehouse inventory.cover inventory.slow,unsupported,,
+EN-ask,Available stock for SKU DEMO-01,rrf,inventory.cover inventory.detail inventory.slow inventory.all finance.deposit,unsupported,,
+EN-W1,Available stock for SKU DEMO-01 in W1,bm25,inventory.detail inventory.all inventory.warehouse inventory.cover inventory.slow,answered,inventory.warehouse,12.0
+EN-W1,Available stock for SKU DEMO-01 in W1,rrf,inventory.detail inventory.cover inventory.slow finance.deposit inventory.all,unsupported,,
+EN-long,Available stock for SKU DEMO-01 in warehouse W1,bm25,inventory.detail inventory.all inventory.warehouse inventory.cover inventory.slow,answered,inventory.warehouse,12.0
+EN-long,Available stock for SKU DEMO-01 in warehouse W1,rrf,inventory.detail inventory.cover inventory.all inventory.warehouse catalog.barcode,answered,inventory.warehouse,12.0
+EN-detail,Available stock for SKU DEMO-01 on the product detail page,bm25,inventory.detail inventory.all inventory.warehouse inventory.cover catalog.barcode,answered,inventory.detail,16
+EN-detail,Available stock for SKU DEMO-01 on the product detail page,rrf,inventory.detail catalog.barcode inventory.cover finance.deposit inventory.all,answered,inventory.detail,16
+EN-all,Available stock for SKU DEMO-01 across all warehouses,bm25,inventory.all inventory.detail inventory.warehouse inventory.cover inventory.slow,answered,inventory.all,25
+EN-all,Available stock for SKU DEMO-01 across all warehouses,rrf,inventory.all inventory.cover inventory.detail inventory.warehouse catalog.barcode,answered,inventory.all,25
+EN-alt1,How much of DEMO-01 is available?,bm25,product.activity inventory.detail inventory.warehouse inventory.cover inventory.all,unsupported,,
+EN-alt1,How much of DEMO-01 is available?,rrf,inventory.cover product.activity inventory.detail po.open_lines inventory.warehouse,unsupported,,
+EN-alt2,How much of DEMO-01 is available in W1?,bm25,inventory.detail inventory.warehouse product.activity inventory.all inventory.cover,unsupported,,
+EN-alt2,How much of DEMO-01 is available in W1?,rrf,inventory.detail inventory.cover inventory.all inventory.warehouse finance.deposit,unsupported,,
+EN-alt3,How much of DEMO-01 is available on the product detail page?,bm25,inventory.detail inventory.warehouse inventory.cover product.activity catalog.barcode,unsupported,,
+EN-alt3,How much of DEMO-01 is available on the product detail page?,rrf,inventory.cover catalog.barcode inventory.detail sales.product_orders inventory.warehouse,unsupported,,
+EN-alt4,How much of DEMO-01 is available across all warehouses?,bm25,inventory.all inventory.detail product.activity inventory.warehouse inventory.cover,unsupported,,
+EN-alt4,How much of DEMO-01 is available across all warehouses?,rrf,inventory.all inventory.detail inventory.cover product.activity inventory.warehouse,unsupported,,
+EN-alt5,What is the available stock of DEMO-01 in W1?,bm25,inventory.detail inventory.warehouse inventory.all inventory.cover catalog.barcode,unsupported,,
+EN-alt5,What is the available stock of DEMO-01 in W1?,rrf,inventory.detail inventory.cover inventory.all inventory.warehouse inventory.slow,unsupported,,
+EN-alt6,What is the available stock of DEMO-01 on the detail page?,bm25,inventory.detail inventory.cover inventory.warehouse inventory.all catalog.barcode,unsupported,,
+EN-alt6,What is the available stock of DEMO-01 on the detail page?,rrf,inventory.cover catalog.barcode inventory.detail finance.deposit inventory.warehouse,unsupported,,

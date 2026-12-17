@@ -1,0 +1,276 @@
+[
+  {
+    "id": "GROUP-01",
+    "question": "2仓哪些货号的可用量小于等于零，按可用量从低到高排",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.grouped",
+      "parameters": [
+        "2",
+        0
+      ],
+      "truncated": false,
+      "rows": [
+        {
+          "item": "ACT-OFFSET",
+          "warehouse": "2",
+          "available_qty": -5
+        },
+        {
+          "item": "LIST-CROSS",
+          "warehouse": "2",
+          "available_qty": -4
+        },
+        {
+          "item": "LIST-TIE",
+          "warehouse": "2",
+          "available_qty": -4
+        },
+        {
+          "item": "DEMO-01",
+          "warehouse": "2",
+          "available_qty": -1
+        },
+        {
+          "item": "LIST-FRAC",
+          "warehouse": "2",
+          "available_qty": 0
+        },
+        {
+          "item": "LIST-ZERO",
+          "warehouse": "2",
+          "available_qty": 0
+        }
+      ]
+    },
+    "topic": "inventory.warehouse"
+  },
+  {
+    "id": "GROUP-02",
+    "question": "请查二号仓可用库存不大于0的货号有哪些，按可用库存升序排序",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.grouped",
+      "parameters": [
+        "2",
+        0
+      ],
+      "truncated": false,
+      "rows": [
+        {
+          "item": "ACT-OFFSET",
+          "warehouse": "2",
+          "available_qty": -5
+        },
+        {
+          "item": "LIST-CROSS",
+          "warehouse": "2",
+          "available_qty": -4
+        },
+        {
+          "item": "LIST-TIE",
+          "warehouse": "2",
+          "available_qty": -4
+        },
+        {
+          "item": "DEMO-01",
+          "warehouse": "2",
+          "available_qty": -1
+        },
+        {
+          "item": "LIST-FRAC",
+          "warehouse": "2",
+          "available_qty": 0
+        },
+        {
+          "item": "LIST-ZERO",
+          "warehouse": "2",
+          "available_qty": 0
+        }
+      ]
+    },
+    "topic": "inventory.warehouse"
+  },
+  {
+    "id": "GROUP-03",
+    "question": "W2 哪些货号的可用数量 ≤ 0，按可用数量由小到大排列",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.grouped",
+      "parameters": [
+        "2",
+        0
+      ],
+      "truncated": false,
+      "rows": [
+        {
+          "item": "ACT-OFFSET",
+          "warehouse": "2",
+          "available_qty": -5
+        },
+        {
+          "item": "LIST-CROSS",
+          "warehouse": "2",
+          "available_qty": -4
+        },
+        {
+          "item": "LIST-TIE",
+          "warehouse": "2",
+          "available_qty": -4
+        },
+        {
+          "item": "DEMO-01",
+          "warehouse": "2",
+          "available_qty": -1
+        },
+        {
+          "item": "LIST-FRAC",
+          "warehouse": "2",
+          "available_qty": 0
+        },
+        {
+          "item": "LIST-ZERO",
+          "warehouse": "2",
+          "available_qty": 0
+        }
+      ]
+    },
+    "topic": "inventory.warehouse"
+  },
+  {
+    "id": "GROUP-04",
+    "question": "1 仓哪些货号的可用量小于等于零，按可用量从低到高排",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.grouped",
+      "parameters": [
+        "1",
+        0
+      ],
+      "truncated": false,
+      "rows": [
+        {
+          "item": "DEMO-NEG",
+          "warehouse": "1",
+          "available_qty": -3
+        },
+        {
+          "item": "ACT-DEAD",
+          "warehouse": "1",
+          "available_qty": 0
+        },
+        {
+          "item": "ACT-FAST",
+          "warehouse": "1",
+          "available_qty": 0
+        },
+        {
+          "item": "DEMO-ZERO",
+          "warehouse": "1",
+          "available_qty": 0
+        }
+      ]
+    },
+    "topic": "inventory.warehouse"
+  },
+  {
+    "id": "GROUP-05",
+    "question": "仓号 02哪些货号的可用量小于等于零，按可用量从低到高排",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.grouped",
+      "parameters": [
+        "02",
+        0
+      ],
+      "truncated": false,
+      "rows": []
+    },
+    "topic": "inventory.warehouse"
+  },
+  {
+    "id": "GROUP-06",
+    "question": "W9哪些货号的可用量小于等于零，按可用量从低到高排",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.grouped",
+      "parameters": [
+        "9",
+        0
+      ],
+      "truncated": false,
+      "rows": []
+    },
+    "topic": "inventory.warehouse"
+  },
+  {
+    "id": "GROUP-07",
+    "question": "哪些货号的可用量小于等于零，按可用量从低到高排",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "GROUP-08",
+    "question": "2仓哪些货号的可用量小于等于零，按可用量从低到高排，按采购单拆分",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "GROUP-09",
+    "question": "2仓哪些货号的可用量小于等于零，按可用量从低到高排，关联采购明细",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "GROUP-10",
+    "question": "2仓哪些货号的可用量小于零，按可用量从低到高排",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "GROUP-11",
+    "question": "2仓哪些货号的可用量小于等于一，按可用量从低到高排",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "GROUP-12",
+    "question": "2仓哪些货号的可用量小于等于零，按可用量从高到低排",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "GROUP-13",
+    "question": "1仓和2仓哪些货号的可用量小于等于零，按可用量从低到高排",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "GROUP-14",
+    "question": "2仓哪些货号的现存量小于等于零，按现存量从低到高排",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "GROUP-15",
+    "question": "2仓哪些货号的可用量小于等于零，按可用量从低到高排，只看昨天",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "GROUP-16",
+    "question": "2仓哪些货号的可用量小于等于零，按可用量从低到高排，只取前5个",
+    "expect": {
+      "status": "unsupported"
+    }
+  }
+]

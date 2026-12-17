@@ -1,0 +1,20 @@
+{
+  "domains": {
+    "order_header": {"label": "订单表头", "kinds": ["lookup", "list", "count", "distinct_count", "sum", "extreme", "top_n", "top_per_group", "by_period", "compare", "absence", "multi_filter", "clarify_or_refuse"]},
+    "order_lines": {"label": "订单明细与下单量", "kinds": ["lookup", "list", "count", "distinct_count", "sum", "extreme", "top_n", "top_per_group", "by_period", "compare", "absence", "multi_filter", "clarify_or_refuse"]},
+    "invoiced_sales": {"label": "开票销量", "kinds": ["lookup", "list", "count", "distinct_count", "sum", "extreme", "top_n", "top_per_group", "by_period", "compare", "absence", "multi_filter", "clarify_or_refuse"]},
+    "invoice_amounts": {"label": "发票金额与余额", "kinds": ["lookup", "list", "count", "distinct_count", "sum", "extreme", "top_n", "top_per_group", "by_period", "compare", "absence", "multi_filter", "clarify_or_refuse"]},
+    "inventory": {"label": "库存与仓库", "kinds": ["lookup", "list", "count", "distinct_count", "sum", "extreme", "top_n", "top_per_group", "compare", "absence", "multi_filter", "clarify_or_refuse"]},
+    "catalog": {"label": "商品主档、条码与单位", "kinds": ["lookup", "list", "count", "distinct_count", "extreme", "top_n", "top_per_group", "absence", "multi_filter", "clarify_or_refuse"]},
+    "purchasing": {"label": "采购与收货", "kinds": ["lookup", "list", "count", "distinct_count", "sum", "extreme", "top_n", "top_per_group", "by_period", "compare", "absence", "multi_filter", "clarify_or_refuse"]},
+    "customers": {"label": "客户资料", "kinds": ["lookup", "list", "count", "distinct_count", "extreme", "top_n", "top_per_group", "absence", "multi_filter", "clarify_or_refuse"]},
+    "banking": {"label": "付款与存款", "kinds": ["lookup", "list", "count", "distinct_count", "sum", "extreme", "top_n", "top_per_group", "by_period", "compare", "absence", "multi_filter", "clarify_or_refuse"]},
+    "website": {"label": "网站商品", "kinds": ["lookup", "list", "count", "distinct_count", "extreme", "top_n", "absence", "multi_filter", "clarify_or_refuse"]},
+    "activity": {"label": "商品动销与补货", "kinds": ["lookup", "list", "count", "distinct_count", "sum", "extreme", "top_n", "top_per_group", "by_period", "compare", "absence", "multi_filter", "clarify_or_refuse"]},
+    "schema": {"label": "数据库结构", "kinds": ["lookup", "list", "count", "distinct_count", "extreme", "top_n", "absence", "multi_filter", "clarify_or_refuse"]}
+  },
+  "kinds": ["lookup", "list", "count", "distinct_count", "sum", "extreme", "top_n", "top_per_group", "by_period", "compare", "absence", "multi_filter", "clarify_or_refuse"],
+  "times": ["date", "range", "relative_day", "relative_period", "bound", "none"],
+  "languages": ["zh", "en"],
+  "styles": ["formal", "colloquial", "terse", "typo"]
+}

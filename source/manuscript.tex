@@ -1,0 +1,11 @@
+% !TeX program = xelatex
+% Keep all the main text, floats other than figures, citations and bibliography.
+\AddToHook{begindocument/end}{%
+  \hypersetup{pdfsubject={Manuscript with tables and references. See the accompanying Figures 1 to 10.}}%
+  \fancyhead[R]{\small\color{slate}\itshape Manuscript \quad Figures 1--10 appear in the accompanying file}%
+  \RenewDocumentCommand{\paperfigure}{o m m m m}{%
+    \refstepcounter{figure}\label{fig:#2}}%
+  \renewcommand{\paperbyline}{\textbf{Author} Guowei Zhao\qquad\textbf{Professor} Erik K. Grimmelmann%
+    \par\small\itshape Figures 1--10 and their captions appear in the accompanying file.}%
+}
+\input{main.tex}

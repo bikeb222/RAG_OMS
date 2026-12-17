@@ -1,0 +1,230 @@
+{
+  "catalog_date": "2026-11-29",
+  "column_types": [
+    {
+      "type": "char",
+      "count": 7017
+    },
+    {
+      "type": "decimal",
+      "count": 3899
+    },
+    {
+      "type": "int",
+      "count": 2548
+    },
+    {
+      "type": "varchar",
+      "count": 1820
+    },
+    {
+      "type": "tinyint",
+      "count": 564
+    },
+    {
+      "type": "smallint",
+      "count": 457
+    },
+    {
+      "type": "Other",
+      "count": 215
+    }
+  ],
+  "tuning_matrix": {
+    "order_header": {
+      "lookup": 1,
+      "list": 1,
+      "count": 2,
+      "distinct_count": 1,
+      "sum": 1,
+      "extreme": 1,
+      "top_n": 1,
+      "top_per_group": 1,
+      "by_period": 1,
+      "compare": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 0
+    },
+    "order_lines": {
+      "lookup": 1,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 0,
+      "sum": 1,
+      "extreme": 1,
+      "top_n": 1,
+      "top_per_group": 1,
+      "by_period": 1,
+      "compare": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 1
+    },
+    "invoiced_sales": {
+      "lookup": 1,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 1,
+      "sum": 0,
+      "extreme": 1,
+      "top_n": 1,
+      "top_per_group": 0,
+      "by_period": 1,
+      "compare": 1,
+      "absence": 1,
+      "multi_filter": 0,
+      "clarify_or_refuse": 0
+    },
+    "invoice_amounts": {
+      "lookup": 1,
+      "list": 0,
+      "count": 1,
+      "distinct_count": 1,
+      "sum": 0,
+      "extreme": 1,
+      "top_n": 1,
+      "top_per_group": 0,
+      "by_period": 1,
+      "compare": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 1
+    },
+    "inventory": {
+      "lookup": 1,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 1,
+      "sum": 0,
+      "extreme": 1,
+      "top_n": 1,
+      "top_per_group": 1,
+      "compare": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 0
+    },
+    "catalog": {
+      "lookup": 1,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 1,
+      "extreme": 1,
+      "top_n": 1,
+      "top_per_group": 0,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 1
+    },
+    "purchasing": {
+      "lookup": 1,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 1,
+      "sum": 1,
+      "extreme": 0,
+      "top_n": 2,
+      "top_per_group": 1,
+      "by_period": 1,
+      "compare": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 0
+    },
+    "customers": {
+      "lookup": 1,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 1,
+      "extreme": 1,
+      "top_n": 1,
+      "top_per_group": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 1
+    },
+    "banking": {
+      "lookup": 1,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 0,
+      "sum": 1,
+      "extreme": 1,
+      "top_n": 0,
+      "top_per_group": 1,
+      "by_period": 1,
+      "compare": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 1
+    },
+    "website": {
+      "lookup": 2,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 1,
+      "extreme": 1,
+      "top_n": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 3
+    },
+    "activity": {
+      "lookup": 1,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 1,
+      "sum": 1,
+      "extreme": 1,
+      "top_n": 1,
+      "top_per_group": 1,
+      "by_period": 1,
+      "compare": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 1
+    },
+    "schema": {
+      "lookup": 1,
+      "list": 1,
+      "count": 1,
+      "distinct_count": 1,
+      "extreme": 1,
+      "top_n": 1,
+      "absence": 1,
+      "multi_filter": 1,
+      "clarify_or_refuse": 1
+    }
+  },
+  "sales_scores": {
+    "sales.product_rank": {
+      "bm25": 22.24,
+      "cosine": 0.784
+    },
+    "product.activity": {
+      "bm25": 10.49,
+      "cosine": 0.778
+    },
+    "inventory.all": {
+      "bm25": 3.72,
+      "cosine": 0.77
+    },
+    "inventory.slow": {
+      "bm25": null,
+      "cosine": 0.78
+    },
+    "catalog.barcode": {
+      "bm25": 4.67,
+      "cosine": null
+    },
+    "inventory.cover": {
+      "bm25": null,
+      "cosine": 0.774
+    },
+    "inventory.detail": {
+      "bm25": 4.1,
+      "cosine": null
+    }
+  }
+}

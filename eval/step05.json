@@ -1,0 +1,211 @@
+[
+  {
+    "id": "PO-1",
+    "question": "帮我催一下货，采购单 00001234 上还有哪些货没收齐？把各行欠的数量和单位给我。",
+    "split": "acceptance",
+    "basis": "按未收齐行催货。第一行 12.5−4−1，第四行 3−0−0。",
+    "expect": {
+      "status": "answered",
+      "planner": "chatgpt",
+      "intent": "po.open_lines",
+      "parameters": [
+        "00001234"
+      ],
+      "rows": [
+        {
+          "po_number": "00001234",
+          "line_no": 1,
+          "item": "DEMO-01",
+          "open_qty": 7.5,
+          "unit": "PC"
+        },
+        {
+          "po_number": "00001234",
+          "line_no": 4,
+          "item": "DEMO-04",
+          "open_qty": 3,
+          "unit": "CS"
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "po.open_lines"
+  },
+  {
+    "id": "PO-2",
+    "question": "把采购单 00001234 从头到尾列给我，收齐的和取消的那几行也要看。",
+    "split": "holdout",
+    "basis": "PO lookup 的完整结果应含第 1、2、3、4 行，未到量依次为 7.5、0、0、3。目前 RAG 只有未到货模板。",
+    "expect": {
+      "status": "unsupported",
+      "planner": "chatgpt"
+    }
+  },
+  {
+    "id": "PO-3",
+    "question": "收货批次 7001 到底收了哪几样？给我采购单号、仓号、实收数量和单位。",
+    "split": "acceptance",
+    "basis": "同批两个 PO 分行显示。",
+    "expect": {
+      "status": "answered",
+      "planner": "chatgpt",
+      "intent": "receiving.batch",
+      "parameters": [
+        7001
+      ],
+      "rows": [
+        {
+          "po_number": "00001234",
+          "warehouse": "1",
+          "item": "DEMO-01",
+          "received_qty": 4,
+          "unit": "PC"
+        },
+        {
+          "po_number": "00007890",
+          "warehouse": "2",
+          "item": "DEMO-05",
+          "received_qty": 6,
+          "unit": "CS"
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "receiving.batch"
+  },
+  {
+    "id": "PO-4",
+    "question": "我要核对第二次送来的货，批号是 7002。这一批实际收到了什么、收了多少？",
+    "split": "holdout",
+    "basis": "同一采购单跨批，排除 7001 已到的货。",
+    "expect": {
+      "status": "answered",
+      "planner": "chatgpt",
+      "intent": "receiving.batch",
+      "parameters": [
+        7002
+      ],
+      "rows": [
+        {
+          "po_number": "00001234",
+          "item": "OTHER-BATCH",
+          "warehouse": "1",
+          "received_qty": 2,
+          "unit": "PC"
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "receiving.batch"
+  },
+  {
+    "id": "PO-5",
+    "question": "采购单号是 1234，麻烦看一下还欠我哪些货、各欠多少。",
+    "split": "acceptance",
+    "basis": "文本单号精确匹配，保留与 00001234 的区别。",
+    "expect": {
+      "status": "answered",
+      "planner": "chatgpt",
+      "intent": "po.open_lines",
+      "parameters": [
+        "1234"
+      ],
+      "rows": [
+        {
+          "po_number": "1234",
+          "item": "OTHER-PO",
+          "open_qty": 99,
+          "unit": "PC"
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "po.open_lines"
+  },
+  {
+    "id": "WH-1",
+    "question": "把所有仓库都算上，DEMO-01 扣完订单占用还有多少可用库存？",
+    "split": "acceptance",
+    "basis": "W1 两行共 12，W2 为 −1，W6 为 5，W9 为 9。",
+    "expect": {
+      "status": "answered",
+      "planner": "chatgpt",
+      "intent": "inventory.all",
+      "parameters": [
+        "DEMO-01"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-01",
+          "available_qty": 25
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "inventory.all"
+  },
+  {
+    "id": "WH-2",
+    "question": "商品详情页上 DEMO-01 那个三仓可用库存合计应该显示多少？",
+    "split": "acceptance",
+    "basis": "详情页合计 12−1+5。",
+    "expect": {
+      "status": "answered",
+      "planner": "chatgpt",
+      "intent": "inventory.detail",
+      "parameters": [
+        "DEMO-01"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-01",
+          "available_qty": 16
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "inventory.detail"
+  },
+  {
+    "id": "WH-3",
+    "question": "盘点时看到 DEMO-NEG 的占用比现存还多，全仓合在一起可用量是多少？",
+    "split": "holdout",
+    "basis": "2−5 等于 −3，保留负值。",
+    "expect": {
+      "status": "answered",
+      "planner": "chatgpt",
+      "intent": "inventory.all",
+      "parameters": [
+        "DEMO-NEG"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-NEG",
+          "available_qty": -3
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "inventory.all"
+  },
+  {
+    "id": "WH-4",
+    "question": "替我看眼 DEMO-01 的可用库存有多少。",
+    "split": "acceptance",
+    "basis": "需确认全仓合计或商品详情三仓合计，两者分别是 25 和 16。",
+    "expect": {
+      "status": "clarify",
+      "planner": "chatgpt"
+    }
+  },
+  {
+    "id": "WH-5",
+    "question": "我只关心 2 号仓，DEMO-01 在这个仓扣除占用后可用几件？",
+    "split": "holdout",
+    "basis": "详情页逐仓结果中 W2 为 0−1=−1。目前 RAG 只有跨仓合计模板。",
+    "expect": {
+      "status": "unsupported",
+      "planner": "chatgpt"
+    }
+  }
+]

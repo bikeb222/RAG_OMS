@@ -1,0 +1,5 @@
+warehouse,rows,on_hand,reserved,net
+W1,2,15,3,12
+W2,1,0,1,-1
+W6,1,5,0,5
+W9,1,10,1,9

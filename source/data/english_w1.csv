@@ -1,0 +1,3 @@
+prompt,bm25,e5,fused
+Available stock for SKU DEMO-01 in W1,inventory.detail inventory.all inventory.warehouse inventory.cover inventory.slow,inventory.cover finance.deposit inventory.detail inventory.slow catalog.barcode,inventory.detail inventory.cover inventory.slow finance.deposit inventory.all
+Available stock for SKU DEMO-01 in warehouse W1,inventory.detail inventory.all inventory.warehouse inventory.cover inventory.slow,inventory.cover inventory.detail inventory.all catalog.barcode finance.deposit,inventory.detail inventory.cover inventory.all inventory.warehouse catalog.barcode

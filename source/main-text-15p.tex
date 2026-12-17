@@ -1,0 +1,350 @@
+% !TeX program = xelatex
+% Compile here with tectonic main-text-15p.tex or use XeLaTeX and BibTeX.
+% Main text for the separate 15-page edition, based on the 27-page paper at 18b4931.
+% Figure, table and citation numbers refer to the two original companion PDFs.
+% The bibliography is typeset off-page to preserve the original numeric citations.
+\documentclass[a4paper,11pt]{article}
+\usepackage[left=26mm,right=26mm,top=26mm,bottom=26mm,headheight=15pt,headsep=13pt,footskip=30pt]{geometry}
+\usepackage{amsmath,xcolor,fancyhdr,titlesec,placeins}
+\usepackage{fontspec,unicode-math,needspace,setspace}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf,Ligatures=TeX]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf,Scale=MatchLowercase]
+\setmathfont{texgyretermes-math.otf}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[unicode,pdfversion=1.7]{hyperref}
+\definecolor{ink}{gray}{0}
+\definecolor{accent}{gray}{0}
+\definecolor{slate}{gray}{0.22}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Main text - Evaluating retrieval-augmented query planning in an order management system},
+  pdfauthor={Guowei Zhao},
+  pdfsubject={Business definitions and semantic evaluation of natural language database queries},
+  pdfkeywords={retrieval-augmented generation, text-to-SQL, order management, semantic evaluation}}
+\urlstyle{same}
+\doublespacing
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=10000 \clubpenalty=10000 \brokenpenalty=10000
+\displaywidowpenalty=10000 \hyphenpenalty=180
+\AddToHook{cmd/section/before}{\par\Needspace{4\baselineskip}}
+\AddToHook{cmd/subsection/before}{\par\Needspace{3.8\baselineskip}}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\textsc{OMS-RAG}}
+\fancyhead[R]{\small\color{slate}\itshape Main text}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\color{ink}\fontsize{14}{17}\selectfont\bfseries}{\thesection}{.65em}{}
+\titleformat{\subsection}{\color{ink}\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{18pt plus 3pt minus 3pt}{7pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{4pt}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\renewcommand{\bibfont}{\normalsize\raggedright}
+\setlength{\bibsep}{7pt}
+\newcommand{\paperbyline}{\textbf{Author} Guowei Zhao\qquad\textbf{Professor} Erik K. Grimmelmann}
+\begin{document}
+\makeatletter
+\let\hyper@natlinkstart\@gobble
+\let\hyper@natlinkend\@empty
+\makeatother
+\thispagestyle{plain}
+\begin{center}
+ {\fontsize{20}{24}\selectfont\bfseries\color{ink}
+ Evaluating retrieval-augmented query planning\\[2pt]in an order management system\par}
+ \vspace{5pt}\paperbyline\par
+\end{center}
+\begin{list}{}{\setlength{\leftmargin}{4mm}\setlength{\rightmargin}{4mm}}
+\item[]\small
+\noindent\textbf{Abstract.}\enspace
+A query can match a reference total while applying the wrong business definition. We studied this risk in a bilingual order management system that retrieves definition cards for fixed rules and a language model. Reciprocal rank fusion of BM25 and E5 ranked the intended definition first on 22 of 40 Chinese questions and among the first five on all 40. For 50 separate requests supported by fixed rules, widening the list from one to five raised correct answers from 44 to 50. On 38 development questions handled by the model, excluding a prespecified card changed the ordinary match rate by \(-7.9\) percentage points (95\% confidence interval \(-17.1\) to 0.0). With one archived run per configuration, strict passes stayed at 40 of 54 held-out originals and rose from 37 to 44 of 60 paraphrases. A targeted audit selected 40 of the 60 source tasks. Synthetic checks flagged 12 of 96 ordinary matches in the revised run without establishing the causes. Two replays show why interpreting a flag requires examining both the query and the test records.\par
+\medskip\noindent\textbf{Keywords.}\enspace Hybrid retrieval, text-to-SQL, order management, semantic evaluation
+\end{list}
+
+\section{Introduction}\label{sec:intro}
+
+How many units of \code{DEMO-01} are available? The same formula gives 16 on the product page, 25 across all warehouses and 12 in W1 (Figure~1). Only the warehouse scope changes.
+
+When the Chinese request omitted the scope, the order management system (OMS) asked for clarification. Even with W1 specified, a rule could decline if retrieval missed the definition or the template failed to recognize the wording.
+
+We varied candidate definitions and synthetic records to distinguish failures of retrieval, request recognition and query interpretation. Each stage has its own question set (Table~1).
+
+\Needspace{7\baselineskip}
+\medskip
+\noindent\textbf{RQ1. Retrieval.} How often does the intended definition rank first or among the first five candidates?
+
+\smallskip
+\noindent\textbf{RQ2. Planning.} How do list length and card availability affect rules and model planning? When can a rule still decline a request with the required card present?
+
+\smallskip
+\noindent\textbf{RQ3. Verification.} How do ordinary and strict scores change across two planning configurations, and how many ordinary matches do additional checks flag?
+
+\section{Related work}\label{sec:prior}
+
+Retrieval-augmented generation (RAG) supplies a model with material from an external collection \citep{lewis2020}. In an OMS, the retrieved definition specifies how to calculate a measure and the database supplies its current value. Schema linking connects language to tables and columns, as in RAT-SQL \citep{wang2020}. Identifying the product and warehouse columns still leaves the scope of the product page total open. The application determines which warehouses count. BIRD supplies external knowledge alongside each question \citep{li2023bird}, whereas our planner must retrieve the relevant definition.
+
+AmbiQT pairs ambiguous questions with competing interpretations expressed in Structured Query Language (SQL) \citep{bhaskar2023}. Dr.Spider tests robustness to changes in wording, database structure and SQL \citep{chang2023}. Spider 2.0 evaluates enterprise workflows over large schemas \citep{lei2025spider2}. In a system that combines retrieval with fixed rules, a paraphrase can alter both the candidate list and the rule that recognizes the request. Comparing candidate lists shows what the retriever made available, and supplying the intended definition alone shows whether the planner can act on it.
+
+PICARD constrains query generation by parsing partial model outputs \citep{scholak2021}. Prompted language models such as DIN-SQL, DAIL-SQL and CHESS select schema elements and examples before generating SQL \citep{pourreza2023din,gao2024dail,talaei2024chess}. Our system instead checks a structured plan before compiling it into SQL. In either setting, a valid column can refer to the wrong business event. For example, filtering by the date a clerk registered a line can include different orders from filtering by the date the customer placed them. Test-suite evaluation distinguishes queries that agree on one database instance by running them on others \citep{zhong2020}. We examine how the choice of synthetic records can expose a difference or leave it undetected.
+
+\section{System design}\label{sec:design}
+
+The OMS accepts questions in Chinese and English. A rule can answer a familiar request directly. For other requests, the service can send the question, candidate definitions and field descriptions to a language model (Figure~2). Local code validates the resulting plan, compiles SQL and queries the database. The service can also ask for clarification or decline an unsupported request.
+
+Consider the question “What sold the most today?” In the sales example, “sold” refers to invoiced units and “today” limits the invoice date. These choices determine what to sum and which records to include before ranking products (Figure~3).
+
+\subsection{Retrieving business definitions}\label{sec:knowledge}
+
+A \emph{business definition card} records a measure, its aliases, required fields and pointers to the underlying sources. The index builder checks these pointers and fields against the source snapshot. For example, the single-warehouse card identifies the fields for the product, warehouse, stock on hand and reserved quantity. It also specifies how to handle missing values and repeated product keys. If the builder cannot resolve a required field, it stops before replacing the existing index.
+
+The system draws on three sources of knowledge (Figure~4). The local index holds business definitions and schema fragments. Each fragment describes up to 20 columns, including their types and whether they allow null values. An inventory derived from business application code guides the planner toward tables used in practice. The live catalog determines which fields the current database identity can read.
+
+Of the 52 tables used by applications, 16 were missing from the indexed snapshot. The planner needs a separate field lookup for these tables. Conversely, a column's presence in a schema fragment does not establish that the current session can read it.
+
+\subsection{Combining lexical and semantic rankings}\label{sec:rrf}
+
+SQLite FTS5 ranks cards with BM25 \citep{robertson2009,fts5}. The lexical index preserves identifiers, splits Chinese text into overlapping character pairs and weights titles and aliases six times as heavily as body text. This weighting favors familiar business names. A paraphrase that shares few terms with the indexed text may still describe the same calculation.
+
+The dense retriever compares the question with each card's title, summary and aliases using multilingual E5-small \citep{e52024}. It mean-pools token representations into 384-dimensional vectors and compares them by cosine similarity. The service verifies the encoder revision and card fingerprint before fusion. Automatic retrieval falls back to BM25 if the local vector resources are unavailable. The local experiments compared the two methods separately and in combination.
+
+Reciprocal rank fusion (RRF) combines the first five cards from each method \citep{cormack2009}. For question \(q\), let \(L_m(q)\) be method \(m\)'s list and \(r_m(d,q)\) the position of card \(d\), starting at one. Only methods that retrieved the card contribute to its score.
+\begin{equation}
+ s(d,q)=\sum_{\substack{m\in\{\mathrm{BM25},\,\mathrm{E5}\}\\ d\in L_m(q)}}\frac{1}{60+r_m(d,q)} .
+ \label{eq:rrf}
+\end{equation}
+The service keeps up to five cards by descending score, breaking ties by ascending identifier.
+
+Both methods ranked the sales card first, giving it a fused score of \(2/61\approx0.0328\) (Figure~5). The all-warehouse card rose from fifth in both lists to third after fusion. Its two contributions, \(2/65\), outweighed the single contribution of \(1/62\) for slow-moving items, ranked second by E5 alone.
+
+For the Chinese W1 request, the single-warehouse card ranked third under BM25 and fifth under E5. Its score of \(1/63+1/65\approx0.031258\) placed it fourth after fusion.
+
+\subsection{From a card to a calculation}\label{sec:plans}
+
+The inventory rule first recognizes the wording and extracts the product and warehouse. It then requires the identifier \code{inventory.warehouse} anywhere in the candidate list. The template defines the calculation, while the card supplies the displayed definition and source references. Without the identifier, the rule declines the request before executing SQL.
+
+For Figure~1, the template binds \code{DEMO-01} to \code{PROD\_CD} and the text value \code{1} to \code{WHS\_NUM}. Checking that the product exists prevents repeated product keys from duplicating stock rows.
+
+Let \(\mathcal R(p,S)\) contain the inventory rows for product \(p\) in the selected warehouses \(S\). For each row \(i\), let \(h_i\) denote stock on hand and \(b_i\) reserved stock. Replacing missing values with zero before subtraction gives the available quantity
+\begin{equation}
+ A(p,S)=\sum_{i\in\mathcal R(p,S)}[z(h_i)-z(b_i)],\qquad
+ z(x)=\begin{cases}0 & \text{if }x\text{ is null},\\ x & \text{otherwise}.\end{cases}
+ \label{eq:stock}
+\end{equation}
+The two W1 rows together contribute \(15-3=12\) units. The W2 row has no recorded stock on hand and one reserved unit. Its contribution is therefore \(-1\). With five units in W6, Equation~\eqref{eq:stock} gives \(12-1+5=16\) units on the product page. Adding nine units from W9 gives the company-wide total of 25. If there are no matching rows, the single-warehouse query returns an empty result. A matching record with zero stock and no reservations still produces a row.
+
+\subsection{Model-assisted planning and local compilation}\label{sec:compilation}
+
+When a fixed rule cannot resolve a request, automatic mode can refer it to the model (Figure~6). The model receives the question, business date, candidate definitions, dataset options and table summaries. It can select measures and dimensions from a reviewed dataset or identify tables for a more general query. In the latter case, a second planning step supplies the fields of the selected tables. If the question leaves a required parameter open, the model can ask the user to specify it.
+
+The plan separates the choice of sources from the operations to perform on them. For example, a count of orders may require selecting distinct document keys before aggregation. The compiler checks that each join connects a new table to an earlier one, verifies field names and binds parameters. Intermediate results become common table expressions within a single read-only statement. Counting the lines of an order would also compile, even though an order with three lines would then contribute three to the count.
+
+Before execution, the database adapter verifies the session identity and permissions. It limits statement execution to 15 seconds and lock waits to three seconds. These operational checks leave the choice of business event, warehouse scope and counting unit to the planner.
+
+\FloatBarrier
+\subsection{Online checks}\label{sec:checks}
+
+For plans over reviewed datasets and for order-sales plans, the service compares the requested period with the plan's date filters. It also checks grouping and ranking limits. For eligible sales requests, the service compares totals with the dashboard over the same period, keeping currencies separate so discrepancies cannot cancel. A blocked plan can return to the planner with a reason to retry (Figure~10, panel a). An unresolved block suppresses the rows and prompts clarification.
+
+In full review mode, an additional model may request revision even if the deterministic checks pass. The service can return an answer flagged as doubtful if the concern persists. Offline evaluation holds the saved query fixed and tests its agreement with the references on different records.
+\FloatBarrier
+
+\section{Evaluation protocol}\label{sec:eval}
+
+Each question set serves a different comparison (Table~1). We measured target ranks, varied the cards supplied to rules and the model, and paired archived responses across configurations. The unit of analysis was the question within its set, with repeated observations at different cutoffs.
+
+We reran the local tests with the 18-card index at revision \code{b2f0f36}. The archived comparison used answering code from \code{e9b879f} and \code{ff55113} for the earlier and revised configurations, respectively. We did not resubmit the sealed questions.
+
+\FloatBarrier
+
+\subsection{Ranking and candidate depth}\label{sec:prefix}
+
+The retrieval benchmark comprises 40 questions containing Chinese text. Ten questions each concern all-warehouse stock, product page stock, outstanding purchase lines and receipts by batch. Each group includes two direct questions, four paraphrases, two questions about fields and two with distracting terms. We used these labels for a post hoc comparison. Each question \(q_i\) has a single target card \(d_i^\star\). For each method, let \(L_k(q_i)\) denote the first \(k\) candidates. We measured coverage at each cutoff using
+\begin{equation}
+ \operatorname{Recall@}k=\frac{1}{40}\sum_{i=1}^{40}\mathbf 1\{d_i^\star\in L_k(q_i)\}.
+ \label{eq:recall}
+\end{equation}
+With one target per question, Recall@$k$ is the hit rate at $k$. We also report the mean reciprocal rank of the target within the first five cards (MRR@5, zero when the target is absent), Wilson 95\% intervals and the rates expected from a random order of the cards. We recorded ranks before rounding the fusion scores. We counted how often a predefined rival outranked the target, including when only the rival reached the first five. The rival pairs were all-warehouse versus product page stock, and outstanding purchase lines versus receipts by batch. We also supplied all 18 cards to the rules to test whether they recognized the benchmark questions.
+
+We compared the local rankings with an archived evaluation on the same 40 questions using an earlier 11-card index. A separate diagnostic searched for fields directly. We used each question as a BM25 query over schema fragments and examined the first five results. We counted each required table and column combination once per question and recorded when the results contained every required field.
+
+\subsection{Rule execution and controls}\label{sec:ruleprotocol}
+
+The initial acceptance test comprised 12 data requests, five clarifications and seven expected refusals. We evaluated it with BM25 and with one or five RRF candidates. To test candidate depth across more business definitions, we combined seven existing rule suites and removed one duplicate request. The 50 requests expecting data concerned single-warehouse stock (15), barcodes (11), deposits (8), payments (6), order sales (5) and website data (5). These six target cards have no overlap with the four retrieval targets. In particular, the single-warehouse definition has its own identifier even though it shares the inventory fields used by the broader definitions.
+
+For each request, we supplied the first one to five cards from BM25, E5 or RRF, giving 15 conditions. We held the index, rule planner and synthetic records fixed and disabled model fallback. For each run, we stored the target rank separately from the response. Only the response counted toward the rule score. The grader checked status and all specified expectations, including intent, parameters, rows, values and source references. A clarification or refusal had to produce neither SQL nor rows.
+
+Three controls separated candidate selection from the information used by the rules. First, we supplied only the target card for the Chinese W1 request and three exploratory English variants. Second, for each of the 50 data requests, we replaced the bodies of the five RRF cards with identical placeholder text \emph{after} retrieval. We preserved identifiers, titles and order, then compared the resulting intent, SQL, parameters and rows. Third, we supplied all 18 cards to all 112 rule tests, once in identifier order and once with the five RRF cards first.
+
+Before running the model experiment, we identified a relevant card for 42 of 130 development questions using each question, its definition and its first reference query (commit \code{c3c477b}). We compared the first five RRF cards (default), the first card (top 1), up to five after excluding the prespecified card (drop) and that card alone (only). The model retained its business guidance and dataset descriptions. We shuffled questions and conditions within each of two rounds on one business date. We used \code{gpt-6-luna} at medium reasoning effort with deterministic checks, without example retrieval or planning probes.
+
+The preregistered analysis averaged the two rounds per question and included questions whose default list contained the prespecified card. The primary comparison was the change in ordinary matches from default to drop. All other comparisons were secondary. Bootstrap intervals estimate the mean paired difference across questions (10,000 resamples). Exact two-sided sign tests compare the directions of nonzero changes. We report unadjusted \(p\) values as exploratory.
+
+\subsection{Archived responses and paired comparisons}\label{sec:paired}
+
+The project reserved a question for the holdout when a pseudorandom draw seeded by its identifier fell below 0.30. This assigned 55 of 180 new questions to the holdout. Five historical questions brought the development set to 130. The project compared the first 300 characters of reference queries after removing whitespace and converting text to lowercase. Retiring one near-duplicate left 54 active originals. This check cannot rule out shared business logic across sets.
+
+Each sealed paraphrase came from a different development question. A routing audit supplied 40 source tasks, and the project sampled 20 more from the remaining tasks. One agent generated the wording and another reviewed it. The archive documents no independent human validation. We report the two sealed sets separately because the audit targeted tasks relevant to the revision.
+
+Frequent use of fixed plans on development tasks motivated the revision. The project reviewed 48 rules in an intermediate registry introduced after the baseline run. It generalized 12, converted 11 into planning guidance, removed three and retained 22. In a routing audit, fixed-plan rules matched 30 development questions before revision and one afterward. They matched no held-out originals in either configuration and one paraphrase before revision only. The table-selection rule matched 2 originals and 11 paraphrases before revision, rising to 34 and 45, respectively.
+
+Both runs used November 28, 2026 as the business date, \code{gpt-6-luna} at medium reasoning effort, hybrid retrieval and the same online review mode. Routing, planning guidance and date parsing changed together. Both runs disabled example retrieval and planning probes. Seed 28 governed question order only. We paired one response per configuration by hashed question identifier.
+
+\subsection{Ordinary matches and strict passes}\label{sec:scoring}
+
+The project checked two reference queries against each other before admitting a data request. The evaluator ran the first reference and used the second if the first timed out. It aligned output columns by value and type, then checked complete rows and any required ordering. This prevents a correct set of amounts from masking incorrect associations between amounts and dates. For a clarification or refusal it checked the expected status. For schema questions it consulted the live catalog. Agreement on this first assessment constitutes an \emph{ordinary match}.
+
+A \emph{witness check} tests whether a saved query still agrees with its references on synthetic records (Figure~7). For eligible queries, recompilation must reproduce the SQL and bound parameters. The evaluator substitutes three sets of records, called fixtures, for the tables in the query. These fixtures represent empty, mixed and edge-case populations. The evaluator skips a fixture if the two references disagree on it. A mismatch on at least one set with agreeing references records a failure.
+
+Let \(M_i\) indicate an ordinary match and \(F_i\) a recorded witness failure for question \(i\). The strict pass indicator \(S_i\) and the difference in pass rates across \(N\) questions are
+\begin{equation}
+ S_i=M_i(1-F_i),\qquad
+ \overline M-\overline S=\frac{1}{N}\sum_{i=1}^{N} M_i F_i .
+ \label{eq:strict}
+\end{equation}
+A strict pass requires an ordinary match and no recorded witness failure. A failure warrants review because a fixture can violate a business rule that neither reference tests (Section~\ref{sec:zero}). Dividing exclusions by all questions gives the score gap, while dividing by ordinary matches gives the share excluded. Status and catalog responses can pass without synthetic comparisons. The scorer also retains unverified matches, although neither configuration recorded any on either sealed set.
+
+For each scoring rule, a gain denotes a failure followed by a pass, and a loss denotes the reverse. We used a two-sided exact McNemar test on discordant pairs \citep{mcnemar1947}. Under the null, each such pair independently favors either configuration with probability \(1/2\). For \(g\) gains and \(\ell\) losses we doubled the lower binomial tail through \(\min(g,\ell)\) in \(g+\ell\) trials, capped at one. The six comparisons overlap and questions may share business logic, so we report unadjusted \(p\) values as exploratory summaries.
+
+\subsection{Diagnostic replays and browser studies}\label{sec:replays}
+
+We selected two public development cases after inspecting errors. We adapted the reference queries to SQLite and reconstructed the relevant parts of the candidate calculations. The replay used synthetic records and made no model calls. Neither case contributed to the sealed scores.
+
+We used two separate browser studies to interpret online checks and variation between runs. In the first, \code{gpt-6-luna} ran at low reasoning effort with review disabled, deterministic checks alone or full review. We retained one verifiable response per mode for each of 30 questions. Independent reference queries returned identical rows before and after the three submissions of each question.
+
+The second study used the same model at medium reasoning effort with deterministic checks. The model could request small read-only previews of database rows when planning probes were enabled. We compared two runs on the same 20 questions with probes disabled, then compared two runs with probes enabled. We paired grades within each study. Browser grading used independent SQL, row order, business definitions and applicable downloads. Its endpoint differed from the sealed strict score.
+\FloatBarrier
+
+\section{Results}\label{sec:results}
+
+\subsection{RQ1. Coverage and first place}\label{sec:rankresults}
+
+RRF placed every target in the first five cards (Wilson 95\% interval 91--100\%), but only 22 of 40 ranked first (40--69\%, Table~2, panel A). Random ordering would give probabilities of 5/18 and 1/18, respectively. The seven targets BM25 missed and the two E5 missed did not overlap. At least one method ranked the target first on 32 questions. E5 and RRF each did so on 22, with only 12 in common. Fusion promoted ten targets to first place relative to E5 and displaced ten others. It raised MRR@5 to 0.743 from 0.651 for BM25 and 0.698 for E5. Varying the RRF constant \citep{bruch2023} from 0.5 to 60 yielded 22 or 23 first places.
+
+A competing definition outranked the target on 14 questions under BM25, seven under E5 and nine under RRF. RRF placed the target first for seven of eight direct questions but only two of eight with distracting terms. The other six distractor questions placed the target second. Two examples, translated and shortened here, mention both warehouse scopes but ask for opposite totals.
+
+\begin{quote}\small
+\textbf{ALL-09}\quad “My colleague used the product page. I need the total across \textbf{all warehouses}.”\par\smallskip
+\textbf{DET-09}\quad “Search shows all warehouses. I need the \textbf{product page} total for warehouses 1, 2 and 6.”
+\end{quote}
+
+In both requests E5 ranked the intended definition first and BM25 ranked it third. The rival ranked first under BM25 and second under E5. Combining the scores put the rival ahead in both cases.
+
+Figure~8 contrasts this outcome in ALL-09 with one of six first-place ties. In ALL-05, BM25 retrieved three cards and E5 retrieved five, with no overlap. Each leader earned \(1/61\) under Equation~\eqref{eq:rrf}, and \code{catalog.cleanup} sorted ahead of \code{inventory.all}. The target shared the top score in four ties and won two. Breaking ties by the better single rank left the first-place count at 22.
+
+\medskip
+\noindent\textbf{What the index covers.}
+On the earlier 11-card index, E5 and RRF each placed 28 targets first and all 40 within the first five. Both the content and the number of cards changed between snapshots, so the difference in first-place counts cannot be attributed to collection size alone.
+
+A direct BM25 search of schema fragments found 32 of 330 required field occurrences, with complete coverage on two questions. The four target cards themselves listed all required fields. The live catalog determines which of these the session can read.
+
+The rules declined all 40 ranking questions even when supplied with every card. This benchmark measures access to the intended definition and provides no estimate of numerical answer accuracy.
+
+\subsection{RQ2. When extra candidates restore an answer}\label{sec:ruleoutcomes}
+
+All 24 acceptance cases passed with BM25 and with either one or five RRF candidates. Nineteen cases (12 data requests, four clarifications and three refusals) name a target card, and RRF ranked all 19 first, leaving little opportunity for a cutoff to affect execution.
+
+In the larger rule suite, expanding the RRF list from one to five cards restored six answers, five of them about a single warehouse (Table~2, panel B). BM25 reached 50 correct answers with three cards, while E5 still missed two at five. Across the 750 observations on the 50 data requests, the rules answered correctly whenever the target was present (696) and declined whenever it was absent (54). Panel B therefore reports the hit rate at each cutoff on these 50 requests. All 29 expected clarifications and 33 expected refusals were correct in every condition.
+
+ZH-W1 asked in Chinese for available stock of \code{DEMO-01} in W1. The two leading cards covered broader scopes, with scores rounding to 0.0323 (Table~3, panel A). The rule refused until the fourth card supplied the single-warehouse definition. With the question, inventory rows and first three cards unchanged, the template returned 12 units for warehouse \code{1}.
+
+The single-card control revealed why two English requests received the same refusal (Table~3, panel B). Removing “warehouse” from the request in Figure~1 put the target outside the RRF list. Supplying the target alone restored the answer for EN-W1. For EN-alt2, which also omitted the explicit item-code cue, the rule declined even with the target alone. This wording exceeded the template's coverage.
+
+The Chinese request with no warehouse scope prompted a clarification. The rules declined the short English version under both retrieval methods. These exploratory findings apply only to the wording tested.
+
+Replacing all five card bodies after retrieval changed the displayed definition but preserved the intent, SQL, parameters and rows for all 50 data requests. The rules checked the identifier before executing a predefined calculation.
+
+Supplying all 18 cards in either order left all 112 rule tests correct. On this suite the identifier check cost six answers at one candidate and prevented no error.
+
+\subsection{Candidates for model planning}\label{sec:ablation}
+
+The prespecified card ranked among the first five for 38 of 42 development questions and first for 25 (Table~4). The model planned every run on those 38 questions. A fixed plan answered one of the remaining four. Excluding the prespecified card brought another card into the list for 35 of 38 questions and left four candidates for the other three.
+
+Ordinary matches fell from 72 to 66 in 76 runs per condition, a change of \(-7.9\) percentage points (95\% CI \(-17.1\) to 0.0). Seven questions lost matches and two gained them (\(p=0.180\)). Strict passes, a secondary endpoint, changed by \(-9.2\) points (95\% CI \(-17.1\) to \(-1.3\), \(p=0.070\)).
+
+Keeping only the first card omitted the prespecified card on 13 questions and changed ordinary matches by \(-1.3\) points (95\% CI \(-6.6\) to 3.9). Both intervals for ordinary matches include zero. Supplying the prespecified card alone yielded the same aggregate scores as the default.
+
+\subsection{RQ3. Paired outcomes after revision}\label{sec:effects}
+
+Strict passes remained at 40 of 54 held-out originals (Table~5). The same 36 questions passed in both runs, four gained a pass and four lost one. Two additional ordinary matches were offset by two additional exclusions. The concurrent changes described in Section~\ref{sec:paired} preclude attributing these shifts to table selection alone.
+
+On the 60 paraphrases, strict passes rose by seven, or 11.7 percentage points. The archive cannot allocate those gains between the 40 targeted tasks and the 20 sampled tasks. The combined increase of 6.1 percentage points therefore came entirely from paraphrases of development questions.
+
+The net changes understate how many questions changed verdict. Strict outcomes differed on 14.8\% of originals and 18.3\% of paraphrases.
+
+\subsection{Which ordinary matches did additional checks flag?}\label{sec:gap}
+
+In the revised run, witness checks flagged five matches on originals and seven on paraphrases (Figure~9). These 12 exclusions accounted for 12.5\% of the 96 ordinary matches. Across all 114 questions, they lowered the score by 10.5 percentage points, from 84.2\% to 73.7\% (Equation~\eqref{eq:strict}). Six further witness failures occurred on ordinary mismatches and contributed nothing to this gap.
+
+The sealed summaries omit counts of completed synthetic comparisons, so the failure rate among tested matches is unknown. In the separate ablation, witness checks covered all 80 ordinary matches across the 42 questions under the default condition and flagged eight.
+
+Nine of the 12 exclusions had also occurred in the earlier run (Table~5, panel B). The same question can elicit different queries, so a repeated flag need not have the same cause. The sealed archive omits candidate SQL and per-fixture results, leaving the causes of all 12 flags unresolved.
+
+Of 13 requests for sums, 12 passed ordinary grading and six of those drew flags. Sums thus accounted for half the flags. A default value on a single qualifying row can change a sum. For rankings within groups, four of nine failed ordinary grading and only one more failed a witness check. The two assessments identified different priorities for an audit.
+
+\subsection{When two queries both return zero}\label{sec:zero}
+
+Development question P00123 concerned orders placed on November 3--7, 2025 for which no regular invoice existed on any date. It asked for a count of distinct customer and invoice pairs, requiring nonblank customer identifiers and positive invoice numbers. The references used order headers and order dates, while a saved query used order lines and registration dates. Both approaches returned zero on the operational database.
+
+On each nonempty synthetic fixture the references counted two pairs and the line query counted none (Table~6, panel A). The generator omitted invoice numbers on the lines, so the fixture builder supplied zeros. The positive-number filter then removed every line. Copying invoice numbers from matching headers recovered one pair. Switching to order dates left the count unchanged because order 207 had no matching line.
+
+We then isolated order 206 and its matching line, leaving the invoice table empty (panel B). With both dates set to November 5, replacing the default zero with invoice number 606 restored the missing pair. We kept that key fixed and moved only the registration date to November 8, one day beyond the window. The line query again returned zero, while both references still counted the pair. The original fixtures had exposed a discrepancy without isolating this date error.
+
+In P00089, a query passed all three default fixtures but retained a product whose only barcode alias was blank. On a fixture containing only that product, the references removed blank aliases before grouping and returned no rows. The query filtered inside the count and returned one row with a zero count. This case explains why specialized tests credited 96 of 100 stored development answers and the default fixtures credited 97. Both scores fall outside the paired comparison.
+
+\FloatBarrier
+\subsection{Variation in separate browser runs}\label{sec:costs}
+
+In the 30-question study, the system answered 17 correctly with review disabled and 18 with deterministic checks. All submissions with checks ended after one round. Five questions gained a correct answer and four lost one without a retry.
+
+One loss involved D30, which requested minimum and maximum order amounts by currency on November 11, 2026 (Figure~10). The OMS counts days from December 28, 1800, making the correct day number 82498. The archived plan bound 739936, a date in 3826. It selected tables directly, a route outside the post-execution date check in that version. Independent grading caught the wrong rows. D30 used the wrong date value, whereas P00123 used the wrong date field.
+
+Full review yielded 18 correct answers, the same total as deterministic checks. It required 156 model calls compared with 77 for checks, and median response time increased from 6.67 to 14.13 seconds. Relative to review disabled, full review gained seven correct answers and lost six, and only seven of these 13 changes involved a different final plan after a retry. The records do not support attributing every change to the review step.
+
+Full review marked seven responses as doubtful. Graders accepted six, and one request went unanswered. In this sample, the flag gave little indication of which answers were wrong. Without external feedback, a model's review of its own output need not improve it \citep{huang2024}.
+
+In the second browser study, we compared repeated submissions under identical settings. Correctness changed on 4 of 20 questions with planning probes disabled and 5 of 20 with probes enabled.
+
+\Needspace{7\baselineskip}
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Locating the source of a failure}
+
+A warehouse request raises two questions. Did the user specify a scope, and could the planner apply it? Without a scope, clarification avoids an arbitrary choice among plausible totals \citep{bhaskar2023}. Once the user specifies W1, the broader scopes become distractors. Scoring all unanswered requests as errors obscures this distinction.
+
+Wording changes can affect query accuracy \citep{chang2023}. If a rule answers with the target alone, the cutoff may have excluded the target. A persistent refusal points to the words and parameters the template recognizes.
+
+In the rule tests, templates fixed the filters and aggregation before the service displayed the card text. Replacing that text after retrieval cannot establish how editing the index would affect ranking or how a model would use a revised definition.
+
+RRF covered the most targets on the four-definition benchmark, yet BM25 needed fewer candidates to answer all 50 supported rule requests. Shortening the list prevented no errors in the rule suite. The model could also consult other business guidance. The estimates in Section~\ref{sec:ablation} leave the effect of list length on model planning uncertain.
+
+The choice of records determines which interpretations a test can distinguish \citep{zhong2020}. In the invoice example, a missing key prevented a meaningful date comparison. Once a qualifying record survives each filter, moving one date across the boundary can test which event the query uses.
+
+\subsection{Interpreting changes across runs}
+
+The paired scores describe one run per configuration in one installation. Operational records could change even with a common business date. We seeded question order but left model generation unseeded. Between the two default ablation rounds, four of 42 ordinary verdicts and four of 42 strict verdicts changed. The browser studies also showed variation under identical settings. These repeated runs involved different questions or grading criteria. They cannot establish how much of the change on the sealed sets arose from run-to-run variation.
+
+The targeted audit supplied 40 of the 60 source tasks. The overall gain on paraphrases is consistent with better handling of familiar tasks in new wording. Neither the combined rate nor the paired test isolates the effect of a particular revision.
+
+Interleaving the two configurations on a fixed snapshot, with at least two independent responses per question and configuration, would help separate variation within and between configurations. Holding out entire task families would distinguish transfer to new tasks from robustness to paraphrasing. Comparing languages requires independent, matched Chinese and English requests.
+
+\subsection{What a verification record can establish}
+
+Converting a bound day number back to a date would expose the D30 error. A date can still fall within the requested period and describe the wrong event. In P00123 the two dates selected different rows only when the invoice key was present and registration fell outside the order window.
+
+To interpret a witness failure, inspect the query and check whether the test records satisfy the business rules. If every qualifying order requires a line, the fixture must enforce that constraint. If the application permits orders without lines, omitting them changes the population counted.
+
+The reference queries cannot settle that business rule, and both could share an error. A protected audit record should retain SQL, parameters, fixture versions, defaulted fields, both reference outputs and reasons for skipped comparisons.
+
+\section{Conclusion}\label{sec:conclusion}
+
+For W1, expanding the candidate list restored the answer of 12 units when the rule recognized the wording. Supplying the definition alone could not resolve every phrasing. In the model experiment, neither shortening the list nor excluding the prespecified card yielded a clear change in ordinary matches. Strict passes increased only on paraphrases of development questions, with one run per configuration. The public replays show why matching totals can conceal different calculations and why a failed check warrants an audit of both the query and the test records.
+
+\section*{Data and code availability}
+\phantomsection\addcontentsline{toc}{section}{Data and code availability}
+
+The source package includes exported observations and an evidence guide. Run \path{verify_counts.py} to check ranks, rule outcomes, paired estimates and flag histories, and \path{fixture_replay.py} to reproduce both cases in SQLite. The file \path{ablation.csv} lists runs by hashed question. Commit \code{c3c477b} holds the preregistered labels. The scripts check the exports without reconstructing private logs. Operational data, sealed prompts and pairing keys remain private. The package cannot reproduce live model evaluations.
+
+\bibliographystyle{unsrtnat}
+\setbox0=\vbox{\bibliography{references}}
+\end{document}

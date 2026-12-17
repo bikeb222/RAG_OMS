@@ -1,0 +1,211 @@
+\section{Results}\label{sec:results}
+
+\subsection{RQ1. Coverage and first place}\label{sec:rankresults}
+
+RRF placed the target among the first five cards on all 40 questions (Wilson 95\% CI 91--100\%) and first on 22 (40--69\%, \tbl{depth}A). BM25 missed seven targets at five and E5 missed two, with no overlap. Fusion raised MRR@5 to 0.743 from 0.651 for BM25 and 0.698 for E5. It moved ten targets into first place relative to E5 and displaced ten others. Varying the fusion constant \citep{bruch2023} from 0.5 to 60 yielded 22 or 23 first places.
+
+\begin{table}[!htbp]
+\centering\tabstyle
+\caption{Candidate depth on two sets with disjoint targets. Each row follows the same questions across cutoffs.}
+\label{tab:depth}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X*{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+Method & \(k=1\) & \(k=2\) & \(k=3\) & \(k=4\) & \(k=5\)\\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{A}\quad Target retrieved among the first \(k\) cards, out of 40 ranking questions}\\[2pt]
+BM25 & 21 & 28 & 32 & 32 & 33\\
+E5 & 22 & 28 & 34 & 36 & 38\\
+RRF & 22 & 34 & 37 & 39 & 40\\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{B}\quad Correct rule answers among 50 data requests}\\[2pt]
+BM25 & 42 & 45 & 50 & 50 & 50\\
+E5 & 42 & 45 & 45 & 47 & 48\\
+RRF & 44 & 45 & 45 & 48 & 50\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+RRF ranked the target first on seven of eight direct questions and two of eight with distractors. \mbox{ALL-09} and \mbox{DET-09} both mentioned the product page and the company-wide search, but each requested a different total. In each case E5 ranked the requested scope first, but fusion favored the other scope. \fig{rivals} contrasts this outcome in \mbox{ALL-09} with one of six first-place ties. In \mbox{ALL-05}, the lists shared no cards, so both leaders scored \(1/61\) and the identifier decided the tie.
+
+\paperfigure{rivals}{P05/OMS-RAG-fusion-cases}{Two ways to rank second.}{The all-warehouse card lost a tie in \mbox{ALL-05} and trailed the product page card on score in \mbox{ALL-09}.}
+
+\medskip
+\noindent\textbf{What the index covers.}
+On the earlier 11-card index, E5 and RRF each placed 28 targets first. Both index size and content changed, precluding attribution to size alone. Direct BM25 search of schema fragments recovered 32 of 330 required field occurrences, covering all fields on just two questions. Even with all 18 cards, the rules declined every benchmark question. Retrieval coverage alone therefore gives no estimate of answer accuracy.
+
+\FloatBarrier
+\subsection{RQ2. When extra candidates restore an answer}\label{sec:ruleoutcomes}
+
+All 24 acceptance cases passed in every condition, with RRF placing all 19 labeled targets first. In the larger suite, widening the RRF list from one to five restored six of 50 answers, five about single warehouses (\tbl{depth}B). Across 750 trials, the rules answered correctly whenever the target was present (696) and declined whenever it was absent (54). Every condition also produced all 29 expected clarifications and 33 refusals.
+
+For \mbox{ZH-W1}, the fourth card supplied the required identifier and the rule returned 12 units (\tbl{w1}A). Two English variants illustrate why the same refusal can call for different remedies. Omitting “warehouse” in \mbox{EN-W1} pushed the card outside the first five RRF candidates. Supplying it alone restored the answer, whereas \mbox{EN-alt2} still fell outside the wording the rule recognized (\tbl{w1}B).
+
+\begin{table}[!htbp]
+\centering\tabstyle
+\caption{W1 responses by cutoff and wording. In panel B, a miss means the target fell outside the first five candidates. The control supplies the target alone.}
+\label{tab:w1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrl@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{A}\quad Chinese request \mbox{ZH-W1} at successive cutoffs}\\[2pt]
+\(k\) & Card added & RRF score & Response\\
+\midrule
+1 & All warehouses & 0.032266 & Refused before SQL\\
+2 & Product page & 0.032258 & Refused before SQL\\
+3 & Days of stock cover & 0.032018 & Refused before SQL\\
+4 & \textbf{Single warehouse} & 0.031258 & \textbf{12 units}\\
+5 & Slow-moving items & 0.031010 & 12 units\\
+\bottomrule
+\end{tabular*}
+\par\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{B}\quad One Chinese request and three English variants}\\[2pt]
+& \multicolumn{2}{c}{Target rank} & \multicolumn{3}{c}{Answer in units or refusal}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+Request & BM25 & RRF & BM25 & RRF & Control\\
+\midrule
+\mbox{ZH-W1} & 3 & 4 & 12 & 12 & 12\\
+EN-long & 3 & 4 & 12 & 12 & 12\\
+\mbox{EN-W1} & 3 & Miss & 12 & Refused & 12\\
+\mbox{EN-alt2} & 2 & 4 & Refused & Refused & Refused\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize
+EN-long\quad “Available stock for SKU DEMO-01 in warehouse W1”\par
+\mbox{EN-W1}\quad “Available stock for SKU DEMO-01 in W1”\par
+\mbox{EN-alt2}\quad “How much of DEMO-01 is available in W1?”
+\end{table}
+
+Replacing card bodies after retrieval changed the displayed definitions but preserved all 50 intents, SQL statements, parameters and results. Supplying all 18 cards in either order preserved all 112 correct responses. On this suite, restricting access to the first RRF card prevented no errors.
+
+\FloatBarrier
+\subsection{Candidates for model planning}\label{sec:ablation}
+
+The prespecified card reached the first five for 38 of 42 questions and ranked first for 25. The model planned every run in the 38-question comparison (\tbl{ablation}). Excluding the card reduced ordinary matches from 72 to 66 in 76 runs per condition. The estimated change was \(-7.9\) percentage points (95\% CI \(-17.1\) to 0.0, \(p=0.180\)). A post hoc breakdown showed that unanswered requests rose from zero to five and mismatched answers from four to five.
+
+Keeping only the first card changed the ordinary match rate by \(-1.3\) points (95\% CI \(-6.6\) to 3.9). Both intervals include zero, leaving the effect on ordinary matches uncertain. The secondary strict pass rate fell by 9.2 points under Drop and held steady under Top 1.
+
+\begin{table}[!htbp]
+\centering\tabstyle
+\setlength{\tabcolsep}{3pt}
+\caption{Model planning under four candidate conditions. Panel B reports changes from Default in percentage points, averaging two rounds per question.}
+\label{tab:ablation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{A}\quad Outcomes by condition}\\[2pt]
+& & \multicolumn{2}{c}{38 questions, 76 runs} & \multicolumn{2}{c}{42 questions, 84 runs}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Condition & Cards supplied & Ordinary & Strict & Fixed-plan runs & Disagreements\\
+\midrule
+Default & First five RRF cards & 72 & 66 & 2 & 4\\
+Top 1 & First RRF card & 71 & 66 & 2 & 3\\
+Drop & Up to five after exclusion & 66 & 59 & 2 & 6\\
+Only & Prespecified card alone & 72 & 66 & 2 & 4\\
+\bottomrule
+\end{tabular*}
+\par\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrrrlrr@{}}
+\toprule
+\multicolumn{9}{@{}l}{\textbf{B}\quad Paired differences on 38 questions and exact two-sided sign tests}\\[2pt]
+& \multicolumn{4}{c}{Ordinary match} & \multicolumn{4}{c}{Strict pass}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Comparison & Change & 95\% CI & Gain/loss & \(p\) & Change & 95\% CI & Gain/loss & \(p\)\\
+\midrule
+Drop vs.\ default & $-7.9$ & $-17.1$ to 0.0 & 2/7 & 0.180 & $-9.2$ & $-17.1$ to $-1.3$ & 1/7 & 0.070\\
+Top 1 vs.\ default & $-1.3$ & $-6.6$ to 3.9 & 2/3 & 1.000 & 0.0 & $-6.6$ to 6.6 & 3/3 & 1.000\\
+Only vs.\ default & 0.0 & $-5.3$ to 5.3 & 2/2 & 1.000 & 0.0 & $-5.3$ to 5.3 & 2/2 & 1.000\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize
+Disagreements count questions whose ordinary verdict changed between rounds. Bootstrap intervals estimate mean differences. Sign tests use the directions of nonzero changes (gain/loss).
+\end{table}
+
+\FloatBarrier
+\subsection{RQ3. Paired outcomes after revision}\label{sec:effects}
+
+Four held-out originals gained a strict pass and four lost one, leaving the total at 40 of 54 (\tbl{changes}). All seven net gains came from paraphrases of development tasks, where strict passes rose from 37 to 44 of 60. The archive cannot separate gains on the 40 targeted tasks from those on the 20 sampled tasks.
+
+\begin{table}[!htbp]
+\centering\tabstyle
+\setlength{\tabcolsep}{3pt}
+\caption{Paired outcomes from earlier to revised runs. The combined row reuses the originals and paraphrases.}
+\label{tab:changes}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+\multicolumn{9}{@{}l}{\textbf{A}\quad Paired counts and exact two-sided McNemar tests}\\[2pt]
+& & \multicolumn{3}{c}{Ordinary match} & & \multicolumn{3}{c}{Strict pass}\\
+\cmidrule(lr){3-5}\cmidrule(l){7-9}
+Set & \(N\) & Count & Gain/loss & \(p\) & Excluded & Count & Gain/loss & \(p\)\\
+\midrule
+Originals & 54 & \(43\to45\) & 5/3 & 0.727 & \(3\to5\) & \(40\to40\) & 4/4 & 1.000\\
+Paraphrases & 60 & \(45\to51\) & 7/1 & 0.070 & \(8\to7\) & \(37\to44\) & 9/2 & 0.065\\
+\midrule
+Combined & 114 & \(88\to96\) & 12/4 & 0.077 & \(11\to12\) & \(77\to84\) & 13/6 & 0.167\\
+\bottomrule
+\end{tabular*}
+\par\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textbf{B}\quad Transitions across all 114 questions}\\[2pt]
+& \multicolumn{3}{c}{Revised configuration} & \\
+\cmidrule(lr){2-4}
+Earlier configuration & Strict pass & Excluded & Mismatch & Total\\
+\midrule
+Strict pass & 71 & 2 & 4 & 77\\
+Excluded & 2 & 9 & 0 & 11\\
+Mismatch & 11 & 1 & 14 & 26\\
+\midrule
+Total & 84 & 12 & 18 & 114\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize
+Excluded matches had a recorded witness failure. Mismatches failed ordinary grading.
+\end{table}
+
+\subsection{Which ordinary matches did additional checks flag?}\label{sec:gap}
+
+Witness checks flagged 12 of 96 ordinary matches (12.5\%) in the revised run (\fig{outcomes}). Across all 114 questions, these flags reduced the score by 10.5 percentage points, from 84.2\% to 73.7\% (Equation~\eqref{eq:strict}). Nine questions also drew flags in the earlier run (\tbl{changes}B). Of 13 requests for sums, 12 matched initially and six drew flags.
+
+\paperfigure{outcomes}{charts-green/G06}{Scores under the revised configuration.}{The first two segments count ordinary matches. The 100 fresh tuning responses above the line fall outside the paired comparison.}
+
+Without candidate SQL, fixture outcomes or counts of completed comparisons, the sealed archive cannot establish the causes of these flags or the failure rate among tested matches. Separately, witness checks covered all 80 ordinary matches under the default condition across all 42 ablation questions and flagged eight.
+
+\subsection{When two queries both return zero}\label{sec:zero}
+
+P00123 asked for distinct customer and invoice pairs on orders placed November 3--7, 2025, with no regular invoice on any date. It required nonblank customer identifiers and positive invoice numbers. The references used order headers and order dates, whereas the saved query used lines and registration dates. Both returned zero on the operational database.
+
+On both nonempty fixtures, default invoice numbers of zero eliminated every line (\tbl{datecontrol}A). Copying numbers from headers recovered one of two pairs because order 207 lacked a line. To isolate the date filter, we retained only order 206 and its line and emptied the invoice table. Once the key was valid, moving registration alone beyond November 7 removed the pair from the line query while both references retained it (panel B).
+
+\begin{table}[!htbp]
+\centering\tabstyle
+\caption{Distinct customer and invoice pairs in P00123. The two references use headers. The reconstructed query uses lines.}
+\label{tab:datecontrol}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Line invoice number & Date used by line query & Ref.~A & Ref.~B & Line query\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{A}\quad Mixed and edge-case fixtures, each with the same counts}\\[2pt]
+Default zero & Registration date & 2 & 2 & 0\\
+Copied from header & Registration date & 2 & 2 & 1\\
+Copied from header & Order date & 2 & 2 & 1\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{B}\quad Order 206 alone, with an order date of November 5 and no regular invoice}\\[2pt]
+0 & Registration on November 5 & 1 & 1 & 0\\
+606 & Registration on November 5 & 1 & 1 & 1\\
+606 & Registration on November 8 & 1 & 1 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+P00089 passed all three default fixtures but failed on a product with one blank barcode alias. The references removed blank aliases before grouping and returned no rows. Filtering inside the count instead left one group with a zero count.
+
+\FloatBarrier
+\subsection{Variation in separate browser runs}\label{sec:costs}
+
+Under identical settings, verdicts changed on 4 of 20 questions without probes and 5 of 20 with probes. On 30 other questions, deterministic checks yielded 18 correct answers versus 17 without review. Five answers improved and four worsened without a retry.
+
+D30 asked for minimum and maximum order amounts by currency on November 11, 2026. Online checks accepted day 739936, which falls in 3826 on the OMS calendar (\fig{agent}).
+
+\paperfigure{agent}{P08/OMS-RAG-agent}{Online review of an order date.}{Panel (a) shows the retry process. Panel (b) compares independent D30 submissions. November 11, 2026 corresponds to OMS day 82498.}
+
+Full review also yielded 18 correct answers, raising model calls from 77 to 156 and median latency from 6.67 to 14.13 seconds. Model review can itself be unreliable \citep{huang2024}. Graders accepted six of seven responses marked doubtful, and one request went unanswered.

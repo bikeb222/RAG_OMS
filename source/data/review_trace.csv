@@ -1,0 +1,15 @@
+case,first_equals_off,first_equals_checks,final_vs_first,stopped_on_repeat
+D01,0,0,no_answer,0
+D02,0,0,different,0
+D03,1,1,different,0
+D06,0,0,different,0
+D07,0,0,different,0
+D08,0,0,different,0
+D13,0,1,different,1
+D14,1,0,different,0
+D16,1,0,different,0
+D18,0,0,different,0
+D21,0,0,same,1
+D24,0,0,different,0
+D28,0,1,same,1
+D30,0,0,different,1

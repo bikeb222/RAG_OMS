@@ -1,0 +1,9 @@
+example,method,control_sku,control_warehouse,rank,observed,units,control,control_units
+ZH-W1,bm25,DEMO-01,1,3,answered,12.0,answered,12.0
+ZH-W1,rrf,DEMO-01,1,4,answered,12.0,answered,12.0
+EN-W1,bm25,DEMO-01,1,3,answered,12.0,answered,12.0
+EN-W1,rrf,DEMO-01,1,,unsupported,,answered,12.0
+EN-long,bm25,DEMO-01,1,3,answered,12.0,answered,12.0
+EN-long,rrf,DEMO-01,1,4,answered,12.0,answered,12.0
+EN-alt2,bm25,,,2,unsupported,,unsupported,
+EN-alt2,rrf,,,4,unsupported,,unsupported,

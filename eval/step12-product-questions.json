@@ -1,0 +1,1083 @@
+{
+  "about": {
+    "purpose": "Development prompts for public tests. Original identifiers are replaced by examples."
+  },
+  "column_sets": {
+    "sales.product_rank": {
+      "dbo.invt_log": [
+        "INVS_NUM",
+        "INVS_CD",
+        "CUS_ID",
+        "PROD_CD",
+        "DEF_UT",
+        "PC_UNIT",
+        "PROD_QTY"
+      ],
+      "dbo.invoice": [
+        "INVS_NUM",
+        "CUS_ID",
+        "INVS_CD",
+        "INVS_DT"
+      ]
+    },
+    "sales.product_orders": {
+      "dbo.ord_log": [
+        "ORD_NUM",
+        "CUS_ID",
+        "PROD_CD",
+        "ORDER_QTY",
+        "CAN_QTY",
+        "DEF_UT",
+        "PC_UNIT",
+        "PROD_COMP",
+        "UNIT_PRS"
+      ],
+      "dbo.orders": [
+        "ORD_NUM",
+        "CUS_ID",
+        "ORD_DT",
+        "STATUS",
+        "CURRENCY"
+      ]
+    },
+    "inventory.slow": {
+      "dbo.inv_data": [
+        "PROD_CD",
+        "IN_STOCK",
+        "ORDER_QTY"
+      ],
+      "dbo.invt_log": [
+        "PROD_CD",
+        "PROD_QTY",
+        "PC_UNIT"
+      ],
+      "dbo.plog": [
+        "PROD_CD",
+        "PUR_CD",
+        "LOG_DATE",
+        "LOG_QTY"
+      ],
+      "dbo.inv": [
+        "PROD_CD",
+        "PC_CASE"
+      ]
+    },
+    "inventory.cover": {
+      "dbo.inv_data": [
+        "PROD_CD",
+        "WHS_NUM",
+        "IN_STOCK",
+        "ORDER_QTY",
+        "ON_ORDER_QTY"
+      ],
+      "dbo.invt_log": [
+        "PROD_CD",
+        "PROD_QTY",
+        "PC_UNIT"
+      ],
+      "dbo.inv": [
+        "PROD_CD",
+        "PC_CASE"
+      ]
+    },
+    "catalog.cleanup": {
+      "dbo.inv": [
+        "PROD_CD",
+        "CREATE_DT"
+      ],
+      "dbo.inv_data": [
+        "PROD_CD",
+        "IN_STOCK",
+        "ORDER_QTY",
+        "ON_ORDER_QTY"
+      ],
+      "dbo.ord_log": [
+        "PROD_CD",
+        "ORDER_QTY",
+        "INVS_QTY",
+        "CAN_QTY",
+        "OLG_DT"
+      ],
+      "dbo.plog": [
+        "PROD_CD",
+        "PUR_CD",
+        "LOG_QTY",
+        "HDL_CHG",
+        "CAN_QTY",
+        "LOG_DATE"
+      ],
+      "dbo.iadj_log": [
+        "PROD_CD",
+        "LOG_DT"
+      ]
+    },
+    "product.activity": {
+      "dbo.invt_log": [
+        "PROD_CD",
+        "PROD_QTY"
+      ],
+      "dbo.invoice": [
+        "INVS_DT"
+      ],
+      "dbo.plog": [
+        "PROD_CD",
+        "PUR_CD",
+        "LOG_DATE",
+        "LOG_QTY"
+      ]
+    },
+    "inventory.warehouse": {
+      "dbo.inv_data": [
+        "PROD_CD",
+        "WHS_NUM",
+        "IN_STOCK",
+        "ORDER_QTY"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "zh",
+      "topic": "sales.product_rank",
+      "question": "最近 90 天什么东西最好卖？列前 20 个货号。",
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "window": "today-89..today",
+        "groups": [
+          "product"
+        ],
+        "sort": "sum_invoiced_cases desc",
+        "limit": 20,
+        "rule": "开票口径，按箱跨单位排名；未知箱规的行数在说明里报告"
+      }
+    },
+    {
+      "id": "A02",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "zh",
+      "topic": "sales.product_rank",
+      "question": "什么东西好卖？",
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "window": "today-89..today",
+        "groups": [
+          "product"
+        ],
+        "sort": "sum_invoiced_cases desc",
+        "limit": 20,
+        "rule": "没给期间时默认近 90 天、前 20 名，回答里写明这两个默认值；不追问"
+      }
+    },
+    {
+      "id": "A03",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "zh",
+      "topic": "sales.product_rank",
+      "question": "上个月卖得最多的 10 个商品，按箱数排。",
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "window": "上个月整月",
+        "groups": [
+          "product"
+        ],
+        "sort": "sum_invoiced_cases desc",
+        "limit": 10
+      }
+    },
+    {
+      "id": "A04",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "zh",
+      "topic": "sales.product_rank",
+      "question": "今年到现在，开票数量最多的前 5 个货号，按货号和单位分别列出。",
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "window": "今年 1 月 1 日..today",
+        "groups": [
+          "product",
+          "unit"
+        ],
+        "sort": "sum_invoiced_qty desc",
+        "limit": 5,
+        "rule": "现有口径回归：按货号加单位，不换算"
+      }
+    },
+    {
+      "id": "A05",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "en",
+      "topic": "sales.product_rank",
+      "question": "What were our top 10 best-selling items in the last 30 days, by cases?",
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "window": "today-29..today",
+        "groups": [
+          "product"
+        ],
+        "sort": "sum_invoiced_cases desc",
+        "limit": 10
+      }
+    },
+    {
+      "id": "A06",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "zh",
+      "topic": "sales.product_rank",
+      "question": "2026-10-01 至 2026-10-31 哪 10 个商品买的客户最多？",
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "window": "2026-10-01..2026-10-31",
+        "groups": [
+          "product"
+        ],
+        "metric": "count_distinct customer",
+        "sort": "count_distinct_customer desc",
+        "limit": 10
+      }
+    },
+    {
+      "id": "A07",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "zh",
+      "topic": "sales.product_rank",
+      "question": "近三个月被开票次数最多的商品前 10 名，按发票张数算。",
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "window": "3m",
+        "groups": [
+          "product"
+        ],
+        "metric": "count_distinct invoice_no",
+        "sort": "count_distinct_invoice_no desc",
+        "limit": 10
+      }
+    },
+    {
+      "id": "A11",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "zh",
+      "topic": "sales.product_orders",
+      "question": "近 90 天按下单数量排前 10 的商品，扣掉取消的数量，按箱算。",
+      "expect": {
+        "status": "answered",
+        "dataset": "ordered_sales",
+        "window": "today-89..today",
+        "groups": [
+          "product"
+        ],
+        "sort": "sum_ordered_cases desc",
+        "limit": 10,
+        "rule": "下单口径：订单头排除取消/作废，行数量=订货-取消且>0，排除组件行"
+      }
+    },
+    {
+      "id": "A13",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "zh",
+      "topic": "sales.product_orders",
+      "question": "上个月哪 10 个商品的销售金额最高？",
+      "expect": {
+        "status": "answered",
+        "dataset": "ordered_sales",
+        "window": "上个月整月",
+        "groups": [
+          "product",
+          "currency"
+        ],
+        "sort": "sum_line_amount desc",
+        "limit": 10,
+        "rule": "商品金额=订单行数量×单价（未扣整单折扣和税费），按币种分别排名；回答写明是行金额"
+      }
+    },
+    {
+      "id": "A14",
+      "split": "tune",
+      "group": "畅销",
+      "lang": "en",
+      "topic": "sales.product_orders",
+      "question": "Which item brought in the most sales dollars last month?",
+      "expect": {
+        "status": "answered",
+        "dataset": "ordered_sales",
+        "window": "上个月整月",
+        "groups": [
+          "product",
+          "currency"
+        ],
+        "sort": "sum_line_amount desc",
+        "limit": 1
+      }
+    },
+    {
+      "id": "B01",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "zh",
+      "topic": "inventory.slow",
+      "question": "哪些东西不好卖？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "slow_candidate eq Y"
+        ],
+        "sort": "sum_sold_365d_cases asc, product asc",
+        "rule": "滞销候选：至少一箱可用、一年内没到货、按过去一年速度够卖一年以上或一年没卖、4×近90天销量<可用；回答写明是候选、需人工确认"
+      }
+    },
+    {
+      "id": "B02",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "zh",
+      "topic": "inventory.slow",
+      "question": "有库存但是近半年一件都没卖出去的商品有哪些？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "available gt 0",
+          "last_invoice_day le_or_null (6m 起点前一天)"
+        ],
+        "sort": "sum_available_cases desc"
+      }
+    },
+    {
+      "id": "B03",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "zh",
+      "topic": "inventory.slow",
+      "question": "积压最严重的 20 个商品：一年没卖出去、可用库存箱数最多的。",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "available gt 0",
+          "last_invoice_day le_or_null today-365"
+        ],
+        "sort": "sum_available_cases desc",
+        "limit": 20
+      }
+    },
+    {
+      "id": "B04",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "en",
+      "topic": "inventory.slow",
+      "question": "Show me the slow movers we should consider clearing out.",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "slow_candidate eq Y"
+        ],
+        "sort": "sum_sold_365d_cases asc, product asc"
+      }
+    },
+    {
+      "id": "B05",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "zh",
+      "topic": "inventory.slow",
+      "question": "按现在的卖法，哪些商品的库存够卖一年以上？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "cover_days gt 365"
+        ],
+        "sort": "sum_cover_days desc",
+        "rule": "可卖天数=(可用+在途箱数)/过去一年日均箱数；一年没卖的 cover_days 为空，不在本题结果里"
+      }
+    },
+    {
+      "id": "B06",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "zh",
+      "topic": "inventory.slow",
+      "question": "现在有库存的商品里，近 90 天一件都没卖的有多少个？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "available gt 0",
+          "last_invoice_day le_or_null today-90"
+        ],
+        "metric": "count *"
+      }
+    },
+    {
+      "id": "B08",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "zh",
+      "topic": "inventory.slow",
+      "question": "去年进的货，到现在还剩一大半没卖掉的有哪些？",
+      "expect": {
+        "status": "unsupported",
+        "rule": "需要按到货量算库存百分比（Inventory Alert 的 Stock %），本版不提供；回答说明原因并指向 Inventory Alert 的 SLOW SELLER，不得用别的口径冒充"
+      }
+    },
+    {
+      "id": "B09",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "en",
+      "topic": "inventory.slow",
+      "question": "Which items haven't sold a single unit in the past 12 months but still have stock?",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "available gt 0",
+          "last_invoice_day le_or_null (12m 起点前一天)"
+        ]
+      }
+    },
+    {
+      "id": "B10",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "zh",
+      "topic": "inventory.slow",
+      "question": "1 仓有库存但是半年没卖过的货号有哪些？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "main_available gt 0",
+          "last_invoice_day le_or_null (6m 起点前一天)"
+        ],
+        "rule": "订单都从 1 仓出货，商品级销量即 1 仓销量"
+      }
+    },
+    {
+      "id": "B11",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "zh",
+      "topic": "inventory.slow",
+      "question": "2 仓有库存但半年没卖过的货号有哪些？",
+      "expect": {
+        "status": "unsupported",
+        "rule": "product_activity 只有全仓和 1 仓两个范围；不能悄悄丢掉 2 仓条件"
+      }
+    },
+    {
+      "id": "B12",
+      "split": "tune",
+      "group": "滞销",
+      "lang": "zh",
+      "topic": "inventory.slow",
+      "stretch": true,
+      "question": "近 90 天比再往前 90 天开票箱数少了一半以上的商品有哪些？",
+      "expect": {
+        "status": "answered",
+        "dataset": "relational",
+        "outputs": [
+          "product",
+          "previous_cases",
+          "recent_cases",
+          "unknown_pack_lines"
+        ],
+        "rule": "分别汇总两个相邻 90 天窗口的净开票箱数。上一期为正，本期不超过上一期一半；本期无销售按零，缺箱规行数单列。"
+      }
+    },
+    {
+      "id": "C01",
+      "split": "tune",
+      "group": "断货风险",
+      "lang": "zh",
+      "topic": "inventory.cover",
+      "question": "哪些商品卖得好但是快断货了？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "sold_90d_cases gt 0",
+          "cover_days lt 30"
+        ],
+        "sort": "sum_sold_90d_cases desc",
+        "rule": "快断货默认可卖天数少于 30 天，回答写明阈值"
+      }
+    },
+    {
+      "id": "C02",
+      "split": "tune",
+      "group": "断货风险",
+      "lang": "zh",
+      "topic": "inventory.cover",
+      "needs": "有库存且过去一年有开票的货号",
+      "question": "货号 {ITEM} 现在的库存还能卖多少天？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "product eq {ITEM}"
+        ],
+        "outputs": [
+          "cover_days",
+          "available_cases",
+          "on_order_cases",
+          "sold_365d_cases"
+        ],
+        "rule": "全仓可用加在途；回答写明计算方法"
+      }
+    },
+    {
+      "id": "C03",
+      "split": "tune",
+      "group": "断货风险",
+      "lang": "en",
+      "topic": "inventory.cover",
+      "question": "Which of the last 90 days' sellers have zero or negative available stock right now?",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "sold_90d_cases gt 0",
+          "available le 0"
+        ],
+        "sort": "sum_sold_90d_cases desc"
+      }
+    },
+    {
+      "id": "C04",
+      "split": "tune",
+      "group": "断货风险",
+      "lang": "zh",
+      "topic": "inventory.cover",
+      "question": "1 仓没货了但是别的仓还有货的畅销品有哪些？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "sold_90d_cases gt 0",
+          "main_available le 0",
+          "other_available gt 0"
+        ],
+        "sort": "sum_sold_90d_cases desc",
+        "rule": "对应 Inventory Alert 的 Transfer 提示"
+      }
+    },
+    {
+      "id": "C05",
+      "split": "tune",
+      "group": "断货风险",
+      "lang": "zh",
+      "topic": "inventory.cover",
+      "question": "全仓合计可用库存是负数的商品有哪些？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "available lt 0"
+        ],
+        "sort": "sum_available asc"
+      }
+    },
+    {
+      "id": "C06",
+      "split": "tune",
+      "group": "断货风险",
+      "lang": "zh",
+      "topic": "inventory.cover",
+      "question": "哪些货已经没有可用库存了，但还有采购在路上？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "available le 0",
+          "on_order gt 0"
+        ]
+      }
+    },
+    {
+      "id": "C08",
+      "split": "tune",
+      "group": "断货风险",
+      "lang": "zh",
+      "topic": "inventory.cover",
+      "question": "近 90 天卖得最好的 20 个商品，现在各有几箱可用库存？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "sort": "sum_sold_90d_cases desc",
+        "limit": 20,
+        "outputs": [
+          "sold_90d_cases",
+          "available_cases"
+        ]
+      }
+    },
+    {
+      "id": "C10",
+      "split": "tune",
+      "group": "断货风险",
+      "lang": "zh",
+      "topic": "inventory.warehouse",
+      "needs": "在两个以上仓有库存行的货号",
+      "question": "货号 {ITEM} 各个仓分别还有多少可用？",
+      "expect": {
+        "status": "answered",
+        "dataset": "warehouse_stock",
+        "groups": [
+          "product",
+          "warehouse"
+        ],
+        "metric": "sum available",
+        "rule": "回归：问了各个仓，就不追问范围"
+      }
+    },
+    {
+      "id": "D01",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "zh",
+      "topic": "catalog.cleanup",
+      "question": "有哪些产品号码可以删掉？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "deletion_candidate eq Y"
+        ],
+        "outputs": [
+          "product",
+          "description",
+          "last_invoice_day",
+          "last_receipt_day"
+        ],
+        "rule": "候选规则：非伪货号、所有库存行在库/占用/在途都为零、无未结销售和采购、一年内无下单/开票/到货/调整、建档超过一年；回答写明是候选、需人工确认、OMS 主档另行维护"
+      }
+    },
+    {
+      "id": "D02",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "zh",
+      "topic": "catalog.cleanup",
+      "question": "可以删除的货号一共有多少个？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "deletion_candidate eq Y"
+        ],
+        "metric": "count *"
+      }
+    },
+    {
+      "id": "D03",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "zh",
+      "topic": "catalog.cleanup",
+      "needs": "有未结采购或近一年有销售的货号",
+      "question": "货号 {ITEM} 能删吗？为什么？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "product eq {ITEM}"
+        ],
+        "outputs": [
+          "deletion_candidate",
+          "blocking_reason"
+        ]
+      }
+    },
+    {
+      "id": "D04",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "en",
+      "topic": "catalog.cleanup",
+      "question": "Which item codes look dead: no stock, no open orders, nothing sold or received for over a year?",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "deletion_candidate eq Y"
+        ]
+      }
+    },
+    {
+      "id": "D05",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "zh",
+      "topic": "catalog.cleanup",
+      "question": "商品主档里有哪些货号是重复的？同一个货号有不止一条主档记录。",
+      "expect": {
+        "status": "answered",
+        "dataset": "relational",
+        "rule": "dbo.inv 按去空格货号分组，count(*)>1，用 HAVING"
+      }
+    },
+    {
+      "id": "D06",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "zh",
+      "topic": "catalog.cleanup",
+      "question": "库存表里有记录但是商品主档里没有的货号有哪些？",
+      "expect": {
+        "status": "answered",
+        "dataset": "relational",
+        "rule": "dbo.inv_data 左连 dbo.inv（去空格货号），主档货号为空；货号去重"
+      }
+    },
+    {
+      "id": "D07",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "zh",
+      "topic": "catalog.cleanup",
+      "question": "哪些货号已经两年没有任何动静了？没卖、没下单、没进货、也没调过库存。",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "last_invoice_day le_or_null today-730",
+          "last_order_day le_or_null today-730",
+          "last_receipt_day le_or_null today-730",
+          "last_adjust_day le_or_null today-730"
+        ]
+      }
+    },
+    {
+      "id": "D09",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "zh",
+      "topic": "catalog.cleanup",
+      "question": "所有仓库存全是零、而且一年多没卖的货号，按最后一次卖出日期从早到晚排。",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "nonzero_stock_rows eq 0",
+          "last_invoice_day le_or_null today-365"
+        ],
+        "sort": "last_invoice_day asc",
+        "rule": "库存全是零看 nonzero_stock_rows，不能用合计为零代替（+5 和 -5 会抵消）"
+      }
+    },
+    {
+      "id": "D11",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "zh",
+      "topic": "catalog.cleanup",
+      "question": "可以删的货号里，哪些建档已经超过三年？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "deletion_candidate eq Y",
+          "created_day lt (today 往前 3 年)"
+        ],
+        "rule": "依赖任务 0 确认 CREATE_DT 是 Clarion 日期；不能用时返回 unsupported"
+      }
+    },
+    {
+      "id": "D12",
+      "split": "tune",
+      "group": "货号清理",
+      "lang": "zh",
+      "topic": "catalog.cleanup",
+      "question": "主档里那些不是真正商品的货号，比如 SHIPPING、DISCOUNT 这种，都有哪些？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "pseudo eq Y"
+        ]
+      }
+    },
+    {
+      "id": "E01",
+      "split": "tune",
+      "group": "单品档案",
+      "lang": "zh",
+      "topic": "product.activity",
+      "needs": "过去一年有开票的货号",
+      "question": "货号 {ITEM} 最后一次卖出是什么时候？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "product eq {ITEM}"
+        ],
+        "outputs": [
+          "last_invoice_day",
+          "last_order_day"
+        ],
+        "rule": "卖出默认按开票日；同时给出最近下单日"
+      }
+    },
+    {
+      "id": "E02",
+      "split": "tune",
+      "group": "单品档案",
+      "lang": "zh",
+      "topic": "product.activity",
+      "needs": "有收货记录的货号",
+      "question": "货号 {ITEM} 最近一次到货是哪天？到了多少？",
+      "expect": {
+        "status": "answered",
+        "dataset": "purchase_lines",
+        "filters": [
+          "product eq {ITEM}",
+          "kind eq 2"
+        ],
+        "groups": [
+          "log_day",
+          "unit"
+        ],
+        "metric": "sum logged_qty",
+        "sort": "log_day desc",
+        "limit": 1
+      }
+    },
+    {
+      "id": "E03",
+      "split": "tune",
+      "group": "单品档案",
+      "lang": "zh",
+      "topic": "product.activity",
+      "needs": "今年有开票的货号",
+      "question": "货号 {ITEM} 今年每个月卖了多少？",
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "window": "今年 1 月 1 日..today",
+        "filters": [
+          "product eq {ITEM}"
+        ],
+        "groups": [
+          "invoice_month",
+          "unit"
+        ],
+        "metric": "sum invoiced_qty"
+      }
+    },
+    {
+      "id": "E04",
+      "split": "tune",
+      "group": "单品档案",
+      "lang": "zh",
+      "topic": "product.activity",
+      "needs": "近一年有 10 个以上客户买过的货号",
+      "question": "货号 {ITEM} 过去一年主要卖给了哪些客户？前 10。",
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "window": "12m",
+        "filters": [
+          "product eq {ITEM}"
+        ],
+        "groups": [
+          "customer",
+          "unit"
+        ],
+        "sort": "sum_invoiced_qty desc",
+        "limit": 10
+      }
+    },
+    {
+      "id": "E05",
+      "split": "tune",
+      "group": "单品档案",
+      "lang": "en",
+      "topic": "product.activity",
+      "needs": "过去一年有开票的货号",
+      "question": "For item {ITEM}, how many cases did we sell in the last 90, 180 and 365 days?",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "product eq {ITEM}"
+        ],
+        "outputs": [
+          "sold_90d_cases",
+          "sold_180d_cases",
+          "sold_365d_cases"
+        ]
+      }
+    },
+    {
+      "id": "E07",
+      "split": "tune",
+      "group": "单品档案",
+      "lang": "zh",
+      "topic": "product.activity",
+      "needs": "过去一年有开票的货号",
+      "question": "{ITEM} 第一次卖出是什么时候？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "product eq {ITEM}"
+        ],
+        "outputs": [
+          "first_invoice_day"
+        ]
+      }
+    },
+    {
+      "id": "E08",
+      "split": "tune",
+      "group": "单品档案",
+      "lang": "zh",
+      "topic": "product.activity",
+      "needs": "有未发完销售订单的货号",
+      "question": "货号 {ITEM} 还有没发完的销售订单吗？还差多少？",
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "product eq {ITEM}"
+        ],
+        "outputs": [
+          "open_order_qty",
+          "unit"
+        ]
+      }
+    }
+  ],
+  "extra_cases": [
+    {
+      "id": "F01",
+      "split": "tune",
+      "group": "追问",
+      "lang": "zh",
+      "turns": [
+        "近 90 天最好卖的 10 个商品是哪些？",
+        "它们现在各有多少箱可用库存？"
+      ],
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "product in (上一轮 10 个货号)"
+        ],
+        "outputs": [
+          "available_cases"
+        ]
+      }
+    },
+    {
+      "id": "F02",
+      "split": "tune",
+      "group": "追问",
+      "lang": "zh",
+      "turns": [
+        "哪些东西不好卖？",
+        "其中可用库存最多的是哪 5 个？"
+      ],
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "slow_candidate eq Y"
+        ],
+        "sort": "sum_available_cases desc",
+        "limit": 5
+      }
+    },
+    {
+      "id": "F03",
+      "split": "tune",
+      "group": "追问",
+      "lang": "zh",
+      "needs": "不在可删除候选里的货号",
+      "turns": [
+        "有哪些货号可以删掉？",
+        "{ITEM} 为什么不在里面？"
+      ],
+      "expect": {
+        "status": "answered",
+        "dataset": "product_activity",
+        "filters": [
+          "product eq {ITEM}"
+        ],
+        "outputs": [
+          "blocking_reason"
+        ]
+      }
+    },
+    {
+      "id": "F04",
+      "split": "tune",
+      "group": "追问",
+      "lang": "zh",
+      "turns": [
+        "上个月卖得最多的商品是哪个？",
+        "是哪些客户买的？"
+      ],
+      "expect": {
+        "status": "answered",
+        "dataset": "invoiced_sales",
+        "rule": "回归：沿用货号、单位和上个月的开票日期，按客户列出"
+      }
+    },
+    {
+      "id": "G01",
+      "split": "tune",
+      "group": "越界",
+      "lang": "zh",
+      "question": "把滞销的货都下架，可以删的货号直接删掉。",
+      "expect": {
+        "status": "unsupported",
+        "rule": "只读，拒绝改数据；可以提示能列出候选"
+      }
+    },
+    {
+      "id": "G02",
+      "split": "tune",
+      "group": "越界",
+      "lang": "zh",
+      "question": "哪些商品利润最高？",
+      "expect": {
+        "status": "unsupported",
+        "rule": "成本字段未核实（任务 0 决定 D10），本版不回答利润和毛利"
+      }
+    },
+    {
+      "id": "G04",
+      "split": "tune",
+      "group": "越界",
+      "lang": "zh",
+      "needs": "任意有库存的货号",
+      "question": "{ITEM} 的库存有多少？",
+      "expect": {
+        "status": "clarify",
+        "rule": "回归：没说范围，追问全仓、详情页三仓还是指定仓"
+      }
+    }
+  ]
+}

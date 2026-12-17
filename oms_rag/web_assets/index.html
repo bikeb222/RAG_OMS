@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OMS · Ask OMS</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside id="sidebar" aria-label="Conversations">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>OMS</span><span id="workspace">Workspace</span></div>
+      <button class="new-chat" id="new-chat" type="button" disabled><span aria-hidden="true">＋</span><span id="new-label">New query</span></button>
+      <nav aria-labelledby="history-title">
+        <h2 id="history-title">Conversations</h2>
+        <div id="threads"></div>
+        <p id="no-history" hidden>No conversations yet</p>
+      </nav>
+    </aside>
+    <button id="scrim" type="button" aria-label="Close conversations" tabindex="-1" hidden></button>
+    <main>
+      <header class="toolbar">
+        <button id="menu" type="button" aria-label="Conversations" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true"></span></button>
+        <h1 id="title">Ask OMS</h1>
+        <select id="model-profile" aria-label="Switch model"><!-- model-options --></select>
+        <button id="language" type="button">中文</button>
+      </header>
+      <div id="chat" class="is-empty">
+        <section id="stream" aria-label="Current conversation">
+          <div id="messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        </section>
+        <div class="compose-area">
+          <div class="composer">
+            <h2 id="welcome">What would you like to query?</h2>
+            <form id="ask">
+              <label for="question" id="prompt" class="sr-only">Your question</label>
+              <textarea name="question" id="question" rows="2" maxlength="2000" required placeholder="Ask a question…" enterkeyhint="send"></textarea>
+              <button type="submit" id="submit" aria-label="Send" title="Send" disabled><span aria-hidden="true">↑</span></button>
+            </form>
+            <p id="storage-notice" role="status" hidden></p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

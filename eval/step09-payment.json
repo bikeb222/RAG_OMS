@@ -1,0 +1,222 @@
+[
+  {
+    "id": "PAY-01",
+    "question": "银行 29 按支票日期 2025-01-10 至 2025-01-12 的付款金额是多少？",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.payment",
+      "parameters": [
+        29,
+        81828,
+        81830
+      ],
+      "rows": [
+        {
+          "payment_count": 4,
+          "payment_amount": "0.98"
+        }
+      ]
+    },
+    "topic": "finance.payment"
+  },
+  {
+    "id": "PAY-02",
+    "question": "按银行编号29查询2025年1月10日至2025年1月10日的付款总额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.payment",
+      "parameters": [
+        29,
+        81828,
+        81828
+      ],
+      "rows": [
+        {
+          "payment_count": 2,
+          "payment_amount": "2.00"
+        }
+      ]
+    },
+    "topic": "finance.payment"
+  },
+  {
+    "id": "PAY-03",
+    "question": "银行号29，支票日期 2025/1/11 到 2025/1/11 的付款金额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.payment",
+      "parameters": [
+        29,
+        81829,
+        81829
+      ],
+      "rows": [
+        {
+          "payment_count": 1,
+          "payment_amount": "0.00"
+        }
+      ]
+    },
+    "topic": "finance.payment"
+  },
+  {
+    "id": "PAY-04",
+    "question": "银行 29 在 2025-01-12 至 2025-01-12 的付款金额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.payment",
+      "parameters": [
+        29,
+        81830,
+        81830
+      ],
+      "rows": [
+        {
+          "payment_count": 1,
+          "payment_amount": "-1.02"
+        }
+      ]
+    },
+    "topic": "finance.payment"
+  },
+  {
+    "id": "PAY-05",
+    "question": "Bank 30 payment total from 2025-01-10 to 2025-01-12",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.payment",
+      "parameters": [
+        30,
+        81828,
+        81830
+      ],
+      "rows": [
+        {
+          "payment_count": 1,
+          "payment_amount": "8.99"
+        }
+      ]
+    },
+    "topic": "finance.payment"
+  },
+  {
+    "id": "PAY-06",
+    "question": "银行编号30 2025-01-11 至 2025-01-12 付款金额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.payment",
+      "parameters": [
+        30,
+        81829,
+        81830
+      ],
+      "rows": [
+        {
+          "payment_count": 0,
+          "payment_amount": "0.00"
+        }
+      ]
+    },
+    "topic": "finance.payment"
+  },
+  {
+    "id": "PAY-07",
+    "question": "2025-01-10 至 2025-01-12 的银行付款金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "PAY-08",
+    "question": "银行 29 的付款总额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "PAY-09",
+    "question": "银行 29 从 2025-01-10 的付款金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "PAY-10",
+    "question": "银行 29 在 2025-01-12 至 2025-01-10 的付款金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "PAY-11",
+    "question": "银行 29 在 2025-02-29 至 2025-03-01 的付款金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "PAY-12",
+    "question": "银行 256 在 2025-01-10 至 2025-01-12 的付款金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "PAY-13",
+    "question": "银行 29 按交易日期 2025-01-10 至 2025-01-12 付款金额",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "PAY-14",
+    "question": "银行 29 和 30 在 2025-01-10 至 2025-01-12 的付款总额",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "PAY-15",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的付款金额，只看商户 ABC",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "PAY-16",
+    "question": "修改银行29在2025-01-10至2025-01-12的付款金额",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "PAY-17",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.deposit",
+      "parameters": [
+        29,
+        81828,
+        81830
+      ],
+      "rows": [
+        {
+          "deposit_count": 2,
+          "ar_count": 2,
+          "ar_amount": "14.250005",
+          "misc_count": 1,
+          "misc_amount": "8.250001",
+          "deposit_amount": "22.500006"
+        }
+      ]
+    }
+  },
+  {
+    "id": "PAY-18",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的付款金额，包含收款",
+    "expect": {
+      "status": "unsupported"
+    }
+  }
+]

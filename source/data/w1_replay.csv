@@ -1,0 +1,11 @@
+method,k,added_card,decision,sku,warehouse_code,available
+bm25,1,inventory.all,unsupported,,,
+bm25,2,inventory.detail,unsupported,,,
+bm25,3,inventory.warehouse,ready,DEMO-01,1,12.0
+bm25,4,inventory.cover,ready,DEMO-01,1,12.0
+bm25,5,inventory.slow,ready,DEMO-01,1,12.0
+rrf,1,inventory.all,unsupported,,,
+rrf,2,inventory.detail,unsupported,,,
+rrf,3,inventory.cover,unsupported,,,
+rrf,4,inventory.warehouse,ready,DEMO-01,1,12.0
+rrf,5,inventory.slow,ready,DEMO-01,1,12.0

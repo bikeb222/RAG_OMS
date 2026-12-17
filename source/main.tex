@@ -1,0 +1,98 @@
+% !TeX program = xelatex
+% Compile with XeLaTeX + BibTeX, or run tectonic main.tex.
+\documentclass[a4paper,11pt]{article}
+\usepackage[left=26mm,right=26mm,top=26mm,bottom=26mm,headheight=15pt,headsep=13pt,footskip=30pt]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,xcolor,caption,fancyhdr,titlesec,placeins}
+\usepackage{fontspec,unicode-math,needspace,setspace}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf,Ligatures=TeX]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf,Scale=MatchLowercase]
+\setmathfont{texgyretermes-math.otf}
+\usepackage[numbers,sort&compress]{natbib}
+% Match the PDF version of the vector diagrams.
+\usepackage[unicode,pdfversion=1.7]{hyperref}
+\definecolor{ink}{gray}{0}
+\definecolor{accent}{gray}{0}
+\definecolor{slate}{gray}{0.22}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Evaluating retrieval-augmented query planning in an order management system},
+  pdfauthor={Guowei Zhao},
+  pdfsubject={Business definitions and semantic evaluation of natural language database queries},
+  pdfkeywords={retrieval-augmented generation, text-to-SQL, order management, semantic evaluation}}
+\urlstyle{same}
+% The portable source archive collects the same vector originals under figures/.
+\IfFileExists{figures/deck/middle.pdf}
+  {\graphicspath{{figures/}}}
+  {\graphicspath{{../figure-guide/}{../figures/}}}
+\doublespacing
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{12pt plus 3pt minus 3pt}
+\setlength{\floatsep}{12pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.12}
+\renewcommand{\floatpagefraction}{.76}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\widowpenalty=10000 \clubpenalty=10000 \brokenpenalty=10000
+\displaywidowpenalty=10000 \hyphenpenalty=180
+\AddToHook{cmd/section/before}{\par\Needspace{4\baselineskip}}
+\AddToHook{cmd/subsection/before}{\par\Needspace{3.8\baselineskip}}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\textsc{OMS-RAG}}
+\fancyhead[R]{\small\color{slate}\itshape Retrieval-augmented query planning for order management}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\color{ink}\fontsize{14}{17}\selectfont\bfseries}{\thesection}{.65em}{}
+\titleformat{\subsection}{\color{ink}\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{18pt plus 3pt minus 3pt}{7pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{4pt}
+\DeclareCaptionFont{lab}{\color{ink}\bfseries}
+% setspace resets floats to single spacing. Restore double spacing inside them.
+\DeclareCaptionFont{doublecaption}{\doublespacing}
+\captionsetup{font={small,doublecaption},labelfont=lab,labelsep=period,singlelinecheck=false,skip=6pt}
+\captionsetup[table]{position=above}
+\newcommand{\paperfigure}[5][!htbp]{%
+  \begin{figure}[#1]
+    \centering
+    \includegraphics[width=\linewidth]{#3.pdf}
+    \caption{\textbf{#4} #5}\label{fig:#2}
+  \end{figure}}
+\newcommand{\fig}[1]{Figure~\ref{fig:#1}}
+\newcommand{\tbl}[1]{Table~\ref{tab:#1}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\tabstyle}{\small\doublespacing\setlength{\tabcolsep}{5pt}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\bibfont}{\normalsize\raggedright}
+\setlength{\bibsep}{7pt}
+\newcommand{\paperbyline}{\textbf{Author} Guowei Zhao\qquad\textbf{Professor} Erik K. Grimmelmann}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+ {\fontsize{20}{24}\selectfont\bfseries\color{ink}
+ Evaluating retrieval-augmented query planning\\[2pt]in an order management system\par}
+ \vspace{5pt}\paperbyline\par
+\end{center}
+\begin{list}{}{\setlength{\leftmargin}{4mm}\setlength{\rightmargin}{4mm}}
+\item[]\small
+\noindent\textbf{Abstract.}\enspace
+A query can match a reference total while applying the wrong business definition. We tested retrieval, planning and verification in a bilingual order management system. Reciprocal rank fusion placed the intended definition among the first five candidates for all 40 Chinese questions but ranked it first only 22 times. For 50 separate requests supported by fixed rules, expanding the list from one to five raised correct answers from 44 to 50. When a language model planned 38 development queries, excluding a prespecified card changed the ordinary match rate by \(-7.9\) percentage points (95\% confidence interval \(-17.1\) to 0.0). With one archived run per configuration, strict passes increased only on paraphrases of development tasks. Checks on synthetic records flagged 12 of 96 ordinary matches in the revised run. In separate replays, a missing invoice number masked a date error and a blank barcode alias exposed a grouping error.\par
+\medskip\noindent\textbf{Keywords.}\enspace Hybrid retrieval, text-to-SQL, order management, semantic evaluation
+\end{list}
+\input{introduction}
+\input{methods}
+\input{evaluation}
+\input{results}
+\input{discussion}
+\FloatBarrier
+\phantomsection
+\markboth{References}{References}
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}

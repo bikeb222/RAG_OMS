@@ -1,0 +1,4 @@
+control,order_day,line_day,line_invoice,ref_a,ref_b,lines
+default_key,82127,82127,0,1,1,0
+complete_key,82127,82127,606,1,1,1
+late_registration,82127,82130,606,1,1,0

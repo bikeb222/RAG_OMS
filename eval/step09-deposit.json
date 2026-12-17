@@ -1,0 +1,279 @@
+[
+  {
+    "id": "DEP-01",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.deposit",
+      "parameters": [
+        29,
+        81828,
+        81830
+      ],
+      "rows": [
+        {
+          "deposit_count": 2,
+          "ar_count": 2,
+          "ar_amount": "14.250005",
+          "misc_count": 1,
+          "misc_amount": "8.250001",
+          "deposit_amount": "22.500006"
+        }
+      ]
+    },
+    "topic": "finance.deposit"
+  },
+  {
+    "id": "DEP-02",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的存款单金额，区分普通 A/R 和杂项收款",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.deposit",
+      "parameters": [
+        29,
+        81828,
+        81830
+      ],
+      "rows": [
+        {
+          "deposit_count": 2,
+          "ar_count": 2,
+          "ar_amount": "14.250005",
+          "misc_count": 1,
+          "misc_amount": "8.250001",
+          "deposit_amount": "22.500006"
+        }
+      ]
+    },
+    "topic": "finance.deposit"
+  },
+  {
+    "id": "DEP-03",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的存款单金额，只看杂项收款",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.deposit",
+      "parameters": [
+        29,
+        81828,
+        81830
+      ],
+      "rows": [
+        {
+          "deposit_count": 1,
+          "misc_count": 1,
+          "misc_amount": "8.250001"
+        }
+      ]
+    },
+    "topic": "finance.deposit"
+  },
+  {
+    "id": "DEP-04",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的普通 A/R 存款金额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.deposit",
+      "parameters": [
+        29,
+        81828,
+        81830
+      ],
+      "rows": [
+        {
+          "deposit_count": 2,
+          "ar_count": 2,
+          "ar_amount": "14.250005"
+        }
+      ]
+    },
+    "topic": "finance.deposit"
+  },
+  {
+    "id": "DEP-05",
+    "question": "银行 29 在 2025-01-10 至 2025-01-10 的存款单金额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.deposit",
+      "parameters": [
+        29,
+        81828,
+        81828
+      ],
+      "rows": [
+        {
+          "deposit_count": 1,
+          "ar_count": 1,
+          "ar_amount": "10.000005",
+          "misc_count": 1,
+          "misc_amount": "8.250001",
+          "deposit_amount": "18.250006"
+        }
+      ]
+    },
+    "topic": "finance.deposit"
+  },
+  {
+    "id": "DEP-06",
+    "question": "银行 29 在 2025-01-12 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.deposit",
+      "parameters": [
+        29,
+        81830,
+        81830
+      ],
+      "rows": [
+        {
+          "deposit_count": 1,
+          "ar_count": 1,
+          "ar_amount": "4.250000",
+          "misc_count": 0,
+          "misc_amount": "0.000000",
+          "deposit_amount": "4.250000"
+        }
+      ]
+    },
+    "topic": "finance.deposit"
+  },
+  {
+    "id": "DEP-07",
+    "question": "银行29 按存款日期 2025年1月11日至2025年1月11日 的存款总额",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.deposit",
+      "parameters": [
+        29,
+        81829,
+        81829
+      ],
+      "rows": [
+        {
+          "deposit_count": 0,
+          "ar_count": 0,
+          "ar_amount": "0.000000",
+          "misc_count": 0,
+          "misc_amount": "0.000000",
+          "deposit_amount": "0.000000"
+        }
+      ]
+    },
+    "topic": "finance.deposit"
+  },
+  {
+    "id": "DEP-08",
+    "question": "Bank 30 deposit total from 2025-01-10 to 2025-01-12",
+    "expect": {
+      "status": "answered",
+      "intent": "finance.deposit",
+      "parameters": [
+        30,
+        81828,
+        81830
+      ],
+      "rows": [
+        {
+          "deposit_count": 1,
+          "ar_count": 1,
+          "ar_amount": "7.500000",
+          "misc_count": 0,
+          "misc_amount": "0.000000",
+          "deposit_amount": "7.500000"
+        }
+      ]
+    },
+    "topic": "finance.deposit"
+  },
+  {
+    "id": "DEP-09",
+    "question": " 在 2025-01-10 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "DEP-10",
+    "question": "银行 29 的存款单金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "DEP-11",
+    "question": "银行 29 在 2025-01-10 至 2025-01-09 的存款单金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "DEP-12",
+    "question": "银行 29 在 2025-02-30 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "DEP-13",
+    "question": "银行 29 在 2023-01-10 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "DEP-14",
+    "question": "银行 0 在 2025-01-10 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "DEP-15",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的存款单金额只看客户 ABC",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "DEP-16",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的存款单金额含未存款",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "DEP-17",
+    "question": "银行 29 和 30 在 2025-01-10 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "DEP-18",
+    "question": "银行 29 按发票日期 2025-01-10 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "DEP-19",
+    "question": "银行 29 按支票日期 2025-01-10 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "DEP-20",
+    "question": "更改银行 29 在 2025-01-10 至 2025-01-12 的存款单金额",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "DEP-21",
+    "question": "银行 29 在 2025-01-10 至 2025-01-12 的银行余额",
+    "expect": {
+      "status": "unsupported"
+    }
+  }
+]

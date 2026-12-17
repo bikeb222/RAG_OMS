@@ -1,0 +1,5 @@
+pool,criterion,both_pass,gained,lost,both_fail
+holdout,case_outcomes,40,5,3,6
+holdout,strict_case_outcomes,36,4,4,10
+paraphrases,case_outcomes,44,7,1,8
+paraphrases,strict_case_outcomes,35,9,2,14

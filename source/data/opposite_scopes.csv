@@ -1,0 +1,5 @@
+question,prompt,role,card,bm25,e5,exact_score,score,fused
+ALL-09,同事抄的是详情卡上那三个库的数，我要给销售报覆盖每一家仓的可用总数。算 YT-72。,rival,inventory.detail,1,2,123/3782,0.032522,1
+ALL-09,同事抄的是详情卡上那三个库的数，我要给销售报覆盖每一家仓的可用总数。算 YT-72。,target,inventory.all,3,1,124/3843,0.032266,2
+DET-09,商品搜索报的是全部仓库，我在验详情页，只取 1、2、6 号仓。PT-20 还能用多少？,rival,inventory.all,1,2,123/3782,0.032522,1
+DET-09,商品搜索报的是全部仓库，我在验详情页，只取 1、2、6 号仓。PT-20 还能用多少？,target,inventory.detail,3,1,124/3843,0.032266,2

@@ -1,0 +1,392 @@
+[
+  {
+    "id": "PO-01",
+    "question": "采购把单号抄给我了，00001234。帮我列个催货清单，逐行写还差多少、什么单位。",
+    "basis": "单号按八位文本匹配，扣除已收和取消。",
+    "expect": {
+      "status": "answered",
+      "intent": "po.open_lines",
+      "parameters": [
+        "00001234"
+      ],
+      "rows": [
+        {
+          "po_number": "00001234",
+          "line_no": 1,
+          "item": "DEMO-01",
+          "unit": "PC",
+          "open_qty": 7.5
+        },
+        {
+          "po_number": "00001234",
+          "line_no": 4,
+          "item": "DEMO-04",
+          "unit": "CS",
+          "open_qty": 3
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "po.open_lines"
+  },
+  {
+    "id": "PO-02",
+    "question": "小票上采购单就写了 1234，没印别的数字。还得催哪几行？",
+    "basis": "短单号不补零。",
+    "expect": {
+      "status": "answered",
+      "intent": "po.open_lines",
+      "parameters": [
+        "1234"
+      ],
+      "rows": [
+        {
+          "po_number": "1234",
+          "line_no": 1,
+          "item": "OTHER-PO",
+          "unit": "PC",
+          "open_qty": 99
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "po.open_lines"
+  },
+  {
+    "id": "PO-03",
+    "question": "采购单 00002345 还有尾货没交吗？把没交齐的行发我。",
+    "basis": "无匹配，不能改用近似单号。",
+    "expect": {
+      "status": "answered",
+      "intent": "po.open_lines",
+      "parameters": [
+        "00002345"
+      ],
+      "rows": [],
+      "truncated": false
+    },
+    "topic": "po.open_lines"
+  },
+  {
+    "id": "PO-04",
+    "question": "帮我催那张采购单，哪些行没收齐？手边只找到了供应商号 V9。",
+    "basis": "缺采购单号，不能用供应商号代替。",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "PO-05",
+    "question": "要补上周五的催货记录。采购单 00001234 在上周五收工时还有哪几行没到齐？",
+    "basis": "指定历史时点，当前未到货行不能代替。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "PO-06",
+    "question": "采购单 00001234 还没到的里面，只挑差五件以上而且单位是 PC 的。",
+    "basis": "同时有欠量下限及单位条件。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "PO-07",
+    "question": "采购单 1234 和 00001234 各自还有哪些货没到？我想两张一起核。",
+    "basis": "两个不同采购单号，当前模板一次只查一张。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "RC-01",
+    "question": "收货台那张回执印的是批号 007001，麻烦按行念一下入了什么货、进哪个仓、实收多少。",
+    "basis": "批号是整数，007001 对应 7001，同批两张采购单均保留。",
+    "expect": {
+      "status": "answered",
+      "intent": "receiving.batch",
+      "parameters": [
+        7001
+      ],
+      "rows": [
+        {
+          "batch_number": 7001,
+          "po_number": "00001234",
+          "line_no": 1,
+          "item": "DEMO-01",
+          "warehouse": "1",
+          "unit": "PC",
+          "received_qty": 4
+        },
+        {
+          "batch_number": 7001,
+          "po_number": "00007890",
+          "line_no": 2,
+          "item": "DEMO-05",
+          "warehouse": "2",
+          "unit": "CS",
+          "received_qty": 6
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "receiving.batch"
+  },
+  {
+    "id": "RC-02",
+    "question": "收货批号写着 7002，我在对卸货单，麻烦把这一趟实际签收的明细给我。",
+    "basis": "仅取 7002 的收货行。",
+    "expect": {
+      "status": "answered",
+      "intent": "receiving.batch",
+      "parameters": [
+        7002
+      ],
+      "rows": [
+        {
+          "batch_number": 7002,
+          "po_number": "00001234",
+          "line_no": 1,
+          "item": "OTHER-BATCH",
+          "warehouse": "1",
+          "unit": "PC",
+          "received_qty": 2
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "receiving.batch"
+  },
+  {
+    "id": "RC-03",
+    "question": "有张收货联是批次 7888，能找出当批的实收明细吗？",
+    "basis": "无匹配应为空行。",
+    "expect": {
+      "status": "answered",
+      "intent": "receiving.batch",
+      "parameters": [
+        7888
+      ],
+      "rows": [],
+      "truncated": false
+    },
+    "topic": "receiving.batch"
+  },
+  {
+    "id": "RC-04",
+    "question": "我想翻那一批的实收明细。手头的 00001234 是采购单号，批号还没抄到。",
+    "basis": "需追问收货批号，不能拿采购单号查批次。",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "RC-05",
+    "question": "收货批次 7001 我只核采购单 00001234 送到 1 号仓的部分，把实收明细给我。",
+    "basis": "同批还有限单号、限仓两个筛选。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "RC-06",
+    "question": "把批次 7001 实际收货的明细给我，零散的不看，只保留整箱 CS 的。",
+    "basis": "只限 CS 的收货行，模板会同时返回 PC。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "RC-07",
+    "question": "收货那边给了两个批号，7001、7002，各自收进来的货帮我放一起。",
+    "basis": "两个批号，不能只查一个。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "ALL-01",
+    "question": "我报给销售的是所有仓加起来能动用的库存。DEMO-01 扣过订单占用后能报多少？",
+    "basis": "所有仓含 W9。",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.all",
+      "parameters": [
+        "DEMO-01"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-01",
+          "available_qty": 25
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "inventory.all"
+  },
+  {
+    "id": "ALL-02",
+    "question": "仓库说 DEMO-W9 只放在九号仓，帮我按全仓口径看这货一共还可用多少。",
+    "basis": "九号仓是背景，全仓指标应保留其 3 件。",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.all",
+      "parameters": [
+        "DEMO-W9"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-W9",
+          "available_qty": 3
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "inventory.all"
+  },
+  {
+    "id": "ALL-03",
+    "question": "把每个仓的可用库存都加在一起，货号 DEMO-NEG 现在还剩多少可以分？",
+    "basis": "全仓允许负值。",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.all",
+      "parameters": [
+        "DEMO-NEG"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-NEG",
+          "available_qty": -3
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "inventory.all"
+  },
+  {
+    "id": "ALL-04",
+    "question": "帮我看看全仓扣掉占用还剩多少。纸条上那个 DEMO-01 是旁边那款的，我这款货号还没抄。",
+    "basis": "缺目标货号，不能借用旁边商品的编号。",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "ALL-05",
+    "question": "算 DEMO-01 全部仓的可用数时，把九号仓先拿掉，其余照算。",
+    "basis": "所求是排除 W9 的剩余仓，不能碰巧用详情三仓得到相同数值。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "ALL-06",
+    "question": "DEMO-01 全仓还能用多少？有欠数的仓先当零，再把各仓加总。",
+    "basis": "增加按仓负值归零条件，两个可用量模板均不支持。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "ALL-07",
+    "question": "麻烦看下 DEMO-01 和 DEMO-W9 这两款的全仓可用数，我都要。",
+    "basis": "两件商品均被请求，不能选择其一。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "DET-01",
+    "question": "DEMO-01 在商品详情上显示的可用合计是多少？我要填详情页那个数。",
+    "basis": "详情页只合计 W1/W2/W6，应与全仓 25 区分。",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.detail",
+      "parameters": [
+        "DEMO-01"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-01",
+          "available_qty": 16
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "inventory.detail"
+  },
+  {
+    "id": "DET-02",
+    "question": "仓库让我只合一号、二号、六号仓。DEMO-01 扣掉已经占的货，还有多少可用？",
+    "basis": "中文仓号明确给足详情三仓。",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.detail",
+      "parameters": [
+        "DEMO-01"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-01",
+          "available_qty": 16
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "inventory.detail"
+  },
+  {
+    "id": "DET-03",
+    "question": "翻到 DEMO-W9 的商品详情，想核对详情页的可用合计，应该填几件？",
+    "basis": "该货号只有 W9 记录，三仓为数值零。",
+    "expect": {
+      "status": "answered",
+      "intent": "inventory.detail",
+      "parameters": [
+        "DEMO-W9"
+      ],
+      "rows": [
+        {
+          "item": "DEMO-W9",
+          "available_qty": 0
+        }
+      ],
+      "truncated": false
+    },
+    "topic": "inventory.detail"
+  },
+  {
+    "id": "DET-04",
+    "question": "给我个 DEMO-01 的可用数吧，我手里这张表没写按哪些仓合。",
+    "basis": "仓库范围不明，应追问全仓或详情三仓。",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "DET-05",
+    "question": "照商品详情的算法算 DEMO-01 的可用量，这回把六号仓换成九号仓，另外两个仓照旧。",
+    "basis": "W1/W2/W9 不是详情三仓。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "DET-06",
+    "question": "帮我从详情页抄下 DEMO-01 在一、二、六号仓各自可用多少，我要分三格填。",
+    "basis": "要逐仓三行，不能只给三仓合计。",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "DET-07",
+    "question": "DEMO-01 详情页的三仓可用合计，能查上个月最后一天关账时的数吗？",
+    "basis": "历史详情合计不可用当前库存代替。",
+    "expect": {
+      "status": "unsupported"
+    }
+  }
+]

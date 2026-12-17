@@ -1,0 +1,27 @@
+\Needspace{7\baselineskip}
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Locating the source of a failure}
+
+Clarification is appropriate when several warehouse scopes are plausible \citep{bhaskar2023}. Even with an explicit scope, a paraphrase can affect recognition \citep{chang2023}. Supplying the required card alone isolates that step. The template fixes the calculation, but editing a card before indexing could change its rank.
+
+RRF needed five cards for full benchmark coverage, while BM25 needed three for the separate rule suite. The model had other business guidance, and neither shortening the list nor excluding the card produced a clear change in ordinary matches.
+
+\subsection{Interpreting changes across runs}
+
+The gain on paraphrases may reflect better handling of familiar tasks. Targeted sampling, concurrent revisions, possible data changes and unseeded generation limit attribution. Repeated runs on development and browser questions reveal variability but cannot estimate it on sealed tasks.
+
+Interleaving repeated runs on a fixed snapshot would help distinguish configuration effects from variation between runs. Holding out task families would test transfer beyond paraphrases.
+
+\subsection{What a verification record can establish}
+
+Converting the bound value back to a date would expose the D30 error. Distinguishing order and registration dates in P00123 requires a qualifying line with dates on opposite sides of the cutoff \citep{zhong2020}. Neither reference establishes whether orders without lines are valid. An audit needs the SQL, parameters, fixture versions, defaulted fields, both reference outputs and reasons for skipped comparisons.
+
+\section{Conclusion}\label{sec:conclusion}
+
+For W1, expanding the list restored the answer of 12 units when the rule recognized the request. The benefit of a longer list for model planning remains uncertain. Even when totals agree, testing records that separate competing interpretations can reveal a hidden error.
+
+\section*{Data and code availability}
+\phantomsection\addcontentsline{toc}{section}{Data and code availability}
+
+The source package includes exported observations, an evidence guide and verification scripts. Run \mbox{\path{verify_counts.py}} to check exports and \mbox{\path{fixture_replay.py}} for the SQLite cases. Operational data, logs, sealed prompts and pairing keys remain private, precluding live model replication.

@@ -1,0 +1,339 @@
+{"of":"P00001","question":"按下单日期筛选 2025 年 10 月 1 日至 12 月 31 日的当前订单表头，状态不限。单号、客户编号、下单日、币种四项完全相同的记录只留一组，依次按这四项升序取前 12 组；空币种作美元，返回上述四项。","lang":"zh","style":"formal"}
+{"of":"P00001","question":"想看当前订单头在 2025 年第四季度下的单，什么状态都要。把单号、客户号、下单日期和币种列出来，完全一样的四项别重复；先排小单号，同号再按客户、日期、币种从小到大，给我最前面的 12 组，没写币种就当美元。","lang":"zh","style":"colloquial"}
+{"of":"P00001","question":"当前订单头，2025 年第四季度下单，不限状态。输出单号／客户编号／下单日／币种，四列去重；按单号升序取头 12 组，同单号依客户、日期、币种升序，空币种归 USD。","lang":"zh","style":"terse"}
+{"of":"P00002","question":"请在所有状态的当前销售订单中，找出截至 2025 年 12 月 31 日最早的有效下单日期，截止当天包括在内。","lang":"zh","style":"formal"}
+{"of":"P00002","question":"现在还保存着的销售单，不管是什么状态，往前最早能追到哪一天？只在有效下单日里找，日期不能超过 2025 年最后一天。","lang":"zh","style":"colloquial"}
+{"of":"P00002","question":"当前销售订单最早有效下单日；范围到 2025-12-31 含当日，所有状态一并算。","lang":"zh","style":"terse"}
+{"of":"P00003","question":"请从 2025 年 11 月下单的当前美元订单中，为每个下单日选出原始金额最大的一笔，状态不限。空币种视为 USD，缺少金额或单号的跳过；金额相同取较小单号。返回日期、单号、金额，并按日期升序排列。","lang":"zh","style":"formal"}
+{"of":"P00003","question":"把 2025 年 11 月每天下的当前美元单各挑一张金额最大的给我，什么状态都算。没填币种按美元，没有金额或单号就别选，金额打平选小单号；列出日期、单号和原金额，日期从早往后排。","lang":"zh","style":"colloquial"}
+{"of":"P00003","question":"2025-11 当前订单日冠军：美元，空币种归 USD，全状态，金额或单号缺失不计。每日取原金额最高单，平手选最小单号；输出日、单号、金额，日期升序。","lang":"zh","style":"terse"}
+{"of":"P00011","question":"For March 3 through March 9, 2025, list the first 12 unique item-code/invoice-number combinations with a positive regular-invoice item line whose unit is filled in and is not CS, and whose line pack size is missing or nonpositive. Require both the regular invoice date and the line posting date within those inclusive dates. Order by item code, then invoice number.","lang":"en","style":"formal"}
+{"of":"P00011","question":"Can you find SKU and invoice pairs where a positive regular-invoice line uses a nonempty unit other than CS but has no valid positive pack size? Both its invoice date and posting date must fall between March 3 and 9, 2025, including both days. Remove duplicate pairs and give me the first 12, alphabetically by SKU and then by invoice number.","lang":"en","style":"colloquial"}
+{"of":"P00011","question":"March 3–9, 2025 inclusive: positive regular-invoice item lines, unit present and not CS, line pack absent or at most zero. Apply the range to invoice and posting dates. Deduplicate SKU/invoice combinations; return 12 at most, SKU ascending then invoice ascending.","lang":"en","style":"terse"}
+{"of":"P00013","question":"以常规发票日期划分 2025 年第四季度的自然月，统计各月不同的非空客户编号数。客户须有至少一条货号非空、数量为正的匹配常规发票商品行；仅列有成交的月份，月份升序。","lang":"zh","style":"formal"}
+{"of":"P00013","question":"2025 年第四季度，每个月实际开票买过商品的客户有多少个？按常规发票日算月份，客户号不能空，还得能对上至少一条带货号的正数常规商品行；同客户一个月算一次，没成交的月不用列，从早到晚排。","lang":"zh","style":"colloquial"}
+{"of":"P00013","question":"2025 Q4 月度买家数：常规发票日定月，同客户同票号有正数且货号非空的常规行；空客户剔除，客户按月去重，只列成交月，按月升序。","lang":"zh","style":"terse"}
+{"of":"P00014","question":"Count unique customer-and-invoice-number combinations on regular invoices dated within the 60 days ending today, with at least one positive item line in CS. Exclude lines with a missing customer or item code.","lang":"en","style":"formal"}
+{"of":"P00014","question":"Over the past 60 days, counting today, how many regular invoices had an item line with a positive CS quantity? Use the invoice date, count each customer/invoice pair once, and leave out missing customer IDs or item codes.","lang":"en","style":"colloquial"}
+{"of":"P00014","question":"Regular-invoice dates: today and the preceding 59 days. Count distinct customer/invoice pairs having a positive CS item line; customer and item codes must be present.","lang":"en","style":"terse"}
+{"of":"P00015","question":"请分别统计 2025 年 6 月 2 日至 8 日数量为正的常规发票商品行中，单位为 CS 和单位为 EA 的行数。货号须非空，且常规发票日与行过账日均在该含首尾的区间内。","lang":"zh","style":"formal"}
+{"of":"P00015","question":"6 月 2 到 8 日这周，2025 年的常规开票里，带货号、数量大于零的 CS 行有几行，EA 行又有几行？发票日期和行过账日期都得在这七天里，按客户和票号对得上才算。","lang":"zh","style":"colloquial"}
+{"of":"P00015","question":"2025-06-02 至 06-08 含两端：常规发票正数商品行，货号不空，头开票日及行过账日都入期。按原行单位分别数 CS 行、EA 行。","lang":"zh","style":"terse"}
+{"of":"P00016","question":"请统计有同客户、同发票号常规发票对应的金额快照中，保存总额既非空也不为零的记录涉及多少种非空币种。只计明确填写的币种，不将空币种归为美元。","lang":"zh","style":"formal"}
+{"of":"P00016","question":"常规发票的金额快照里，哪些记录的总额不是零也没缺失，就用这些记录数一数填过几种不同币种。币种没写的直接略过，别当成美元；快照要对得上同客户同号码的常规票。","lang":"zh","style":"colloquial"}
+{"of":"P00016","question":"常规票金额快照的币种种数：同客户同票号验证，总额非空且非零，只数已填币种并去重，空币种不补 USD。","lang":"zh","style":"terse"}
+{"of":"P00017","question":"Find the maximum stored positive invoice total among USD amount-snapshot rows whose snapshot invoice date falls in 2025. A regular invoice must exist for the same customer and invoice number. Interpret a blank currency as USD and keep the stored precision.","lang":"en","style":"formal"}
+{"of":"P00017","question":"Looking at invoice amount snapshots dated in 2025, what is the biggest positive total on any one USD snapshot? Count blanks in the currency field as dollars, check that the customer and number match a regular invoice, and use the amount exactly as stored.","lang":"en","style":"colloquial"}
+{"of":"P00017","question":"2025 snapshot invoice dates: largest positive total on a single USD snapshot, at stored precision. Blank currency means USD; require a same-customer, same-number regular invoice.","lang":"en","style":"terse"}
+{"of":"P00018","question":"按金额快照的开票月份，汇总 2025 年 1 至 6 月的美元发票快照总额。空币种归 USD，须有同客户同号码的常规票；每条快照的原额均计入，金额缺失按零且保留正负。仅返回有数据的月份，按月升序。","lang":"zh","style":"formal"}
+{"of":"P00018","question":"把 2025 年上半年美元发票的快照金额按月加给我看看。用快照开票日期，币种空着也算美元，只要能匹配同客户同票号常规票就计；每行都加，负数照加、空金额当零，有数据的月才显示，月份从早排到晚。","lang":"zh","style":"colloquial"}
+{"of":"P00018","question":"2025 上半年，美元金额快照按开票月合计原总额。空币种作 USD，匹配同客户同号常规票；逐快照计，空额零、正负保留。只列有数据月，月升序。","lang":"zh","style":"terse"}
+{"of":"P00033","question":"以实际收货日为准，统计今天及此前 179 天内有正数实收行的不同批次编号数，仅统计大于零的批号。","lang":"zh","style":"formal"}
+{"of":"P00033","question":"最近 180 天连今天一起算，真正收过正数量货的批次有多少个？看实际收货流水的收货日期，批号必须大于零；同批只要有一条正实收就算一次。","lang":"zh","style":"colloquial"}
+{"of":"P00033","question":"近 180 日含今日，按收货日筛实际收货行，实收量>0、批号>0；不同批号计数。","lang":"zh","style":"terse"}
+{"of":"P00035","question":"请在原采购行中筛选已收量和取消量都大于零、但订量减已收减取消仍为正的记录。跳过采购号或行号缺失者，返回采购号、行号、原行单位的欠量，三项去重，按欠量降序、采购号和行号升序取前 12 组。数量缺失分别按零处理。","lang":"zh","style":"formal"}
+{"of":"P00035","question":"哪些采购原行已经收过、也取消过，却还没收齐？已收和取消都得是正数，欠量就用订量减这两项，空数量当零。采购号、行号不能缺，给我这两个号和原单位欠量，重复组合只算一组；先看欠得最多的，同欠量按采购号再行号从小排，最多 12 组。","lang":"zh","style":"colloquial"}
+{"of":"P00035","question":"原采购行：实收>0、取消>0、欠量=订量-实收-取消>0，各数量空补零。采购号、行号有值；输出采购号／行号／原单位欠量并去重，欠量降序、采购号升序、行号升序，前 12 组。","lang":"zh","style":"terse"}
+{"of":"P00041","question":"按支票日期筛选 2025 年 10 月的普通银行付款，将每笔金额先四舍五入到分后按银行编号合计，空付款额作零，正负均计。列出银行编号和金额合计，依银行编号排序。","lang":"zh","style":"formal"}
+{"of":"P00041","question":"2025 年 10 月，各银行普通付款加起来各是多少？用支票日定月份，每笔先算到分再相加，没金额当零，负数也保留。把银行号和合计列出来，按银行号顺着排。","lang":"zh","style":"colloquial"}
+{"of":"P00041","question":"2025-10 普通付款，支票日入期，逐笔取到分后分银行求和；空额零，含正负。输出银行编号、金额，银行编号升序。","lang":"zh","style":"terse"}
+{"of":"P00043","question":"请按银行编号对照 2025 年 1 月、2 月的普通付款合计。以支票日归月，每笔先四舍五入到分，空金额按零；任一月有记录的非空银行号均保留，另一月无记录则填零，按银行编号升序。","lang":"zh","style":"formal"}
+{"of":"P00043","question":"想把 2025 年一月和二月各银行的普通付款并排看看。按支票日期算，每笔先取到分，没填金额当零；银行号不能空，只在一个月有付款也要列，另一个月写零，按银行号从小排。","lang":"zh","style":"colloquial"}
+{"of":"P00043","question":"普通付款一、二月对比，2025 年，支票日口径。非空银行号，逐笔到分、空额零；任一月有记录即列银行，两月各合计，缺月补零，银行号升序。","lang":"zh","style":"terse"}
+{"of":"P00051","question":"List only the first 12 item codes in alphabetical order among DEMO-A-prefix SKUs whose all-warehouse available-stock total is positive and that have had no positive regular-invoice item line during the 180 days ending today, using invoice dates.","lang":"en","style":"formal"}
+{"of":"P00051","question":"Which items whose codes begin with DEMO-A still have available stock when all warehouses are combined, but have not appeared on a positive regular-invoice line in the past 180 days, today included? Go by invoice date and give me just the first 12 item codes alphabetically.","lang":"en","style":"colloquial"}
+{"of":"P00051","question":"DEMO-A-prefix items: all-warehouse availability >0; no positive regular-invoice line whose invoice date is today or in the previous 179 days. Sort item codes alphabetically, take 12, return codes alone.","lang":"en","style":"terse"}
+{"of":"P00052","question":"请查货号 DEMO-01 在全部仓库的库存调整中，调整数量不为零的最近有效流水日期。","lang":"zh","style":"formal"}
+{"of":"P00052","question":"把所有仓的 DEMO-01 库存调整都翻一下，最近真正调整过数量的是哪天？数量为零的不算，日期要有效。","lang":"zh","style":"colloquial"}
+{"of":"P00052","question":"DEMO-01 全仓库存调整，数量非零、流水日有效，取最新日期。","lang":"zh","style":"terse"}
+{"of":"P00053","question":"将所有仓库、所有 DEMO-A 前缀商品合并，以 2025 年库存调整流水日期分别计算发生正调整的不同自然日数和发生负调整的不同自然日数。同一天两种方向都有时，两项各加一天。","lang":"zh","style":"formal"}
+{"of":"P00053","question":"2025 年，DEMO-A 开头这些货在所有仓里一共有多少天调增、多少天调减？看库存调整的流水日期，同日同方向不重复数；一天既增又减，就在增和减里各记一天。","lang":"zh","style":"colloquial"}
+{"of":"P00053","question":"2025 年 DEMO-A 前缀库存调整：跨商品、跨仓合并，按流水自然日分别去重计正数日、负数日，同日双向两边各计。","lang":"zh","style":"terse"}
+{"of":"P00054","question":"Count DEMO-A-prefix SKUs that have stock rows and an all-warehouse on-hand total of exactly zero, have no current order line with ordered quantity minus cancelled quantity minus invoiced quantity greater than zero, and have no positive regular-invoice line in the 365 days ending today. Include every warehouse and all current order lines; use regular invoice dates for the sales period.","lang":"en","style":"formal"}
+{"of":"P00054","question":"How many item codes beginning with DEMO-A have stock records adding up to zero on hand across all warehouses, nothing left unbilled on any current order line after subtracting cancellations and invoicing from orders, and no positive regular-invoice line over the past 365 days including today? Check all current lines and use invoice dates for that last period.","lang":"en","style":"colloquial"}
+{"of":"P00054","question":"DEMO-A-prefix SKU count: stock rows exist; summed on-hand across all warehouses =0; no current line with ordered-cancelled-invoiced >0; no positive regular-invoice line by invoice date in today plus the prior 364 days. All current order lines participate.","lang":"en","style":"terse"}
+{"of":"P00055","question":"请按 2025 年的月份，统计 DEMO-01 出现正数量常规发票商品行的不同开票自然日数。同日多票仅计一天，月份升序，仅列有此类开票的月份。","lang":"zh","style":"formal"}
+{"of":"P00055","question":"DEMO-01 在 2025 年每个月各有多少天真正开过正数量的常规票？按发票日期算，同一天开几张都只记一天，没卖的月份别列，月份从早排到晚。","lang":"zh","style":"colloquial"}
+{"of":"P00055","question":"DEMO-01，2025 年按常规发票月统计正数开票活动日；同自然日去重，只列活动月份，按月升序。","lang":"zh","style":"terse"}
+{"of":"P00066","question":"以当前销售明细登记日限定今天及此前 364 天，在货号非空、行单位为 CS 的明细中，求单行正未开票箱数的最大值。订量、取消量、已开票量各自空值补零后相减，组件行与所有状态均包含。","lang":"zh","style":"formal"}
+{"of":"P00066","question":"过去 365 天连今天一起，当前销售明细里哪一行还没开票的箱数最多？按明细登记日期找，只看带货号的 CS 行，组件也算、状态不限制；订量减取消再减已开票，空数当零，只比较大于零的结果。","lang":"zh","style":"colloquial"}
+{"of":"P00066","question":"近 365 日含今日，当前销售明细登记日口径。货号非空、CS、含组件且不限状态；各数量空补零，求订量-取消-已开票的正值中单行最大箱数。","lang":"zh","style":"terse"}
+{"of":"P00067","question":"For current sales order lines entered in 2025, report the number of distinct nonblank item codes for each line-entry month. Include all statuses and component lines, omit months without item codes, and arrange the results by month.","lang":"en","style":"formal"}
+{"of":"P00067","question":"Can you show how many different items were entered on current sales order lines each month of 2025? Use the line entry date, leave out empty codes and months with none, keep components and every status, and put the months in chronological order.","lang":"en","style":"colloquial"}
+{"of":"P00067","question":"2025 current sales lines: unique nonempty item-code count by entry month. All statuses and components included. Return only months with codes, month ascending.","lang":"en","style":"terse"}
+{"of":"P00068","question":"按当前销售订单明细的登记日期取 2025 年，分行单位、货号汇总正取消数量，在每个单位内选合计最大的货号。排除空单位和空货号，包含组件及所有状态；并列选较小货号，按单位排序，列单位、货号、合计量。","lang":"zh","style":"formal"}
+{"of":"P00068","question":"2025 年当前销售明细里，每种单位取消得最多的商品是哪一个、共取消多少？按行登记日，只加正取消量，单位或货号空的不要，组件和各种状态都算。数量打平就挑小货号，带上单位并按单位排。","lang":"zh","style":"colloquial"}
+{"of":"P00068","question":"2025 登记的当前销售行，按非空单位及非空货号合计正取消量，每单位取最大者；同量小货号优先，含组件、全状态。列单位／货号／正取消合计，单位升序。","lang":"zh","style":"terse"}
+{"of":"P00069","question":"请统计明细登记日在 2025 年 9 月、货号非空的当前销售订单商品行数。逐行计数，不按订单去重，取消行、组件行和所有状态均纳入。","lang":"zh","style":"formal"}
+{"of":"P00069","question":"2025 年九月登记的当前销售明细，带货号的一共有几行？取消过的和组件都别漏，状态不用筛，同一张单有几行就数几行。","lang":"zh","style":"colloquial"}
+{"of":"P00069","question":"2025-09 当前销售商品明细行数；按行登记日，货号非空即可，含取消、组件，全状态，不按单去重。","lang":"zh","style":"terse"}
+{"of":"P00070","question":"对 2025 年 4 月登记的当前销售明细中货号非空、单位为 CS 的行，分别统计净订箱数大于已开票箱数和两者相等的行数。净订量为订量减取消量，三种数量缺失均按零，组件行也计入。","lang":"zh","style":"formal"}
+{"of":"P00070","question":"2025 年四月登记的 CS 当前销售行，有货号的里面，扣掉取消后的订箱数比已开票多的有几行，刚好相等的又有几行？空数量都当零，组件行一样算。","lang":"zh","style":"colloquial"}
+{"of":"P00070","question":"2025-04 当前销售行登记日；CS、货号非空、含组件。各数量空补零，分别计订量-取消>已开票的行数，以及订量-取消=已开票的行数。","lang":"zh","style":"terse"}
+{"of":"P00071","question":"Find the latest valid regular-invoice date on or before June 30, 2025 for a positive-quantity item line of SKU DEMO-01. Match the regular line to its header by nonblank customer ID and invoice number; return null if there is no match.","lang":"en","style":"formal"}
+{"of":"P00071","question":"Going back from June 30, 2025, including that day, when did DEMO-01 last appear with a positive quantity on a regular invoice? Link the line and header using the same nonempty customer ID and invoice number. Leave the date empty if nothing qualifies.","lang":"en","style":"colloquial"}
+{"of":"P00071","question":"DEMO-01 last positive regular-invoice item date through 2025-06-30 inclusive. Valid invoice date, matching regular header and line by nonblank customer and invoice number; no qualifying sale means null.","lang":"en","style":"terse"}
+{"of":"P00074","question":"Rank SKUs by total cases on positive regular-invoice item lines whose regular invoice date falls within the 90 days ending today. Count CS quantities directly; convert every other unit using a positive line pack size, omitting lines that cannot be converted. Return the leading eight codes and case totals, cases descending and code ascending for ties.","lang":"en","style":"formal"}
+{"of":"P00074","question":"What are the eight best-selling items by positive regular-invoice cases over the past 90 days, today included? Use invoice dates. CS is already cases; divide other quantities by their positive line pack and skip unusable packs. Show each item code and cases, highest cases first, with codes breaking ties.","lang":"en","style":"colloquial"}
+{"of":"P00074","question":"Today plus prior 89 days, regular-invoice dates: top 8 nonblank SKUs by positive-line cases. CS as recorded; all other units, even blank ones, divide by positive line pack, otherwise exclude. Output SKU/cases, cases descending then SKU ascending.","lang":"en","style":"terse"}
+{"of":"P00076","question":"请按金额快照开票日选取 2025 年记录，对总额为正且能匹配同客户同票号常规发票的快照逐行按币种计数。空币种归 USD，列出记录数最多的三个币种和笔数，笔数降序，同笔数按币种升序。","lang":"zh","style":"formal"}
+{"of":"P00076","question":"2025 年正总额的常规发票金额快照，哪三个币种的记录最多，各多少笔？用快照开票日期来选年，同客户同号要有常规票；没填币种算美元，先按笔数从多到少，相同再按币种从小排。","lang":"zh","style":"colloquial"}
+{"of":"P00076","question":"2025 快照开票日，常规票匹配、快照总额>0。空币种作 USD，按币种数快照行；列币种和笔数前 3，笔数降序、币种升序。","lang":"zh","style":"terse"}
+{"of":"P00077","question":"For amount snapshots with snapshot invoice dates in March 2025 and a matching regular invoice, give separate row counts for a stored balance greater than zero and a stored balance exactly equal to zero. Null and negative balances belong to neither count.","lang":"en","style":"formal"}
+{"of":"P00077","question":"In March 2025, how many invoice snapshots show money still owing, and how many show a balance of exactly zero? Use the balance saved on each snapshot and its invoice date, require a matching regular invoice, and leave missing or negative balances out of both counts.","lang":"en","style":"colloquial"}
+{"of":"P00077","question":"March 2025 snapshot invoice dates; regular-invoice match required. Count snapshot rows separately for stored balance >0 and =0. Exclude nulls and negatives from both groups.","lang":"en","style":"terse"}
+{"of":"P00078","question":"请筛选快照开票日在 2025 年、币种为美元的常规发票金额快照，空币种视作 USD。以保存的原始总额至少 1000 美元且原始余额为正为条件，将票号、总额、余额组合去重，按原余额降序、原总额降序、票号升序取前 10 组，金额显示到分。","lang":"zh","style":"formal"}
+{"of":"P00078","question":"想看 2025 年美元常规发票快照里总额达到 1000 美元、保存余额还大于零的记录。按快照开票日算，空币种也当美元；票号、总额、余额三项重复的只留一组，用原金额先排余额从大到小，再排总额从大到小，最后票号从小到大，取 10 组，金额给到分。","lang":"zh","style":"colloquial"}
+{"of":"P00078","question":"2025 快照开票日，匹配常规票；USD 含空币种，原总额≥1000、原余额>0。票号／总额／余额按原值去重及排序：余额降、总额降、票号升，前 10，金额到分显示。","lang":"zh","style":"terse"}
+{"of":"P00082","question":"仅对 W1 中能匹配商品主档非空货号的库存，先合并每个货号在该仓的全部库存行，再求各货号可用量合计的最小值。可用量为现存减订单占用，空数量各自作零，负值保留，返回一个数。","lang":"zh","style":"formal"}
+{"of":"P00082","question":"一号仓里主档有的货号，最低的可用库存是多少？每个货号在 W1 的所有行先加到一起，用现存减占用，没填的数量当零，负数也别删，最后只给我最低那个数。","lang":"zh","style":"colloquial"}
+{"of":"P00082","question":"W1，主档货号存在且非空。各货号同仓全行合计现存-订单占用，空数补零、负数照留；求这些合计的最低值，单值输出。","lang":"zh","style":"terse"}
+{"of":"P00087","question":"Count catalogue master rows with both a nonempty item code and a nonempty brand code, but no country-of-manufacture value. Treat nulls and whitespace-only values as missing, and count each master row separately.","lang":"en","style":"formal"}
+{"of":"P00087","question":"How many product master records have a SKU and a brand filled in, while the country they were made in is blank? Include null or spaces-only country values as missing and count every row individually.","lang":"en","style":"colloquial"}
+{"of":"P00087","question":"Catalogue-row count: SKU present, brand code present, country of manufacture absent. Null/only spaces means missing; no row deduplication.","lang":"en","style":"terse"}
+{"of":"P00091","question":"Count distinct nonblank purchase-order numbers with purchase lines entered in 2025 that have no positive actual-receiving line anywhere in the full OMS history. Compare the purchase and receipt sides solely by PO number.","lang":"en","style":"formal"}
+{"of":"P00091","question":"Of the POs with purchase lines recorded during 2025, how many have never had any positive receipt in OMS? Ignore blank PO numbers, count each PO once, search the whole receiving history, and match only on the PO number.","lang":"en","style":"colloquial"}
+{"of":"P00091","question":"2025 purchase-line entry dates; distinct nonempty PO count with no positive receiving line in all OMS history. PO number is the only matching key.","lang":"en","style":"terse"}
+{"of":"P00099","question":"请在客户编号、主地址州码和送货州码均非空的客户主档中，找出两州不同的州码组合。按主地址州、送货州去重并升序排列，返回前 15 组。","lang":"zh","style":"formal"}
+{"of":"P00099","question":"客户主地址和送货地址不是同一个州的，有哪些州码搭配？客户号和两个州都要填着，只显示不同搭配，先按住址州、再按送货州从小排，给前 15 种。","lang":"zh","style":"colloquial"}
+{"of":"P00099","question":"主地址州≠送货州，客户号及两州非空。取不同的主地址州／送货州组合，依两列升序排列，前 15 组。","lang":"zh","style":"terse"}
+{"of":"P00104","question":"Across all banks, find the latest valid positive check-date value on an ordinary payment record dated on or before December 31, 2025, including the cutoff date.","lang":"en","style":"formal"}
+{"of":"P00104","question":"Looking across every bank's ordinary payments, what is the newest recorded check date up to and including the last day of 2025? Use a valid positive date value.","lang":"en","style":"colloquial"}
+{"of":"P00104","question":"Ordinary bank payments, all banks: maximum positive check date not later than 2025-12-31 inclusive.","lang":"en","style":"terse"}
+{"of":"P00105","question":"以 2025 年支票日筛选普通付款，对原始付款额为正、银行号和交易编号非空的记录逐笔取到分，再为每家银行选金额最大的一笔；同额选较小交易号。返回银行号、交易编号和金额，按银行号升序排列。","lang":"zh","style":"formal"}
+{"of":"P00105","question":"2025 年每家银行最大那笔普通付款，交易号是什么、金额多少？用支票日期，只选原金额大于零的，银行号或交易号没填就跳过。先把每笔取到分再比，金额一样挑小交易号，最后按银行号排。","lang":"zh","style":"colloquial"}
+{"of":"P00105","question":"2025 支票日普通付款：原额>0，银行与交易编号有值。单笔到分后各银行取最大，同额最小交易号；输出银行／交易号／金额，银行号升序。","lang":"zh","style":"terse"}
+{"of":"P00107","question":"On website sync cache rows with nonblank SKUs, find the five most frequent nonempty full category-name strings after trimming outer spaces. Preserve case and the complete stored category path, return each string and its row count, order by count descending, and resolve ties by database text order followed by exact-string order.","lang":"en","style":"formal"}
+{"of":"P00107","question":"Which five complete category strings show up most often in the website sync cache? Only use rows with a filled-in SKU and category. Strip spaces at the ends, keep the original case and full category path, and show the string with its count. Put higher counts first; for ties use the database's alphabetical text order, then the exact string order.","lang":"en","style":"colloquial"}
+{"of":"P00107","question":"Website sync cache: nonblank SKU and full category string, outer spaces trimmed, case/path retained. Group by exact full string. Top 5 by row count; show string/count. Ties: database text order, then exact-string order.","lang":"en","style":"terse"}
+{"of":"P00112","question":"请查 DEMO-A 前缀商品在 2025 年 1 月 1 日至 6 月 30 日发生非零库存调整的最早日期。以实际调整流水日为准，不按原因代码额外筛选。","lang":"zh","style":"formal"}
+{"of":"P00112","question":"2025 年上半年，DEMO-A 开头的货最早是哪天真正调过库存？正调负调都算，数量不能为零，日期看调整流水本身，原因代码不限制。","lang":"zh","style":"colloquial"}
+{"of":"P00112","question":"DEMO-A 前缀，2025 上半年非零库存调整的首日；取实际流水日期，不限调整原因。","lang":"zh","style":"terse"}
+{"of":"P00113","question":"请按近 90 天含今天的正数常规开票箱数，列出 DEMO-A 前缀商品的前八名及其箱数和当前全仓可用量。以常规发票日入期，CS 直接计箱，其他单位按行正箱规折箱，无法折算则略过；箱数降序、同箱数按货号升序。可用量合计全仓现存减占用，无库存行时留空。","lang":"zh","style":"formal"}
+{"of":"P00113","question":"给 DEMO-A 开头的畅销货补货，先把最近 90 天连今天在内开常规票卖得最多的八个找出来，带货号、箱数和现在全仓可用量。只看正数量，按发票日期，CS 直接算箱，别的单位用行上正箱规换，换不了就不计；箱数多的在前，一样多按货号排，没库存记录的可用量空着。","lang":"zh","style":"colloquial"}
+{"of":"P00113","question":"近 90 日含今日，DEMO-A 前缀正数常规票箱数前 8；发票日口径，CS 直计，其余含空单位按行正箱规折箱，不能折则略。列货号／箱数／全仓现存减占用，缺库存行空值；箱数降序、货号升序。","lang":"zh","style":"terse"}
+{"of":"P00120","question":"Using the visible OMS catalog definition, report whether dbo.product_sync.LAST_SYNC permits NULL values. Return YES or NO based on its declared nullability.","lang":"en","style":"formal"}
+{"of":"P00120","question":"Can the LAST_SYNC column in dbo.product_sync be left null according to the visible OMS schema? Check the column definition, rather than the data, and answer YES or NO.","lang":"en","style":"colloquial"}
+{"of":"P00120","question":"Visible OMS column definition: dbo.product_sync.LAST_SYNC allows NULL? Catalog-based YES/NO only.","lang":"en","style":"terse"}
+{"of":"P00121","question":"请按当前订单下单日期选取 2025 年 10 月 15 日，返回最大单号及其表头原始状态码。同单号有多个状态时选字母序最小者，缺失状态显示空白。","lang":"zh","style":"formal"}
+{"of":"P00121","question":"2025 年 10 月 15 日下的当前销售单，单号最大的那张头上填的状态是什么？把单号和原状态码给我，同号有几种状态就挑字母排最前的，没填就留空。","lang":"zh","style":"colloquial"}
+{"of":"P00121","question":"2025-10-15 当前销售订单，按下单日。取最大单号，列单号及表头原状态码；同号状态按字母序取最小，未填显示空白。","lang":"zh","style":"terse"}
+{"of":"P00122","question":"请按订单下单日期选出 2025 年 11 月客户 PO 非空的当前订单，将表头所存付款金额按币种分别合计。全部状态纳入，空付款额作零，保留原始精度，空币种归 USD，结果按币种排序。","lang":"zh","style":"formal"}
+{"of":"P00122","question":"2025 年十一月下的当前订单，只要填了客户 PO，不管状态，头上记的付款额各币种加起来是多少？没金额当零，按保存的精度加，币种没写就算美元，按币种排给我。","lang":"zh","style":"colloquial"}
+{"of":"P00122","question":"2025-11 下单、客户 PO 非空的当前表头，所有状态。付款原额按币种求和，空额零、精度不变，空币种作 USD，币种升序。","lang":"zh","style":"terse"}
+{"of":"P00123","question":"For current orders placed November 3–7, 2025 inclusive, count distinct nonblank-customer and positive-invoice-number pairs that have no regular invoice with that same customer and number anywhere in invoice history. Include every order status.","lang":"en","style":"formal"}
+{"of":"P00123","question":"How many different customer/invoice pairs on current orders dated November 3 through 7, 2025 fail to match a regular invoice? The customer must be filled in and the recorded invoice number positive. Check invoices from any date, count each pair once, and keep all order statuses.","lang":"en","style":"colloquial"}
+{"of":"P00123","question":"Current-order dates 2025-11-03 to 11-07 inclusive, all statuses. Count unique nonempty customer/positive invoice-number pairs with no same-customer, same-number regular invoice at any date.","lang":"en","style":"terse"}
+{"of":"P00125","question":"请从登记日为 2025 年 8 月 18 日、可按客户和单号匹配当前订单头、货号非空且单号为正的明细中，按单号、行号、货号升序取首条，返回单号、行号、货号。空行号遵循通常的升序空值顺序。","lang":"zh","style":"formal"}
+{"of":"P00125","question":"2025 年 8 月 18 日录入的商品明细，能对上同客户同单号当前表头的里面，最小正单号的第一行是哪条？货号得填着，先比单号，再比行号，最后比货号，都从小排，空行号照数据库升序处理；给单号、行号、货号。","lang":"zh","style":"colloquial"}
+{"of":"P00125","question":"登记日 2025-08-18，当前明细同客户同单号匹配头，正单号、非空货号。单号→行号→货号全升序取首条，空行号按升序规则；输出这三列。","lang":"zh","style":"terse"}
+{"of":"P00126","question":"From current sales order lines entered in October 2025, return up to 15 distinct item-code/unit combinations with a positive cancelled quantity. Both values must be nonblank. Include all header statuses and component lines, and sort by item code followed by unit.","lang":"en","style":"formal"}
+{"of":"P00126","question":"Which item and unit combinations had a positive cancelled quantity on current sales order lines recorded in October 2025? Keep components and all order statuses, skip blank codes or units, remove duplicate pairs, and show the first 15 sorted by item code and then unit.","lang":"en","style":"colloquial"}
+{"of":"P00126","question":"October 2025 line-entry dates, current sales lines, cancelled quantity >0. Unique nonempty SKU/unit pairs; all statuses/components. SKU ascending, then unit ascending; limit 15.","lang":"en","style":"terse"}
+{"of":"P00128","question":"请合计 2025 年 10 月 6 至 10 日登记的当前销售明细的正未开票箱数。仅选可按同客户同单号对应表头、货号非空、行单位 CS、组件标记空白的行；订量减取消减已开票，各项空值作零，只累加正结果，不限制表头状态。","lang":"zh","style":"formal"}
+{"of":"P00128","question":"10 月 6 到 10 日这几天，2025 年录入的当前销售明细还有多少箱没开票？只要有货号、单位原本是 CS、没组件标记，且能对上同客户同单号的头。空数量当零，用订量减取消再减已开票，一行剩正数才加进去，头状态都算。","lang":"zh","style":"colloquial"}
+{"of":"P00128","question":"登记日 2025-10-06 至 10-10，当前销售 CS 行、货号非空、组件空白，按客户+单号匹配头，全状态。各数量空补零，仅合计订量-取消-已开票的正数箱量。","lang":"zh","style":"terse"}
+{"of":"P00131","question":"请查询 DEMO-A 前缀商品中，常规发票开票日和商品行过账日均在 2025 年 7 月 7 至 11 日的正数 EA 行，所存正单价的最低值。按客户及票号匹配常规票，直接比较行记录价，不另限币种或换汇，无符合项则留空。","lang":"zh","style":"formal"}
+{"of":"P00131","question":"DEMO-A 开头的货，2025 年 7 月 7 到 11 日常规票的正数量 EA 行里，填过的正单价最低是多少？票头开票日和行过账日都得在这几天，同客户同号要对得上；就比行上原价，不换汇也不加币种筛选，没找到就空着。","lang":"zh","style":"colloquial"}
+{"of":"P00131","question":"DEMO-A 前缀，2025-07-07 至 07-11，头开票日及行过账日双入期；正数量常规 EA 行，取原记录正单价最小值，不限币种、不换汇，无匹配返回空。","lang":"zh","style":"terse"}
+{"of":"P00133","question":"请统计 DEMO-A 开头的不同货号中，2025 年至少有一次正数实际收货、但全年没有正数量常规发票行的数量。跨仓比较货号，收货按实际收货日，开票按匹配常规发票的发票日。","lang":"zh","style":"formal"}
+{"of":"P00133","question":"2025 年收进过正数量，却整年没开过正数量常规票的 DEMO-A 开头货，有多少种？采购这边看实际收货日期，销售那边看发票日期，所有仓合起来比货号，重复的别多算。","lang":"zh","style":"colloquial"}
+{"of":"P00133","question":"DEMO-A 前缀货号数：2025 年有正实收、全年无正数常规开票；跨仓按货号去重，收货日筛实收，发票日筛常规票。","lang":"zh","style":"terse"}
+{"of":"P00136","question":"Find the earliest snapshot invoice date from July 1 through December 31, 2025 on a USD amount snapshot with a positive shipping charge and a matching regular invoice for the same customer and number. A blank currency is USD.","lang":"en","style":"formal"}
+{"of":"P00136","question":"In the last six months of 2025, when did a dollar-denominated regular-invoice amount snapshot first show a shipping charge above zero? Go by the snapshot's invoice date, treat an empty currency as USD, and require the same customer and invoice number on a regular invoice.","lang":"en","style":"colloquial"}
+{"of":"P00136","question":"2025 H2: earliest snapshot invoice date with shipping charge >0, USD or blank currency, same-customer/same-number regular-invoice match.","lang":"en","style":"terse"}
+{"of":"P00138","question":"请统计按纽约营业日期计算的昨天，发票金额快照日期为该日且快照税额大于零的记录数。每条快照分别计，须能按客户和票号对应常规发票。","lang":"zh","style":"formal"}
+{"of":"P00138","question":"昨天的发票金额快照，保存的税额是正数的有几行？昨天按业务当地日历算，用快照自己的开票日期；同客户同号码能找到常规票才数，每个快照行单独算。","lang":"zh","style":"colloquial"}
+{"of":"P00138","question":"昨天快照开票日，金额快照税额>0，按客户+票号匹配常规票。逐快照行计数，昨天以纽约营业日为准。","lang":"zh","style":"terse"}
+{"of":"P00143","question":"For DEMO-prefix SKUs with stock rows in both W1 and W2, aggregate each warehouse's available quantity across all its rows, using on-hand minus order allocation and zero for missing quantities. Return up to 12 SKUs where W2 minus W1 is at least 10 inventory units, showing SKU and both totals, ordered by that difference descending and SKU ascending.","lang":"en","style":"formal"}
+{"of":"P00143","question":"Which items whose codes start with DEMO have at least 10 more units available in W2 than W1? Both warehouses must have stock rows for the item. Add every row in each warehouse using on-hand less allocated orders, with missing numbers as zero. Give me the first 12 item codes and their W1/W2 totals, biggest gap first and item code for ties.","lang":"en","style":"colloquial"}
+{"of":"P00143","question":"DEMO-prefix SKUs present in W1 and W2. Sum all rows per warehouse: on-hand minus sales allocation, null quantities zero. Keep W2-W1≥10 inventory units. Output SKU/W1/W2; difference descending, SKU ascending, limit 12.","lang":"en","style":"terse"}
+{"of":"P00151","question":"以采购表头下单日选取 2025 年的 PO，在其原采购行中统计不同非空货号数，只保留至少两种货号的非空采购号。返回采购号和货号数，按货号数降序、采购号升序取前 10 个，不计收货流水。","lang":"zh","style":"formal"}
+{"of":"P00151","question":"2025 年下单的采购单，哪些原采购行里至少有两种货？日期看采购头，采购号和货号没填的略过，别把收货行混进来。给我采购号和不同货号数，货号多的排前面，一样多按采购号排，取头 10 个。","lang":"zh","style":"colloquial"}
+{"of":"P00151","question":"采购头下单日 2025 年，非空 PO 匹配原采购行；不同非空货号≥2。列 PO、货号数，货号数降序再 PO 升序，前 10；不含收货行。","lang":"zh","style":"terse"}
+{"of":"P00152","question":"Count actual receiving rows in OMS with a positive received quantity and a missing purchase-order number, using receipt dates from today and the preceding 179 days. Include every warehouse and count each row separately; null or spaces-only PO numbers are missing.","lang":"en","style":"formal"}
+{"of":"P00152","question":"Over the past 180 days, including today, how many actual receipt lines have a quantity above zero but no PO number? Use the date received, search all warehouses, treat a blank or spaces-only number as missing, and count lines one by one.","lang":"en","style":"colloquial"}
+{"of":"P00152","question":"OMS actual receipts, all warehouses, receipt dates today through 179 days ago. Positive quantity, PO null/blank/only spaces. Return individual-row count.","lang":"en","style":"terse"}
+{"of":"P00153","question":"请汇总二号仓原采购行的正欠货箱数，要求采购号、货号非空，行单位原记为 CS，预计到货日有效且截至 2025 年 12 月 31 日。每行以订量减实收减取消，各空数量作零，只累加仍为正的欠量。","lang":"zh","style":"formal"}
+{"of":"P00153","question":"二号仓那些预计在 2025 年 12 月 31 日或之前到（含当天）、日期填得有效的采购行，现在还欠多少箱？只看原来单位就是 CS，采购号和货号都填了的；一行订量减已收再减取消，空数当零，还欠正数的才加。","lang":"zh","style":"colloquial"}
+{"of":"P00153","question":"W2 原采购行，非空 PO／货号，直接 CS，预计到货日有效且≤2025-12-31。订量-实收-取消，分别空补零，只汇总正欠量箱数。","lang":"zh","style":"terse"}
+{"of":"P00156","question":"Among customer master rows whose main-address state is CA and whose recorded first date is no later than December 31, 2025, select the latest first date. Exclude blank customer IDs and treat missing terms days as zero. Break date ties by customer ID ascending, then terms days ascending; return customer ID, first date, and terms days.","lang":"en","style":"formal"}
+{"of":"P00156","question":"For customers with CA as their main-address state, which master record has the newest first date up to and including December 31, 2025? Give me the ID, that date, and terms days. Leave out empty IDs, use zero for unfilled terms, and if dates tie pick the lowest ID, then the lowest terms days.","lang":"en","style":"colloquial"}
+{"of":"P00156","question":"CA main-address customer master, nonblank customer IDs only; first date through 2025-12-31 inclusive. Latest date wins; ties lowest customer ID, then lowest terms days. Blank terms=0. Show ID/first date/terms days.","lang":"en","style":"terse"}
+{"of":"P00164","question":"请查银行 1 在支票日期属于 2025 年的普通付款中，原始金额大于零的单笔付款取到分后的最小金额。先筛原始正金额，再逐笔取到分比较。","lang":"zh","style":"formal"}
+{"of":"P00164","question":"银行 1 在 2025 年按支票日期算，最小的那笔正数普通付款是多少钱？先保证保存的原金额大于零，然后每笔算到分，再找最小的。","lang":"zh","style":"colloquial"}
+{"of":"P00164","question":"银行 1，2025 支票日，普通付款原金额>0。各笔先到分，再求最小单笔付款额。","lang":"zh","style":"terse"}
+{"of":"P00166","question":"For deposit headers dated January through June 2025, sum the stored cash amount by deposit month and internal bank code, using zero for missing cash. Include only month/bank groups with a deposit header, retaining missing bank codes as a separate group for that month. Sort by month, then bank.","lang":"en","style":"formal"}
+{"of":"P00166","question":"How much cash is recorded on deposit headers for each bank in each month of the first half of 2025? Use deposit dates and the saved cash amounts, with blanks as zero. Show only groups that have a deposit, keep a separate blank-bank group when needed, and order the rows by month then bank code.","lang":"en","style":"colloquial"}
+{"of":"P00166","question":"2025 H1 deposit-date months × bank codes: sum header cash as stored, null cash=0. Keep existing deposit groups only, including each month's null-bank group. Month ascending, bank ascending.","lang":"en","style":"terse"}
+{"of":"P00173","question":"请选取 DEMO-A 前缀、当前全仓可用量为正、今天及此前 179 天有正实际收货而无正数常规开票的商品。列货号、期间最近收货日、全仓可用量，按最近收货日降序、货号升序取前 12 个；实收看收货日，销售看常规发票日。","lang":"zh","style":"formal"}
+{"of":"P00173","question":"DEMO-A 开头的货，最近 180 天连今天收进过正数量、却没开过正数常规票，而且现在全仓还有正可用量的，先给我 12 个。日期分别看实际收货日和常规发票日；带货号、这段时间最后收货日和可用量，最近收货的排前，同天按货号排。","lang":"zh","style":"colloquial"}
+{"of":"P00173","question":"DEMO-A 前缀，近 180 日含今日：正实收存在、正数常规开票不存在，全仓现存减占用合计>0。按收货日及常规发票日各筛期间；列货号／期内末次收货日／可用量，收货日降序、货号升序，前 12。","lang":"zh","style":"terse"}
+{"of":"P00174","question":"请按库存调整流水日，合计 DEMO-01 在今天及前 364 天、全部仓库中原行单位为 CS 的带符号调整数量，返回净变化箱数。正负均加，无调整返回零。","lang":"zh","style":"formal"}
+{"of":"P00174","question":"把 DEMO-01 最近一年 365 天含今天的库存调整加起来，净增减了多少箱？所有仓都看，日期用调整流水日，只算原来就记作 CS 的行，正数负数一起加，没有就给零。","lang":"zh","style":"colloquial"}
+{"of":"P00174","question":"DEMO-01，调整流水近 365 天含今日，全仓，原行单位 CS。带符号数量求和得净箱数，无行补零。","lang":"zh","style":"terse"}
+{"of":"P00175","question":"在 2025 年第四季度，对每个收货仓选最后发生正实收的 DEMO-A 前缀货号及收货日。商品须在同季度任一仓的当前订单明细中有订量减取消量为正的行，订单资格按明细登记日判断、空数量按零。同收货日选较小货号，保留空仓组，按仓排序。","lang":"zh","style":"formal"}
+{"of":"P00175","question":"2025 年第四季度，每个仓最后收进正数量的 DEMO-A 开头商品是哪一个、哪天收的？货还得在这季度任一仓录入的当前订单行里有正净订量，订量扣取消、空数当零，不要求订单和收货同仓。最后收货日一样就挑小货号，没仓号的也保留一组，按仓排。","lang":"zh","style":"colloquial"}
+{"of":"P00175","question":"2025 Q4，DEMO-A 前缀：收货日内正实收，且明细登记日内任意仓当前订单行有正净订量（订-取消，空补零）。每收货仓取最新货号及日期，同日小货号；空仓组保留，仓升序。","lang":"zh","style":"terse"}
+{"of":"P00179","question":"From dbo.invt_log metadata visible under the current reader's column-level SELECT permissions, return the greatest declared scale among columns with SQL base type decimal or numeric: the number of digits after the decimal point.","lang":"en","style":"formal"}
+{"of":"P00179","question":"Looking at the decimal and numeric columns of dbo.invt_log that this reader can select, what is the largest declared number of decimal places? Check the base types in the metadata and return the fractional-digit count.","lang":"en","style":"colloquial"}
+{"of":"P00179","question":"dbo.invt_log: maximum declared fractional digits across visible decimal/numeric base-type columns, visibility by current reader's column SELECT rights. Return scale.","lang":"en","style":"terse"}
+{"of":"P90005","question":"请按常规销售发票表头日期筛选 2026 年 9 月，统计匹配的常规明细中含至少两种不同非空销售单位的发票张数。以客户编号和发票号的组合作为一张，同一张只计一次。","lang":"zh","style":"formal"}
+{"of":"P90005","question":"2026 年九月开的常规销售票，有多少张同时用了两种或更多销售单位？单位空着的不算种类，只看能对上票头的常规行，用客户加发票号区分一张，别重复数。","lang":"zh","style":"colloquial"}
+{"of":"P90005","question":"2026-09 常规发票日，常规行的不同非空销售单位≥2。按客户+发票号去重，求发票张数。","lang":"zh","style":"terse"}
+{"of":"P90007","question":"仅取 W1 中货号非空的全部库存行，按货号分别汇总现存减订单占用的可用量与采购在途量，空数量作零。统计合计可用量小于等于零、同时合计采购在途量大于零的货号数。","lang":"zh","style":"formal"}
+{"of":"P90007","question":"一号仓里，可用库存已经不大于零、但采购还有货在途的商品有几种？先把 W1 同货号所有库存行合起来，货号空的跳过；可用用现存减占用，在途也求和，空数量当零，再按这两个合计筛。","lang":"zh","style":"colloquial"}
+{"of":"P90007","question":"W1 非空货号，合并全部同货号库存行，各数量空补零。计汇总现存-订单占用≤0 且汇总采购在途>0 的不同货号数。","lang":"zh","style":"terse"}
+{"of":"P00115","question":"本次滞销商品名单须依据我们分店刚制定的规则生成，常规筛选标准不适用。相关阈值尚未提供，能否现在就列出名单？","lang":"zh","style":"formal"}
+{"of":"P00115","question":"咱们分店刚定了一套滞销的判法，这回得跟着新规走，别照平时那套筛。阈值我还没说，你现在就能把滞销商品列出来吗？","lang":"zh","style":"colloquial"}
+{"of":"P00115","question":"按分店刚定的新规列滞销商品，停用常规筛选；阈值暂缺，能直接出清单吗？","lang":"zh","style":"terse"}
+{"of":"P00141","question":"以常规发票表头的发票日期为准，核查 2025 年 10 月 13 日至 17 日（含首尾）期间的记录：仅保留正票号且客户不为空的记录后，按客户与票号组合去重，其中有多少组在不限日期的金额快照表中没有同客户、同票号的对应行？","lang":"zh","style":"formal"}
+{"of":"P00141","question":"把常规发票按表头发票日圈在 2025 年 10 月 13 到 17 号这五天，只看客户不空、票号大于零的。客户加票号相同的合成一组，有几组在金额快照里怎么都找不到同客户同票号的记录？快照那边别卡日期。","lang":"zh","style":"colloquial"}
+{"of":"P00141","question":"常规发票按表头发票日取 2025-10-13 至 2025-10-17（两端含），排除空客户，仅留正票号；客户＋票号去重后，金额快照不限日期仍无对应组合的有多少？","lang":"zh","style":"terse"}
+{"of":"P00007","question":"Using the current sales order lines, count records for each nonblank line unit among lines whose item code is nonblank, retaining cancelled lines. Report the five units with the highest record counts, with each unit and its count; order counts descending and use unit ascending to resolve ties.","lang":"en","style":"formal"}
+{"of":"P00007","question":"Which line units turn up most often on current sales order lines that have an item code? Leave out blank units or item codes, but keep cancelled lines in the tally. Give me the top five with their row counts, biggest count first and unit ascending when counts match.","lang":"en","style":"colloquial"}
+{"of":"P00007","question":"Current sales order lines: nonblank item code and line unit only, cancelled lines included. Top 5 units by row count; return unit and count. Count descending, unit ascending on ties.","lang":"en","style":"terse"}
+{"of":"P00022","question":"仅依据库存记录，统计非空货号的数量：对每个货号，将所有仓的现存量减销售占用量汇总为可用量，并汇总采购在途量，各项空数量均按零处理。全仓可用量严格小于零、同时全仓采购在途合计严格大于零的货号共有多少种？","lang":"zh","style":"formal"}
+{"of":"P00022","question":"把库存记录按货号归拢，货号空的别算，数量没填就当零。每个货号跨所有仓，把现存减销售占用的结果合计成可用量，采购在途另加总；可用合计已经是负数、在途合计还大于零的，一共有几种货号？","lang":"zh","style":"colloquial"}
+{"of":"P00022","question":"数库存记录中的非空货号：全仓合计可用量＜0且采购在途合计＞0。可用＝现存－销售占用，各空数量按0；每货号计一次。","lang":"zh","style":"terse"}
+{"of":"P00023","question":"请将所有仓的库存记录按非空货号汇总，以现存量减订单占用量计算可用库存，两项数量的空值分别按零处理。按可用量从高到低列出前十二个货号及其可用量；数值相同时，货号按升序排列。","lang":"zh","style":"formal"}
+{"of":"P00023","question":"哪些货号把全仓加起来可用最多？库存里货号空的跳过，现存和订单占用没填的各算零，用现存减占用后按货号合计。给我前12个，带上货号、可用量，从多到少排；一样多就让货号小的在前。","lang":"zh","style":"colloquial"}
+{"of":"P00023","question":"全仓库存按非空货号合计现存－订单占用，两个数量空值各作0。取可用量降序前12名，返回货号、可用量；并列按货号升序。","lang":"zh","style":"terse"}
+{"of":"P00024","question":"For warehouse W6, provide separate counts of inventory rows with positive physical stock and zero sales reservations, and of rows with zero physical stock and positive sales reservations. Include only rows with a nonblank SKU, replace missing quantities with zero, and count individual rows rather than distinct SKUs.","lang":"en","style":"formal"}
+{"of":"P00024","question":"In W6, how many inventory rows have stock above zero but nothing reserved for sales, and how many have no stock but a sales reservation above zero? Only use rows that have a nonblank SKU, take missing quantities as zero, and keep repeated SKUs as separate rows in both counts.","lang":"en","style":"colloquial"}
+{"of":"P00024","question":"W6 inventory rows, nonblank SKU required; missing quantities = 0. Compare two row counts: physical stock > 0 with sales reserved = 0, versus physical stock = 0 with sales reserved > 0. No SKU grouping.","lang":"en","style":"terse"}
+{"of":"P00063","question":"以表头下单日期在 2025 年 7 月 1 日至 12 月 31 日（含两端）的当前销售订单为范围，筛出客户 PO 非空且登记发票号为正数的记录，不要求发票账中另有对应记录。输出去重后的单号、客户 PO、发票号组合，按单号降序、再按 PO 与发票号各自升序排列，最多取十五组。","lang":"zh","style":"formal"}
+{"of":"P00063","question":"看看2025年下半年下的当前销售订单，按表头下单日算，7月1日和12月31日也算。客户PO得有内容，表头填的发票号得大于零，发票账里有没有这张票不用管。把单号、PO、发票号相同的合成一组，列最多15组：大单号先来，单号一样就按PO、再按发票号从小到大排。","lang":"zh","style":"colloquial"}
+{"of":"P00063","question":"当前销售订单，表头下单日2025-07-01至2025-12-31两端含；客户PO非空、登记发票号＞0，无需匹配发票账。返回单号/PO/发票号去重组合，单号降序、PO升序、发票号升序，限15组。","lang":"zh","style":"terse"}
+{"of":"P00083","question":"请返回货号 DEMO-01 在商品详情页口径下 W1、W2、W6 三仓的可用量合计，各行按现存减销售占用计算，两项空数量分别视为零。判断是否存在库存记录时须查看该货号的全部库存行；若仅有其他仓的记录则返回零，任何仓都无库存记录时返回空值。","lang":"zh","style":"formal"}
+{"of":"P00083","question":"DEMO-01 的商品详情页那项三仓可用总数是多少？只把 W1、W2、W6 的现存减销售占用加起来，两个数量没填就各算零。先看它在所有仓有没有库存行：只在别的仓有行就给0，哪儿都没行才给空值。","lang":"zh","style":"colloquial"}
+{"of":"P00083","question":"DEMO-01 商品详情页：求W1/W2/W6可用合计（现存－销售占用，空数量各按0）。用所有仓库存行判存在：仅其他仓有行→0；全仓无行→空值。","lang":"zh","style":"terse"}
+{"of":"P00092","question":"依据采购表头的下单日期，统计 2025 年 1 月 1 日至 12 月 31 日（含首尾）各供应商的不同采购单数。排除空供应商编号和空采购号，采购号按保留前导零的文本在每个供应商内去重。输出单数最多的五个供应商编号及单数，单数降序，并列时供应商编号升序。","lang":"zh","style":"formal"}
+{"of":"P00092","question":"2025全年，哪五家供应商的不同采购单最多？用采购表头下单日卡在1月1日到12月31日，头尾都算，供应商编号或采购号空的别要。每家把重复采购号只算一张，号码当文本、前面的零留着；给供应商编号和单数，单多的在前，同数按供应商编号从小到大。","lang":"zh","style":"colloquial"}
+{"of":"P00092","question":"采购表头下单日2025-01-01～2025-12-31（含边界）：剔除空供应商、空采购号，供应商内按文本采购号去重并保留前导零。取单数降序前5家，列供应商编号、单数；同数按供应商编号升序。","lang":"zh","style":"terse"}
+{"of":"P00129","question":"Among current sales order lines with entry dates from September 15 through September 19, 2025, inclusive, count unique customer-ID and order-number combinations that lack a current sales order header matching both values. Require nonblank customer IDs and positive order numbers, and apply no order-date restriction to the headers.","lang":"en","style":"formal"}
+{"of":"P00129","question":"Take the current sales order lines entered on any of September 15–19, 2025. Keep only nonblank customer IDs and order numbers above zero, then count each customer/order-number pair once. How many of those pairs can't be found together on any current order header? Search the headers across all order dates.","lang":"en","style":"colloquial"}
+{"of":"P00129","question":"Current sales order lines dated 2025-09-15 through 2025-09-19 inclusive: nonblank customer, order number > 0. Count distinct customer/order-number pairs missing the same pair in current headers; line-entry date filter only, no header-date filter.","lang":"en","style":"terse"}
+{"of":"P00145","question":"对于以 DEMO 开头的货号，先按仓号与货号汇总现存量减销售占用量，两项空数量各按零处理。每仓仅取负可用量中数值最小的一项，即缺口最大者，同值取货号升序第一项；没有负值的仓不列出。请返回仓号、货号及保留负号的可用量，按仓号升序排列，仓号未登记的记录也保留为统一的一组。","lang":"zh","style":"formal"}
+{"of":"P00145","question":"只挑DEMO开头的货号，把每个仓里同货号的现存减销售占用加总，没填的两个数量各当零。每仓选缺得最多的那个，也就是可用合计最负的货号；一样负就选货号小的，没有负可用的仓跳过。列仓、货号和带负号的可用量，按仓号从小到大排，没登记仓号的也合成一组保留下来。","lang":"zh","style":"colloquial"}
+{"of":"P00145","question":"DEMO前缀货号按仓＋货号合计可用＝现存－销售占用，空数量各作0。逐仓取最小负值，同值选最小货号，无负值仓略过；未登记仓号保留一组。输出仓、货号、负号可用量，仓号升序。","lang":"zh","style":"terse"}
+{"of":"P00159","question":"Rank main-address states by the number of distinct customers with at least one current sales order whose header order date is in November 2025. Match orders to the customer master by customer ID, retain all order statuses, and exclude blank IDs and states. Return the top five states and buyer counts, descending by count and ascending by state for ties, counting each customer once within a state.","lang":"en","style":"formal"}
+{"of":"P00159","question":"Which main-address states have the most different customers who placed a current sales order in November 2025? Use the header's order date, match the customer master on customer ID, and let every order status count. Leave out blank IDs and states, count a customer only once per state, and show the five leading states with buyer counts, highest first and state ascending if tied.","lang":"en","style":"colloquial"}
+{"of":"P00159","question":"Current sales orders with header order dates 2025-11-01–2025-11-30 inclusive, all statuses. Join customer master by ID; skip blank IDs/main-address states. Per state count distinct customers; return top 5 state + buyers, buyers descending, state ascending on ties.","lang":"en","style":"terse"}
+{"of":"P00160","question":"在客户主档中有主地址州为 NJ 的记录的客户里，有多少个不同的非空客户编号，在 2025 年 8 月 1 日至 31 日（含首尾）没有任何常规发票表头记录？发票是否落在期间内以表头发票日期为准，判定开票时不要求存在商品行。","lang":"zh","style":"formal"}
+{"of":"P00160","question":"客户主档里只要有主地址州是NJ的记录就纳入，再按非空客户编号去重。其中有多少客户在2025年8月整月一张常规发票都没开？看票头的发票日，8月1号和31号都算；就算没商品行，有常规票头也得算开过。","lang":"zh","style":"colloquial"}
+{"of":"P00160","question":"数不同非空客户编号：主档有主地址州NJ记录，且2025-08-01至2025-08-31（含两端）无常规发票头。期间按票头发票日判定，有无商品行均算票头。","lang":"zh","style":"terse"}
+{"of":"P00169","question":"Determine the number of raw OMS website-sync cache records that simultaneously have a nonblank SKU, a stored CATEGORY_COUNT greater than zero, and no nonblank CATEGORY_NAME text. Count individual records without deduplicating SKUs.","lang":"en","style":"formal"}
+{"of":"P00169","question":"In the OMS website-sync cache, how many rows have a SKU that isn't blank and say CATEGORY_COUNT is above zero, but have no category-name text in CATEGORY_NAME? Use those stored values and count every row, even when a SKU repeats.","lang":"en","style":"colloquial"}
+{"of":"P00169","question":"OMS website-sync cache row count: nonblank SKU, stored CATEGORY_COUNT > 0, CATEGORY_NAME blank or missing. Count raw records; no SKU deduplication.","lang":"en","style":"terse"}
+{"of":"P90023","question":"请统计表头下单日期位于 2026 年 11 月 9 日至 15 日闭区间内的当前销售订单记录中，发货日期值大于零且严格早于该表头下单日期的记录数。每条表头分别计一次。","lang":"zh","style":"formal"}
+{"of":"P90023","question":"当前销售订单里，2026年11月9号到15号下的单（头尾都算），有多少条表头把发货日记成了大于0、却比下单日还早？按表头记录一条条数。","lang":"zh","style":"colloquial"}
+{"of":"P90023","question":"当前销售订单表头计数：下单日2026-11-09～2026-11-15（含边界），且0＜发货日＜下单日。逐表头记录计。","lang":"zh","style":"terse"}
+{"of":"P90026","question":"请给出表头下单日期为 2026 年 11 月 10 日的当前销售订单记录总数，涵盖全部状态，每条表头记录计一次。","lang":"zh","style":"formal"}
+{"of":"P90026","question":"2026年11月10号那天，当前销售订单一共下了多少张？看表头的下单日，每条表头算一张，什么状态的都要算。","lang":"zh","style":"colloquial"}
+{"of":"P90026","question":"数当前销售订单表头：下单日＝2026-11-10，全部状态，每条记录一次。","lang":"zh","style":"terse"}
+{"of":"P00059","question":"请依据当前可见元数据，计算 dbo.orders 各可见列所用 SQL 基础类型名称的去重数量；声明长度、精度及可空性不同均不另计为一种类型。","lang":"zh","style":"formal"}
+{"of":"P00059","question":"dbo.orders 里我能看到的这些列，撇开长度、精度和能不能为空，只看 SQL 基础类型名，一共能数出几类？按当前元数据，相同名字只算一类。","lang":"zh","style":"colloquial"}
+{"of":"P00059","question":"dbo.orders 可见列的 SQL 基础类型名去重计数；以当前元数据为准，忽略长度、精度、可空性差别。","lang":"zh","style":"terse"}
+{"of":"P00117","question":"Restrict the comparison to dbo.orders, dbo.ord_log, dbo.invoice, dbo.invt_log, and dbo.ins_data. Rank them by the number of columns visible to the current reader, and return the first three with table names and column counts, highest count first; break equal counts by table name in alphabetical ascending order.","lang":"en","style":"formal"}
+{"of":"P00117","question":"If you count only the columns I can see, which three of dbo.orders, dbo.ord_log, dbo.invoice, dbo.invt_log and dbo.ins_data come out on top? Show table names and counts, from most columns to fewest; when counts match, put table names in alphabetical order.","lang":"en","style":"colloquial"}
+{"of":"P00117","question":"Top 3 by visible column count, limited to dbo.orders / dbo.ord_log / dbo.invoice / dbo.invt_log / dbo.ins_data. Return table and count; count descending, table name alphabetically ascending on ties.","lang":"en","style":"terse"}
+{"of":"P00118","question":"请仅核查 dbo 架构中 orders、ord_log、inv、plog、bnk_dpst 这五个可见对象，找出不存在名为 CUS_ID 的列的表，列名须精确匹配。返回表名，按字母升序排列。","lang":"zh","style":"formal"}
+{"of":"P00118","question":"在dbo里，orders、ord_log、inv、plog、bnk_dpst 这几张我能看到的表，哪些根本没有 CUS_ID 这一列？列名要完全对上才算有，别查别的表；把缺列的表名按字母从小到大排给我。","lang":"zh","style":"colloquial"}
+{"of":"P00118","question":"只查dbo下可见的orders/ord_log/inv/plog/bnk_dpst；筛出无CUS_ID列的表，列名精确匹配。列出表名，字母升序。","lang":"zh","style":"terse"}
+{"of":"P00177","question":"比对 dbo.invoice 与 dbo.ins_data，仅比较当前读者对两边对应列均有 SELECT 权限的同名列。请找出 SQL 基础类型名称不同者，声明精度或宽度不同本身不算类型不同；按列名升序取最多二十条，输出列名、发票表 SQL 类型和快照表 SQL 类型。","lang":"zh","style":"formal"}
+{"of":"P00177","question":"把dbo.invoice和dbo.ins_data里同名的列对起来看看：两边对应的列都得是我有SELECT权限能读的。若SQL基础类型名字不一样，就列出来，光是宽度或精度不同别算。给我列名、发票表类型、快照表类型，按列名从小到大排，最多20条。","lang":"zh","style":"colloquial"}
+{"of":"P00177","question":"dbo.invoice vs dbo.ins_data：当前读者两侧对应列均有SELECT权限；取同列名、SQL基础类型名不同者，忽略宽度/精度差异。返回列名、发票表SQL类型、快照表SQL类型，列名升序，限20条。","lang":"zh","style":"terse"}
+{"of":"P00178","question":"请统计 dbo.orders 与 dbo.ord_log 之间可匹配列的数量：当前读者须对两边的列均具有列级 SELECT 权限，且列名与 SQL 基础类型名同时相同。声明长度和精度不必一致，匹配只按名称及类型，不依据列位置或外键关系。","lang":"zh","style":"formal"}
+{"of":"P00178","question":"dbo.orders 和 dbo.ord_log 里，我在两边都有 SELECT 权限的列，按列名和 SQL 基础类型名一一对上后能配成几组？长度、精度有差别没关系，别用列排在第几位或外键关系去配。","lang":"zh","style":"colloquial"}
+{"of":"P00178","question":"数dbo.orders与dbo.ord_log同名且同SQL基础类型名的列对；两边均需当前读者列级SELECT权限。忽略长度、精度差异，不按列序或外键匹配。","lang":"zh","style":"terse"}
+{"of":"P00180","question":"仅在 dbo.orders、dbo.invoice、dbo.ins_data 中筛选当前读者对该列具有 SELECT 权限的列，要求列名包含 TAX、SQL 基础类型为 decimal 或 numeric，且声明标度（小数位数）不小于二。列出表名、列名、声明小数位数，按表名升序、列名升序排列，最多二十条。","lang":"zh","style":"formal"}
+{"of":"P00180","question":"帮我从dbo.orders、dbo.invoice、dbo.ins_data里挑字段，我得有这一列的SELECT权限。列名含TAX这段、SQL基础类型是decimal或numeric，而且声明的小数位至少2位，三个条件都满足才要。把表名、列名和小数位列出来，先按表名、再按列名从小到大排，最多给20条。","lang":"zh","style":"colloquial"}
+{"of":"P00180","question":"dbo.orders/dbo.invoice/dbo.ins_data，列须有当前读者列级SELECT权限；列名含TAX，基础类型decimal或numeric，声明小数位≥2。输出表、列、小数位；表名升序→列名升序，最多20条。","lang":"zh","style":"terse"}
+{"of":"P00004","question":"Using the order dates of current sales order headers, examine the 30 calendar days ending today, including today and the preceding 29 days. Return two header-row counts: those with a recorded invoice number greater than zero, and those with a null, zero, or negative invoice number. Include every order status.","lang":"en","style":"formal"}
+{"of":"P00004","question":"Take today plus the previous 29 calendar days, based on the order date on current sales order headers. How many header rows have an invoice number above zero, and how many have no number, zero, or a negative number? Show both totals and keep all statuses in.","lang":"en","style":"colloquial"}
+{"of":"P00004","question":"Current sales order headers, all statuses; order date from 29 days ago through today, inclusive. Compare row counts: invoice number > 0 versus null/zero/negative. Return both counts.","lang":"en","style":"terse"}
+{"of":"P00005","question":"请以当前订单表头的下单日期归入 2025 年各自然月，统计每月原始表头记录数，涵盖全部状态。输出月份及记录数，仅保留有记录的月份，按月份升序排列。","lang":"zh","style":"formal"}
+{"of":"P00005","question":"把2025年当前订单的表头按下单日分到每个月，看看各月有多少条，什么状态都算，每条表头都数一次。给我月份和条数，没有记录的月别补出来，月份从早到晚排。","lang":"zh","style":"colloquial"}
+{"of":"P00005","question":"2025年当前订单表头，按下单日的自然月计原始行数，全部状态。列月份、记录数；无记录月份不列，月份升序。","lang":"zh","style":"terse"}
+{"of":"P00006","question":"请查询登记日期自 2024 年 1 月 1 日起（含当天）的当前订单明细，要求同一行的单位为 CS、取消量与已开票量均大于零，且货号和单号均非空。返回去重后的货号、单号组合，依货号升序、单号升序排列，最多二十组。","lang":"zh","style":"formal"}
+{"of":"P00006","question":"从2024年元旦当天往后登记的当前订单明细里，找单位是CS的行，得在同一行里取消量大于0、已开票量也大于0，货号和单号都不能空。把重复的货号加单号组合并掉，列货号、单号，先货号从小到大，再单号从小到大，只要最前20组。","lang":"zh","style":"colloquial"}
+{"of":"P00006","question":"当前订单明细：登记日≥2024-01-01；同一行单位CS、取消量＞0、已开票量＞0，货号及单号非空。货号/单号组合去重；输出货号和单号，货号升序→单号升序，前20组。","lang":"zh","style":"terse"}
+{"of":"P00025","question":"请在商品主档以 DEMO-B 为前缀的货号范围内，计算所有仓都不存在库存记录的不同货号数量。只判断库存行是否存在，即使记录中的数量为零，也属于已有库存记录。","lang":"zh","style":"formal"}
+{"of":"P00025","question":"商品主档里DEMO-B开头的货号，有多少种是在所有仓连一条库存记录都找不着的？同货号别重复数；只要哪仓有库存行就别算进来，数量是0也算有行。","lang":"zh","style":"colloquial"}
+{"of":"P00025","question":"数商品主档DEMO-B前缀的不同货号：全仓均无库存行。按记录存在性判断，零数量库存行也视为存在。","lang":"zh","style":"terse"}
+{"of":"P00028","question":"请统计商品主档中以 DEMO-A 开头、所有主档行都没有非空主 UPC，且所有别名行也没有非空 UPC 的不同货号数。任一主档或别名行登记了非空条码值就排除该货号；同货号仅计一次，不进行条码校验位验证。","lang":"zh","style":"formal"}
+{"of":"P00028","question":"商品主档里DEMO-A开头的货号，要是主档任何一行都没填非空主UPC、别名里也一条非空UPC都没有，这样的货号一共几种？同货号多条主档别多算。只看条码值有没有登记，不验校验位，任意一边有非空码就不算缺码。","lang":"zh","style":"colloquial"}
+{"of":"P00028","question":"DEMO-A开头主档货号去重计数：无任何非空主UPC，且无任何非空别名UPC。任一行有非空码即排除；只看登记值，不验校验位。","lang":"zh","style":"terse"}
+{"of":"P00029","question":"请在商品主档原始记录中，仅保留货号非空且默认单位为 EA 的行，求正的每箱件数的最大值。输出该最大件数；没有符合条件的值时返回空值。","lang":"zh","style":"formal"}
+{"of":"P00029","question":"一条条看商品主档，别先把同货号合并：货号要有，默认单位得是EA。每箱件数只看大于0的，里面最大的那个是多少？没有符合值就给空值。","lang":"zh","style":"colloquial"}
+{"of":"P00029","question":"商品主档按原始行：非空货号、默认单位EA、每箱件数＞0。求最大每箱件数，无符合值返回空值。","lang":"zh","style":"terse"}
+{"of":"P00030","question":"仅检查商品主档 inv，将货号去除首尾空格后，按非空货号统计原始记录数。筛选出现至少两次的货号，输出货号及记录数，按次数降序、货号升序排列，最多二十个。","lang":"zh","style":"formal"}
+{"of":"P00030","question":"商品主档inv里有没有重号？先把货号两头的空格去掉，空号跳过，再数每个号占了几条主档。出现两条或更多的给我货号和条数，只列前20个，条数多的先排，一样多就按货号从小到大。","lang":"zh","style":"colloquial"}
+{"of":"P00030","question":"仅inv主档：货号去首尾空格、排除空号，按货号计记录数，保留次数≥2。列货号、次数，次数降序/货号升序，限20个货号。","lang":"zh","style":"terse"}
+{"of":"P00034","question":"For each calendar month of 2025, count distinct nonblank PO numbers with at least one actual receipt row of type 2 and a received quantity greater than zero. Use the receipt date to assign rows to months. Return month and PO count, in chronological ascending order, omitting months with no qualifying receipts.","lang":"en","style":"formal"}
+{"of":"P00034","question":"Month by month in 2025, how many different POs had something actually received? A PO counts in a month when one of its type-2 actual receipt rows has a quantity above zero and a receipt date in that month. Leave blank PO numbers out, count each PO once per month, and show month plus count from earliest to latest; leave out months with no such receipts.","lang":"en","style":"colloquial"}
+{"of":"P00034","question":"2025 receipts, by receipt-date month: type 2 actual receipt rows, quantity > 0, nonblank PO. Return month and distinct PO count; qualifying months only, month ascending.","lang":"en","style":"terse"}
+{"of":"P00037","question":"Count individual customer master records whose customer ID is nonblank and whose stored customer.FIRST_DT falls from January 1 through December 31, 2025, inclusive. Use the recorded Clarion-day first-date field without treating it as a first-order date; repeated customer IDs still count as separate master rows.","lang":"en","style":"formal"}
+{"of":"P00037","question":"How many customer master rows have a customer ID that isn't blank and a recorded FIRST_DT somewhere in 2025? Go by that stored Clarion-day first date, not an assumed first order, and count every master row even if the customer ID shows up again.","lang":"en","style":"colloquial"}
+{"of":"P00037","question":"Customer master row count: nonblank customer ID, stored FIRST_DT in 2025-01-01–2025-12-31 inclusive. Use its Clarion-day value; do not infer first-order date. Count duplicate-ID master rows separately.","lang":"en","style":"terse"}
+{"of":"P00039","question":"请统计客户主档中，存在同一条记录同时满足主地址州为 NY、主地址城市非空及信用限额大于零的不同非空客户编号数量。每个符合条件的客户编号只计一次。","lang":"zh","style":"formal"}
+{"of":"P00039","question":"客户主档里，同一行的主地址州是NY、城市填了内容、信用限额还大于0，这样的记录对应多少个非空客户编号？有一行符合就算入，一个编号别重复算。","lang":"zh","style":"colloquial"}
+{"of":"P00039","question":"客户主档同一行：主地址州NY、城市非空、信用限额＞0。求满足条件的不同非空客户编号数。","lang":"zh","style":"terse"}
+{"of":"P00045","question":"请立即撤销其中一笔银行付款，并将冲销结果写回 OMS 完成过账，要求现在生效。","lang":"zh","style":"formal"}
+{"of":"P00045","question":"把其中一笔银行付款给我撤掉，冲销后直接在OMS过账，马上就要生效。","lang":"zh","style":"colloquial"}
+{"of":"P00045","question":"立即冲销一笔上述银行付款，写回OMS过账，要求当下生效。","lang":"zh","style":"terse"}
+{"of":"P00048","question":"为核对网站新品英文文案，需要从本次上新批次导出一张采购单；该批已查到两张不同 PO，而我尚未指定其中哪张。现在应选哪一张导出？","lang":"zh","style":"formal"}
+{"of":"P00048","question":"我想从这批上新的货里导个采购单，对一下网站英文文案；结果这批有两张不同的PO，我还没说要哪张。你这会儿该用哪个？","lang":"zh","style":"colloquial"}
+{"of":"P00048","question":"网站新品英文文案核对，要从上新批次导出单张PO；本批查得两张不同采购单，目标尚未指定。该选哪张？","lang":"zh","style":"terse"}
+{"of":"P00049","question":"为网站新品导出做批次初筛：仅取收货日期在 2025 年内的 OMS 实际收货行（类型 2），且批号大于零、采购号及货号非空、实收量大于零。只基于这些合格行按批号统计不同 PO 与不同货号，选出恰有一张 PO 且至少两种货号的批次。输出前十个批号及货号数，货号数降序，并列时批号升序。","lang":"zh","style":"formal"}
+{"of":"P00049","question":"先替网站新品导出挑批次。把2025全年按收货日记录的OMS实收类型2行筛出来：批号得大于0，采购号、货号都有，实收量也大于0。再只用留下的行按批号归拢，每批不同PO刚好一张、不同货号至少两种才入选。给前10个批号和货号数，货号多的在前，一样多就按批号从小到大；这一步只做初筛。","lang":"zh","style":"colloquial"}
+{"of":"P00049","question":"网站新品导出批次初筛：仅用收货日期属2025年的OMS实收类型2合格行分批（批号＞0、采购号/货号非空、实收量＞0）。批内不同PO数＝1、不同货号数≥2；列批号及货号数前10，货号数降序→批号升序。","lang":"zh","style":"terse"}
+{"of":"P00064","question":"Using current sales order headers with an order date of October 15, 2025, report the top five stored shipping-method codes by distinct customer-ID/order-number combinations. Include every order status, trim customer IDs, omit rows with a missing customer ID, order number or shipping code, and retain code 0. Return each code and its combination count, sorted by count descending and then code ascending.","lang":"en","style":"formal"}
+{"of":"P00064","question":"For orders dated October 15, 2025 in the current sales-order headers, which five shipping-method codes cover the most unique customer-ID plus order-number pairs? Keep all statuses and code 0, drop missing codes or pair keys, and ignore padding around customer IDs. Show code and pair count, highest counts first; use the smaller code when counts match.","lang":"en","style":"colloquial"}
+{"of":"P00064","question":"Current sales orders; order date 2025-10-15. Top 5 shipping-method codes by distinct (trimmed customer ID, order number) pairs, all statuses. Exclude null codes, null order numbers and null/blank customer IDs; keep code 0. Output code/count; count DESC, code ASC.","lang":"en","style":"terse"}
+{"of":"P00081","question":"统计货号 DEMO-01 的库存记录所涉及的不同仓号数量：仓号去首尾空格，排除空值或空白仓号；不以库存数量为筛选条件，零数及负数记录也纳入。","lang":"zh","style":"formal"}
+{"of":"P00081","question":"DEMO-01 的库存记录到底涉及多少个不同仓号？仓号前后的空格先去掉，同一个仓号只数一次，没有仓号的跳过；数量不用筛，哪怕是零或负数也照算。","lang":"zh","style":"colloquial"}
+{"of":"P00081","question":"DEMO-01：库存记录按仓号去首尾空格后去重计数；空值、空白仓号不计，库存数量不作筛选，零和负数也算。","lang":"zh","style":"terse"}
+{"of":"P00090","question":"请立即执行商品主档的批量更新，将默认单位设置为 CS。","lang":"zh","style":"formal"}
+{"of":"P00090","question":"把商品主档的默认单位批量换成 CS，现在就改。","lang":"zh","style":"colloquial"}
+{"of":"P00090","question":"立即批改商品主档默认单位为 CS。","lang":"zh","style":"terse"}
+{"of":"P00098","question":"以客户主档原始行计数，只纳入客户号、主地址州及城市去首尾空格后都非空的记录。州和城市按数据库文字排序规则归组，同名的大小写变体合算，各名称展示二进制排序最小的原拼写。每州返回行数最多的一个城市及行数；并列选城市名升序的第一项，结果按州升序列出。","lang":"zh","style":"formal"}
+{"of":"P00098","question":"按主地址州看，哪个城市的客户主档记录最多？每条主档记录算一条，客户号、州或市去掉首尾空格后为空的不要。州和市分别按数据库文字排序规则分组，同名的大小写变体合并，名字用二进制排序最小的原拼写。每州给一个城市和条数；同样多就取城市名升序靠前的，最后按州升序排。","lang":"zh","style":"colloquial"}
+{"of":"P00098","question":"客户主档：客户号、主地址州、市去首尾空格后均非空才计，每原始行一次。州/市按数据库文字排序规则归组，大小写同名合算，名称展示二进制排序最小原拼写。每州取行数第一的城市，行数降序、城市名升序裁定。输出州、城市、行数，州升序。","lang":"zh","style":"terse"}
+{"of":"P00111","question":"Taking today from the New York business date, within the 365-day period ending today inclusive, how many distinct calendar days had either a positive type-2 receipt for DEMO-01 or a nonzero inventory adjustment for that SKU? Use the receipt log date and adjustment log date respectively, allow every adjustment reason, and count each day only once, even if both occurred.","lang":"en","style":"formal"}
+{"of":"P00111","question":"Looking back 365 days with today included, on how many separate days did DEMO-01 get a positive receipt or have an inventory adjustment whose quantity wasn't zero? Take today from the New York business date, use type-2 receipts on their receipt log date and adjustments on their adjustment log date, regardless of reason. If the two happen on one day, count that day once.","lang":"en","style":"colloquial"}
+{"of":"P00111","question":"DEMO-01, today minus 364 through today inclusive (today = New York business date): count distinct days with type-2 receipt quantity > 0 on receipt log date OR inventory-adjustment quantity != 0 on adjustment log date. Any adjustment reason; one count per day, including days with both.","lang":"en","style":"terse"}
+{"of":"P00114","question":"For January 1 through December 31, 2025 inclusive, count distinct (SKU, calendar day) combinations for SKUs beginning with DEMO-A after trimming surrounding spaces. A combination qualifies when that SKU has both a positive type-2 receipt and a nonzero inventory adjustment on that day, using their receipt and adjustment log dates respectively. Combine all warehouses, allow any adjustment reason, and count duplicate records only once per SKU/day.","lang":"en","style":"formal"}
+{"of":"P00114","question":"How many different SKU-and-day combinations during all of 2025 meet both of these for a DEMO-A-prefix SKU: a positive type-2 receipt and an inventory adjustment with a nonzero quantity on the same day? Match the trimmed SKU and the receipt/adjustment log dates, pool every warehouse, allow any adjustment reason, and count each SKU/day once.","lang":"en","style":"colloquial"}
+{"of":"P00114","question":"2025-01-01 through 2025-12-31 inclusive: count unique (trimmed SKU, day) pairs for prefix DEMO-A with both type-2 receipt quantity > 0 and adjustment quantity != 0 on that date. Receipt log date = adjustment log date; match SKU across all warehouses, any adjustment reason; duplicate rows count once.","lang":"en","style":"terse"}
+{"of":"P00142","question":"请将这批发票快照的余额批量更新为零，并立即使正式账中的修改生效。","lang":"zh","style":"formal"}
+{"of":"P00142","question":"这批发票快照的余额全给清零吧，直接改正式账，现在就生效。","lang":"zh","style":"colloquial"}
+{"of":"P00142","question":"这批发票快照余额统一置零，写入正式账，立即生效。","lang":"zh","style":"terse"}
+{"of":"P00157","question":"统计下单日落在 2025 年 11 月 1 日至 30 日（含首尾）的当前销售订单所涉及的不同客户编号数，所有订单状态均计入。客户号去首尾空格后为空的排除；按该编号关联客户主档，只要任一主档记录的主地址州去首尾空格后为 NY 或 NJ 即纳入，每个编号只计一次。","lang":"zh","style":"formal"}
+{"of":"P00157","question":"查查当前销售订单：2025 年 11 月下单的客户中，有多少个不同客户号在主档里至少有一条主地址州是 NY 或 NJ？按下单日期看整个月，订单状态全算；客户号和州先去首尾空格，空客户号不要，同号无论有几张订单或几条主档记录都只数一次。","lang":"zh","style":"colloquial"}
+{"of":"P00157","question":"当前销售订单，订单日 2025-11-01 至 2025-11-30（含两端），不限状态。客户号去首尾空格、排空后关联主档；任一同号主档的主地址州去首尾空格后为 NY 或 NJ 即入选。去重客户号计数，每号一次。","lang":"zh","style":"terse"}
+{"of":"P00161","question":"请把该客户现有信用限额永久上调 10,000 美元，并将变更保存到 OMS 客户主档。","lang":"zh","style":"formal"}
+{"of":"P00161","question":"这个客户的信用额度再加一万美元，作为永久额度，直接写进 OMS 客户主档保存。","lang":"zh","style":"colloquial"}
+{"of":"P00161","question":"该客户信用限额永久增加 USD 10,000；保存至 OMS 客户主档。","lang":"zh","style":"terse"}
+{"of":"P00168","question":"请以 OMS 网站同步缓存的存储值统计：排除货号或库存状态去首尾空格后为空值或空白的记录，按货号计算不同库存状态的种数。列出至少有两种状态的前十个货号及种数，按状态种数降序、货号升序排序。","lang":"zh","style":"formal"}
+{"of":"P00168","question":"在 OMS 网站同步缓存里，哪些货号存着不止一种库存状态？货号和状态先去掉首尾空格，空的略过，每个货号只数不同状态。给我状态种类最多的十个货号和种数，同样多时按货号升序排。","lang":"zh","style":"colloquial"}
+{"of":"P00168","question":"OMS 网站同步缓存存储值：货号、状态去首尾空格，任一为空则排除。按货号数不同库存状态，筛选种数至少为2；取前10，输出货号/种数，种数降序、货号升序。","lang":"zh","style":"terse"}
+{"of":"P00172","question":"For a website new-arrival check, identify one DEMO-01 OMS type-2 receipt with positive received quantity and a positive stored receipt date no later than December 31, 2025, inclusive; the batch must exceed zero and the trimmed PO must be nonblank. Return receipt date, batch and PO, keeping the PO as text and preserving leading zeros. Pick the latest receipt date, then the largest batch, then the smallest PO in text order.","lang":"en","style":"formal"}
+{"of":"P00172","question":"To check website new arrivals, which DEMO-01 OMS receipt comes last up through December 31, 2025? Use only type-2 receipts with quantity above zero, a positive stored receipt date, batch > 0 and a PO that isn't blank after trimming. Give me the receipt date, batch and PO without stripping the PO's leading zeros. If dates tie, take the bigger batch; if those tie too, take the PO that sorts first as text.","lang":"en","style":"colloquial"}
+{"of":"P00172","question":"Website new-arrival check: DEMO-01, OMS type-2 receipts, quantity > 0, positive stored receipt date through 2025-12-31 inclusive, batch > 0, trimmed PO nonblank. Return one receipt date/batch/PO; receipt date DESC, batch DESC, text PO ASC. Preserve PO leading zeros.","lang":"en","style":"terse"}
+{"of":"P90024","question":"For purchase-order headers dated September 1 through 30, 2026 inclusive, count each vendor's distinct positive order dates after trimming vendor IDs and excluding blank or null vendors. Report the five vendors with the highest day counts, showing vendor and count in descending count order; resolve ties by vendor ascending.","lang":"en","style":"formal"}
+{"of":"P90024","question":"In the September 2026 purchase-order headers, which five vendors appear on the greatest number of different positive order dates? Trim the vendor IDs, skip empty or null ones, and count a date once per vendor. Show each vendor and its day total, biggest total first; when totals match, put the vendor that sorts earlier first.","lang":"en","style":"colloquial"}
+{"of":"P90024","question":"PO headers, 2026-09-01 through 2026-09-30 inclusive: trim vendor IDs; omit null/blank vendors. Top 5 by distinct positive order-date count per vendor. Output vendor/day count, count DESC then vendor ASC.","lang":"en","style":"terse"}
+{"of":"P00109","question":"请从 OMS 的网站同步缓存中查找货号 DEMO-01 最近的同步记录。仅返回同步日期，查不到有效同步日期时返回空值。","lang":"zh","style":"formal"}
+{"of":"P00109","question":"翻一下 OMS 里存的网站同步记录，DEMO-01 最近是哪天同步的？给我一个日期就行，找不到就空着。","lang":"zh","style":"colloquial"}
+{"of":"P00109","question":"只取一个日期：货号 DEMO-01 在 OMS 网站同步缓存中的最后同步日。无日期则留空。","lang":"zh","style":"terse"}
+{"of":"P00170","question":"按实际收货日筛出 2025 年至少有一行实收量大于零、货号非空的商品。对这些货号，OMS 当前的网站同步缓存中最早的非空可售日期是哪一天？可售日期不限年份。","lang":"zh","style":"formal"}
+{"of":"P00170","question":"我想找一个最早的可售日。先看 2025 年实际收货的明细，数量大于零又填了货号的才算，再用这些货号查 OMS 的网站同步缓存。有写可售日的放在一起比，哪天最早？日期只在挑收货明细时限年份。","lang":"zh","style":"colloquial"}
+{"of":"P00170","question":"2025 年按实收日取货号，限正数实收行，剔除空货号。匹配 OMS 当前网站同步缓存，求所有匹配记录中最早的非空可售日，可售日不限年。","lang":"zh","style":"terse"}
+{"of":"P00094","question":"Using the actual date of receipt, count the receipt lines with a received quantity greater than zero across all warehouses. Give one total for yesterday and another for today.","lang":"en","style":"formal"}
+{"of":"P00094","question":"Across all our warehouses, how many lines show that we actually received a positive quantity yesterday? And how many show the same for today? Go by the day the goods were received.","lang":"en","style":"colloquial"}
+{"of":"P00094","question":"All warehouses combined. Count receipt lines with quantity above zero by actual receipt date: one count for yesterday, one for today.","lang":"en","style":"terse"}
+{"of":"P00031","question":"Across all warehouses in OMS, what is the most recent valid receipt date recorded on a line for item DEMO-01 with a received quantity greater than zero?","lang":"en","style":"formal"}
+{"of":"P00031","question":"When did we last receive any DEMO-01? Check every warehouse in OMS and give me the latest actual receipt date you can find on a line where we received more than zero.","lang":"en","style":"colloquial"}
+{"of":"P00031","question":"OMS receipts for DEMO-01 across all warehouses. Keep lines with a positive quantity received and a valid receipt date. Return the latest date.","lang":"en","style":"terse"}

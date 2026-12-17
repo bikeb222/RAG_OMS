@@ -1,0 +1,369 @@
+[
+  {
+    "id": "C01",
+    "group": "客户资料",
+    "question": "清理客户资料时想先看看：客户主档里，填了客户编号但没填客户名称的记录有几条？纯空格算没填。",
+    "fields": {
+      "records": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) records FROM dbo.customer WHERE NULLIF(LTRIM(RTRIM(CUS_ID)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(CUS_NM)),'') IS NULL",
+    "params": []
+  },
+  {
+    "id": "C02",
+    "group": "客户资料",
+    "question": "客户主档里有几个非空客户名称对应两个以上不同的非空客户编号（含两个）？名称和编号都去首尾空格。",
+    "fields": {
+      "names": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) names FROM (SELECT 1 x FROM dbo.customer WHERE NULLIF(LTRIM(RTRIM(CUS_NM)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(CUS_ID)),'') IS NOT NULL GROUP BY NULLIF(LTRIM(RTRIM(CUS_NM)),'') HAVING COUNT(DISTINCT NULLIF(LTRIM(RTRIM(CUS_ID)),''))>=2) g",
+    "params": []
+  },
+  {
+    "id": "C03",
+    "group": "客户资料",
+    "question": "按客户主档的账单州统计，哪五个非空州的客户档案记录最多？给州和记录数，同数按州升序。",
+    "fields": {
+      "state": "text",
+      "records": "number"
+    },
+    "sql": "SELECT TOP(5) NULLIF(LTRIM(RTRIM(STATE)),'') state,COUNT_BIG(*) records FROM dbo.customer WHERE NULLIF(LTRIM(RTRIM(STATE)),'') IS NOT NULL GROUP BY NULLIF(LTRIM(RTRIM(STATE)),'') ORDER BY records DESC,state ASC",
+    "params": [],
+    "ordered": true
+  },
+  {
+    "id": "C04",
+    "group": "客户资料",
+    "question": "客户主档里账单州和送货州都已填、但两个州不一样的有几条？比较前去掉两端空格。",
+    "fields": {
+      "records": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) records FROM dbo.customer WHERE NULLIF(LTRIM(RTRIM(STATE)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(SHP_STATE)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(STATE)),'')<>NULLIF(LTRIM(RTRIM(SHP_STATE)),'')",
+    "params": []
+  },
+  {
+    "id": "C05",
+    "group": "客户资料",
+    "question": "How many customer master records have a positive credit limit but no payment term description? Treat whitespace as blank.",
+    "fields": {
+      "records": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) records FROM dbo.customer WHERE CRD_LMT>0 AND NULLIF(LTRIM(RTRIM(TERM_DESC)),'') IS NULL",
+    "params": []
+  },
+  {
+    "id": "C06",
+    "group": "销售订单",
+    "question": "2026年11月16日至22日的当前销售订单，有多少张表头填了物流追踪号？空格不算。",
+    "fields": {
+      "orders": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) orders FROM dbo.orders WHERE ORD_DT BETWEEN ? AND ? AND NULLIF(LTRIM(RTRIM(TRK_NUM)),'') IS NOT NULL",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ]
+  },
+  {
+    "id": "C07",
+    "group": "销售订单",
+    "question": "这些填了追踪号的订单中，有几种不同的非空送货方式说明？",
+    "fields": {
+      "methods": "number"
+    },
+    "sql": "SELECT COUNT(DISTINCT NULLIF(LTRIM(RTRIM(SHIP_DESC)),'')) methods FROM dbo.orders WHERE ORD_DT BETWEEN ? AND ? AND NULLIF(LTRIM(RTRIM(TRK_NUM)),'') IS NOT NULL",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ],
+    "followup_to": "C06"
+  },
+  {
+    "id": "C08",
+    "group": "销售订单",
+    "question": "2026年11月16日至22日下的当前销售订单，表头运费 SHIP_CHG 为正的按原币各有多少张、合计运费多少？空币种归美元。",
+    "fields": {
+      "currency": "text",
+      "orders": "number",
+      "freight": "cents"
+    },
+    "sql": "SELECT COALESCE(NULLIF(UPPER(LTRIM(RTRIM(CURRENCY))),''),'USD') currency,COUNT_BIG(*) orders,SUM(SHIP_CHG) freight FROM dbo.orders WHERE ORD_DT BETWEEN ? AND ? AND SHIP_CHG>0 GROUP BY COALESCE(NULLIF(UPPER(LTRIM(RTRIM(CURRENCY))),''),'USD')",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ]
+  },
+  {
+    "id": "C09",
+    "group": "销售订单",
+    "question": "2026年11月16日至22日的当前销售订单中，有多少张表头的有效发货日早于下单日？有效发货日要大于零。",
+    "fields": {
+      "orders": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) orders FROM dbo.orders WHERE ORD_DT BETWEEN ? AND ? AND SHIP_DT>0 AND SHIP_DT<ORD_DT",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ]
+  },
+  {
+    "id": "C10",
+    "group": "销售订单",
+    "question": "这周指 2026年11月16日至22日。当前销售订单中，有多少组客户号和订单号的明细同时涉及至少两个不同仓库？按表头下单日筛选，空仓号不计。",
+    "fields": {
+      "orders": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) orders FROM (SELECT l.CUS_ID,l.ORD_NUM FROM dbo.ord_log l WHERE EXISTS(SELECT 1 FROM dbo.orders h WHERE h.CUS_ID=l.CUS_ID AND h.ORD_NUM=l.ORD_NUM AND h.ORD_DT BETWEEN ? AND ?) GROUP BY l.CUS_ID,l.ORD_NUM HAVING COUNT(DISTINCT NULLIF(LTRIM(RTRIM(l.WHS_NUM)),''))>=2) r",
+    "params": [
+      "2026-11-16",
+      "2026-11-22"
+    ]
+  },
+  {
+    "id": "C11",
+    "group": "采购单头",
+    "question": "2026年10月下的采购单，多少张采购表头没有填供应商编号？只数表头。",
+    "fields": {
+      "headers": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) headers FROM dbo.pur_ord WHERE PUR_DT BETWEEN ? AND ? AND NULLIF(LTRIM(RTRIM(VEN_ID)),'') IS NULL",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "C12",
+    "group": "采购单头",
+    "question": "2026年10月下单的采购单头，保存的正数预计到货日早于下单日的有多少张？",
+    "fields": {
+      "headers": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) headers FROM dbo.pur_ord WHERE PUR_DT BETWEEN ? AND ? AND EST_DT>0 AND EST_DT<PUR_DT",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "C13",
+    "group": "采购单头",
+    "question": "For October 2026 purchase order headers, which five nonblank vendors had the most distinct positive order dates? Show vendor ID and day count, breaking ties by vendor ID ascending.",
+    "fields": {
+      "vendor": "text",
+      "days": "number"
+    },
+    "sql": "SELECT TOP(5) NULLIF(LTRIM(RTRIM(VEN_ID)),'') vendor,COUNT(DISTINCT PUR_DT) days FROM dbo.pur_ord WHERE PUR_DT BETWEEN ? AND ? AND NULLIF(LTRIM(RTRIM(VEN_ID)),'') IS NOT NULL GROUP BY NULLIF(LTRIM(RTRIM(VEN_ID)),'') ORDER BY days DESC,vendor ASC",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "C14",
+    "group": "采购单头",
+    "question": "采购单头中，2026年10月下单且采购税额大于零的，按原币列币种和税额合计，空币种并入美元。",
+    "fields": {
+      "currency": "text",
+      "tax": "cents"
+    },
+    "sql": "SELECT COALESCE(NULLIF(UPPER(LTRIM(RTRIM(CURRENCY))),''),'USD') currency,SUM(PUR_TAX) tax FROM dbo.pur_ord WHERE PUR_DT BETWEEN ? AND ? AND PUR_TAX>0 GROUP BY COALESCE(NULLIF(UPPER(LTRIM(RTRIM(CURRENCY))),''),'USD')",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "C15",
+    "group": "采购单头",
+    "question": "2026年10月的采购表头中，有多少张登记的已付金额比正数采购金额还高？按采购下单日统计。",
+    "fields": {
+      "headers": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) headers FROM dbo.pur_ord WHERE PUR_DT BETWEEN ? AND ? AND PUR_AMT>0 AND PAID_AMT>PUR_AMT",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "C16",
+    "group": "包装条码",
+    "question": "只看附加条码表：按非空条码类型，各有多少个不同的非空条码？列类型和条码数。",
+    "fields": {
+      "type": "text",
+      "codes": "number"
+    },
+    "sql": "SELECT NULLIF(LTRIM(RTRIM(UPC_TYPE)),'') type,COUNT(DISTINCT NULLIF(LTRIM(RTRIM(UPC_CD)),'')) codes FROM dbo.inv_upc WHERE NULLIF(LTRIM(RTRIM(UPC_TYPE)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(UPC_CD)),'') IS NOT NULL GROUP BY NULLIF(LTRIM(RTRIM(UPC_TYPE)),'')",
+    "params": []
+  },
+  {
+    "id": "C17",
+    "group": "包装条码",
+    "question": "附加条码表中，有多少个非空货号登记了至少三个不同的非空附加条码？同一码重复行只算一次。",
+    "fields": {
+      "items": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) items FROM (SELECT 1 x FROM dbo.inv_upc WHERE NULLIF(LTRIM(RTRIM(PROD_CD)),'') IS NOT NULL GROUP BY NULLIF(LTRIM(RTRIM(PROD_CD)),'') HAVING COUNT(DISTINCT NULLIF(LTRIM(RTRIM(UPC_CD)),''))>=3) r",
+    "params": []
+  },
+  {
+    "id": "C18",
+    "group": "包装条码",
+    "question": "同一个附加条码有时标成多种类型。附加条码表里，有几个非空条码对应至少两种不同的非空类型？",
+    "fields": {
+      "codes": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) codes FROM (SELECT 1 x FROM dbo.inv_upc WHERE NULLIF(LTRIM(RTRIM(UPC_CD)),'') IS NOT NULL GROUP BY NULLIF(LTRIM(RTRIM(UPC_CD)),'') HAVING COUNT(DISTINCT NULLIF(LTRIM(RTRIM(UPC_TYPE)),''))>=2) r",
+    "params": []
+  },
+  {
+    "id": "C19",
+    "group": "包装条码",
+    "question": "附加条码表里，哪五个非空货号登记的不同非空条码最多？列货号和条码数，同数时按货号升序。",
+    "fields": {
+      "item": "text",
+      "codes": "number"
+    },
+    "sql": "SELECT TOP(5) NULLIF(LTRIM(RTRIM(PROD_CD)),'') item,COUNT(DISTINCT NULLIF(LTRIM(RTRIM(UPC_CD)),'')) codes FROM dbo.inv_upc WHERE NULLIF(LTRIM(RTRIM(PROD_CD)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(UPC_CD)),'') IS NOT NULL GROUP BY NULLIF(LTRIM(RTRIM(PROD_CD)),'') ORDER BY codes DESC,item ASC",
+    "params": [],
+    "ordered": true
+  },
+  {
+    "id": "C20",
+    "group": "包装条码",
+    "question": "附加条码表有多少行填了货号、条码却没填？空字符串和纯空格都算没填。",
+    "fields": {
+      "records": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) records FROM dbo.inv_upc WHERE NULLIF(LTRIM(RTRIM(PROD_CD)),'') IS NOT NULL AND NULLIF(LTRIM(RTRIM(UPC_CD)),'') IS NULL",
+    "params": []
+  },
+  {
+    "id": "C21",
+    "group": "商品补货与建档",
+    "question": "补货参数要复核，商品主档中最低库存大于零、最高库存也大于零，但最低比最高还高的记录有几条？",
+    "fields": {
+      "records": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) records FROM dbo.inv WHERE MINSTOCK>0 AND MAXSTOCK>0 AND MINSTOCK>MAXSTOCK",
+    "params": []
+  },
+  {
+    "id": "C22",
+    "group": "商品补货与建档",
+    "question": "商品档案中，已经设了正数最低库存，却没填默认供应商编号 VEND_ID 的记录有多少条？",
+    "fields": {
+      "records": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) records FROM dbo.inv WHERE MINSTOCK>0 AND NULLIF(LTRIM(RTRIM(VEND_ID)),'') IS NULL",
+    "params": []
+  },
+  {
+    "id": "C23",
+    "group": "商品补货与建档",
+    "question": "商品主档里填了品牌名称 BRD_NM 的记录，涉及多少种不同的非空制造商名称 MFR_NM？去掉首尾空格再去重。",
+    "fields": {
+      "makers": "number"
+    },
+    "sql": "SELECT COUNT(DISTINCT NULLIF(LTRIM(RTRIM(MFR_NM)),'')) makers FROM dbo.inv WHERE NULLIF(LTRIM(RTRIM(BRD_NM)),'') IS NOT NULL",
+    "params": []
+  },
+  {
+    "id": "C24",
+    "group": "商品补货与建档",
+    "question": "2026年10月新建的商品档案，有几条在建档当天就有更新记录？用主档上的更新日期和建档日期比较。",
+    "fields": {
+      "records": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) records FROM dbo.inv WHERE CREATE_DT BETWEEN ? AND ? AND UPDT_DT=CREATE_DT",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "C25",
+    "group": "商品补货与建档",
+    "question": "2026年10月建档的商品记录里，哪些非空商品分类代码 CLASS_CD 用得最多？给前五个分类和记录数，同数按分类代码升序。",
+    "fields": {
+      "class": "text",
+      "records": "number"
+    },
+    "sql": "SELECT TOP(5) NULLIF(LTRIM(RTRIM(CLASS_CD)),'') class,COUNT_BIG(*) records FROM dbo.inv WHERE CREATE_DT BETWEEN ? AND ? AND NULLIF(LTRIM(RTRIM(CLASS_CD)),'') IS NOT NULL GROUP BY NULLIF(LTRIM(RTRIM(CLASS_CD)),'') ORDER BY records DESC,class ASC",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "C26",
+    "group": "银行收付",
+    "question": "2026年10月按存款日，哪些银行登记过现金存款？按银行号列出现金笔数合计，只计单头现金笔数为正的记录。",
+    "fields": {
+      "bank": "number",
+      "checks": "number"
+    },
+    "sql": "SELECT BANK_NUM bank,SUM(NUM_CASH) checks FROM dbo.bnk_dpst WHERE DEP_DT BETWEEN ? AND ? AND NUM_CASH>0 GROUP BY BANK_NUM",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "C27",
+    "group": "银行收付",
+    "question": "2026年10月按存款日，多少张存款单头只有其他收款？其他笔数大于零，现金和支票笔数都为零，空笔数按零。",
+    "fields": {
+      "slips": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) slips FROM dbo.bnk_dpst WHERE DEP_DT BETWEEN ? AND ? AND NUM_OTHER>0 AND COALESCE(NUM_CASH,0)=0 AND COALESCE(NUM_CHK,0)=0",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "C28",
+    "group": "银行收付",
+    "question": "在2026年10月的付款中，有多少笔付款金额为负？合并所有银行，按支票日期查，只给笔数。",
+    "fields": {
+      "payments": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) payments FROM dbo.bnk_pmt WHERE CHK_DT BETWEEN ? AND ? AND TRS_TYPE=0 AND PAID_AMT<0",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "C29",
+    "group": "银行收付",
+    "question": "2026年10月支票日期范围内，付款记录里有几天至少两家不同银行都付过款？",
+    "fields": {
+      "days": "number"
+    },
+    "sql": "SELECT COUNT_BIG(*) days FROM (SELECT CHK_DT FROM dbo.bnk_pmt WHERE CHK_DT BETWEEN ? AND ? AND TRS_TYPE=0 GROUP BY CHK_DT HAVING COUNT(DISTINCT BANK_NUM)>=2) r",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ]
+  },
+  {
+    "id": "C30",
+    "group": "银行收付",
+    "question": "2026年10月按存款日期看，哪些银行登过“其他收款”？列银行号和单头其他收款金额合计，只取其他笔数大于零的单头，按银行号升序。",
+    "fields": {
+      "bank": "number",
+      "amount": "cents"
+    },
+    "sql": "SELECT BANK_NUM bank,SUM(OTHER_AMT) amount FROM dbo.bnk_dpst WHERE DEP_DT BETWEEN ? AND ? AND NUM_OTHER>0 GROUP BY BANK_NUM ORDER BY bank",
+    "params": [
+      "2026-10-01",
+      "2026-10-31"
+    ],
+    "ordered": true
+  }
+]

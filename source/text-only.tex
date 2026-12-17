@@ -1,0 +1,18 @@
+% !TeX program = xelatex
+% Pagination check only. The illustrated report is main.tex.
+\PassOptionsToPackage{draft}{hyperref}
+
+% Keep counters and cross-references in the prose. Each table has one label.
+\long\def\countTable#1\label#2#3\endCountTable{\refstepcounter{table}\label{#2}}
+\newcommand{\countTextPages}{%
+  \fancyhead[R]{\small\color{slate}\itshape Text-only page count (figures, tables and reference list omitted)}%
+  \fancypagestyle{plain}[fancy]{}%
+  \RenewDocumentCommand{\paperfigure}{o m m m m}{%
+    \refstepcounter{figure}\label{fig:##2}}%
+  \RenewDocumentEnvironment{table}{o +b}{\countTable##2\endCountTable}{}%
+  % Let natbib write the citation numbers, but do not ship the bibliography.
+  \let\printReferences\bibliography
+  \renewcommand{\bibliography}[1]{\setbox0=\vbox{\printReferences{##1}}}%
+}
+\AddToHook{begindocument/end}{\countTextPages}
+\input{main.tex}

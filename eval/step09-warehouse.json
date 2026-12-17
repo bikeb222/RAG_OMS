@@ -1,0 +1,16 @@
+[
+  {"id":"same-warehouse","question":"货号 DEMO-01 在 W1 的可用库存是多少？","topic":"inventory.warehouse","expect":{"status":"answered","intent":"inventory.warehouse","parameters":["DEMO-01","1"],"rows":[{"item":"DEMO-01","warehouse":"1","available_qty":12}],"truncated":false}},
+  {"id":"w9-only","question":"9 号仓的货号 DEMO-W9 的可用量是多少？","topic":"inventory.warehouse","expect":{"status":"answered","intent":"inventory.warehouse","parameters":["DEMO-W9","9"],"rows":[{"item":"DEMO-W9","warehouse":"9","available_qty":3}],"truncated":false}},
+  {"id":"negative","question":"货号 DEMO-NEG，仓号 1，可用库存多少？","topic":"inventory.warehouse","expect":{"status":"answered","intent":"inventory.warehouse","parameters":["DEMO-NEG","1"],"rows":[{"item":"DEMO-NEG","warehouse":"1","available_qty":-3}],"truncated":false}},
+  {"id":"unknown-item","question":"货号 DEMO-NO-SUCH 在 W1 的可用量","topic":"inventory.warehouse","expect":{"status":"answered","intent":"inventory.warehouse","parameters":["DEMO-NO-SUCH","1"],"rows":[],"truncated":false}},
+  {"id":"absent-warehouse","question":"货号 DEMO-W9 的一号仓可用量","topic":"inventory.warehouse","expect":{"status":"answered","intent":"inventory.warehouse","parameters":["DEMO-W9","1"],"rows":[],"truncated":false}},
+  {"id":"actual-zero","question":"货号 DEMO-ZERO 的 W1 可用库存","topic":"inventory.warehouse","expect":{"status":"answered","intent":"inventory.warehouse","parameters":["DEMO-ZERO","1"],"rows":[{"item":"DEMO-ZERO","warehouse":"1","available_qty":0}],"truncated":false}},
+  {"id":"other-warehouse","question":"货号 DEMO-01 在二号仓还有多少可用库存？","topic":"inventory.warehouse","expect":{"status":"answered","intent":"inventory.warehouse","parameters":["DEMO-01","2"],"rows":[{"item":"DEMO-01","warehouse":"2","available_qty":-1}],"truncated":false}},
+  {"id":"text-code","question":"货号 DEMO-W9 的仓号 09 可用量","topic":"inventory.warehouse","expect":{"status":"answered","intent":"inventory.warehouse","parameters":["DEMO-W9","09"],"rows":[],"truncated":false}},
+  {"id":"english","question":"available stock for SKU DEMO-01 in warehouse 6","topic":"inventory.warehouse","expect":{"status":"answered","intent":"inventory.warehouse","parameters":["DEMO-01","6"],"rows":[{"item":"DEMO-01","warehouse":"6","available_qty":5}],"truncated":false}},
+  {"id":"missing-item","question":"W9 的可用库存是多少？","expect":{"status":"clarify"}},
+  {"id":"missing-warehouse","question":"货号 DEMO-01 的指定仓可用库存","expect":{"status":"clarify"}},
+  {"id":"two-warehouses","question":"货号 DEMO-01 在 W1 和 W2 两个仓的可用库存","expect":{"status":"unsupported"}},
+  {"id":"historical","question":"货号 DEMO-01 昨天在 W1 的可用库存","expect":{"status":"unsupported"}},
+  {"id":"sku-suffix","question":"货号 ABCW1 的可用库存是多少？","expect":{"status":"clarify"}}
+]

@@ -1,0 +1,835 @@
+[
+  {
+    "id": "A01",
+    "origin": "A01",
+    "split": "tune",
+    "group": "畅销",
+    "question": "最近 90 天什么东西最好卖？列前 20 个货号。",
+    "fields": {
+      "product": "text",
+      "invoiced_cases": "cents",
+      "unknown_pack_lines": "number"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT TOP (20) product,SUM(cases) invoiced_cases, COUNT(*)-COUNT(cases) unknown_pack_lines FROM iv WHERE d BETWEEN (SELECT n FROM day0)-89 AND (SELECT n FROM day0) GROUP BY product ORDER BY invoiced_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "A02",
+    "origin": "A02",
+    "split": "tune",
+    "group": "畅销",
+    "question": "什么东西好卖？",
+    "fields": {
+      "product": "text",
+      "invoiced_cases": "cents",
+      "unknown_pack_lines": "number"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT TOP (20) product,SUM(cases) invoiced_cases, COUNT(*)-COUNT(cases) unknown_pack_lines FROM iv WHERE d BETWEEN (SELECT n FROM day0)-89 AND (SELECT n FROM day0) GROUP BY product ORDER BY invoiced_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "A03",
+    "origin": "A03",
+    "split": "tune",
+    "group": "畅销",
+    "question": "上个月卖得最多的 10 个商品，按箱数排。",
+    "fields": {
+      "product": "text",
+      "invoiced_cases": "cents",
+      "unknown_pack_lines": "number"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT TOP (10) product,SUM(cases) invoiced_cases, COUNT(*)-COUNT(cases) unknown_pack_lines FROM iv WHERE d BETWEEN (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(day,1,EOMONTH(dt,-2))) FROM clock) AND (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), EOMONTH(dt,-1)) FROM clock) GROUP BY product ORDER BY invoiced_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "A05",
+    "origin": "A05",
+    "split": "tune",
+    "group": "畅销",
+    "question": "What were our top 10 best-selling items in the last 30 days, by cases?",
+    "fields": {
+      "product": "text",
+      "invoiced_cases": "cents",
+      "unknown_pack_lines": "number"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT TOP (10) product,SUM(cases) invoiced_cases, COUNT(*)-COUNT(cases) unknown_pack_lines FROM iv WHERE d BETWEEN (SELECT n FROM day0)-29 AND (SELECT n FROM day0) GROUP BY product ORDER BY invoiced_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "A04",
+    "origin": "A04",
+    "split": "tune",
+    "group": "畅销",
+    "question": "今年到现在，开票数量最多的前 5 个货号，按货号和单位分别列出。",
+    "fields": {
+      "product": "text",
+      "unit": "text",
+      "invoiced_qty": "cents"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT TOP 5 product,unit,SUM(qty) invoiced_qty FROM iv WHERE d BETWEEN (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEFROMPARTS(YEAR(dt),1,1)) FROM clock) AND (SELECT n FROM day0) GROUP BY product,unit ORDER BY invoiced_qty DESC,product,unit",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "A06",
+    "origin": "A06",
+    "split": "tune",
+    "group": "畅销",
+    "question": "2026-10-01 至 2026-10-31 哪 10 个商品买的客户最多？",
+    "fields": {
+      "product": "text",
+      "customers": "number"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n)\n-- result\nSELECT TOP 10 product,COUNT(DISTINCT customer) customers FROM iv WHERE d BETWEEN DATEDIFF(day, CONVERT(date,'18001228',112), CONVERT(date,'20261001')) AND DATEDIFF(day, CONVERT(date,'18001228',112), CONVERT(date,'20261031')) GROUP BY product ORDER BY customers DESC,product",
+    "params": [],
+    "ordered": true
+  },
+  {
+    "id": "A07",
+    "origin": "A07",
+    "split": "tune",
+    "group": "畅销",
+    "question": "近三个月被开票次数最多的商品前 10 名，按发票张数算。",
+    "fields": {
+      "product": "text",
+      "invoices": "number"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT TOP 10 product,COUNT(DISTINCT invoice_no) invoices FROM iv WHERE d BETWEEN (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(month,-3,dt)) FROM clock)+1 AND (SELECT n FROM day0) GROUP BY product ORDER BY invoices DESC,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "A11",
+    "origin": "A11",
+    "split": "tune",
+    "group": "畅销",
+    "question": "近 90 天按下单数量排前 10 的商品，扣掉取消的数量，按箱算。",
+    "fields": {
+      "product": "text",
+      "ordered_cases": "cents",
+      "unknown_pack_lines": "number"
+    },
+    "sql": "WITH so AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.DEF_UT) unit, h.currency, h.d,\n COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0) qty, COALESCE(l.UNIT_PRS,0) price, l.PC_UNIT pack\n FROM dbo.ord_log l JOIN (SELECT ORD_NUM,CUS_ID,MAX(ORD_DT) d,MAX(COALESCE(NULLIF(UPPER(TRIM(CURRENCY)),''),'USD')) currency\n FROM dbo.orders WHERE UPPER(TRIM(COALESCE(STATUS,''))) NOT IN ('CANCELED','CANCELLED','VOID','VOIDED',N'作废',N'已取消')\n GROUP BY ORD_NUM,CUS_ID) h ON h.ORD_NUM=l.ORD_NUM AND h.CUS_ID=l.CUS_ID\n WHERE COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND COALESCE(l.PROD_COMP,'')<>'C' AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT TOP 10 product,SUM(CASE WHEN UPPER(unit)='CS' THEN qty WHEN pack>0 THEN qty*1.0/pack END) ordered_cases,\n SUM(CASE WHEN UPPER(COALESCE(unit,''))<>'CS' AND COALESCE(pack,0)<=0 THEN 1 ELSE 0 END) unknown_pack_lines\n FROM so WHERE d BETWEEN (SELECT n FROM day0)-89 AND (SELECT n FROM day0) GROUP BY product ORDER BY ordered_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "A13",
+    "origin": "A13",
+    "split": "tune",
+    "group": "畅销",
+    "question": "上个月哪 10 个商品的销售金额最高？",
+    "fields": {
+      "product": "text",
+      "currency": "text",
+      "line_amount": "cents"
+    },
+    "sql": "WITH so AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.DEF_UT) unit, h.currency, h.d,\n COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0) qty, COALESCE(l.UNIT_PRS,0) price, l.PC_UNIT pack\n FROM dbo.ord_log l JOIN (SELECT ORD_NUM,CUS_ID,MAX(ORD_DT) d,MAX(COALESCE(NULLIF(UPPER(TRIM(CURRENCY)),''),'USD')) currency\n FROM dbo.orders WHERE UPPER(TRIM(COALESCE(STATUS,''))) NOT IN ('CANCELED','CANCELLED','VOID','VOIDED',N'作废',N'已取消')\n GROUP BY ORD_NUM,CUS_ID) h ON h.ORD_NUM=l.ORD_NUM AND h.CUS_ID=l.CUS_ID\n WHERE COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND COALESCE(l.PROD_COMP,'')<>'C' AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT product,currency,line_amount FROM\n (SELECT product,currency,SUM(qty*price) line_amount,RANK() OVER(PARTITION BY currency ORDER BY SUM(qty*price) DESC) pos\n FROM so WHERE d BETWEEN (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(day,1,EOMONTH(dt,-2))) FROM clock) AND (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), EOMONTH(dt,-1)) FROM clock) GROUP BY product,currency) s WHERE pos<=10 ORDER BY currency,pos,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "B01",
+    "origin": "B01",
+    "split": "tune",
+    "group": "滞销",
+    "question": "哪些东西不好卖？",
+    "fields": {
+      "product": "text",
+      "sold_365d_cases": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nslow AS (\nSELECT x.* FROM coverage x LEFT HASH JOIN received r ON r.product=x.product CROSS JOIN day0 b\n WHERE NOT (UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%')) AND x.available_cases>=1 AND COALESCE(r.receipt,0)<=b.n-365 AND x.unknown_pack=0\n AND (x.cover_days>365 OR x.cover_days IS NULL) AND x.available_cases>4*x.sold_90d_cases\n)\n-- result\nSELECT product,sold_365d_cases FROM slow ORDER BY sold_365d_cases,product",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "ordered": true
+  },
+  {
+    "id": "B04",
+    "origin": "B04",
+    "split": "tune",
+    "group": "滞销",
+    "question": "Show me the slow movers we should consider clearing out.",
+    "fields": {
+      "product": "text",
+      "sold_365d_cases": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nslow AS (\nSELECT x.* FROM coverage x LEFT HASH JOIN received r ON r.product=x.product CROSS JOIN day0 b\n WHERE NOT (UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%')) AND x.available_cases>=1 AND COALESCE(r.receipt,0)<=b.n-365 AND x.unknown_pack=0\n AND (x.cover_days>365 OR x.cover_days IS NULL) AND x.available_cases>4*x.sold_90d_cases\n)\n-- result\nSELECT product,sold_365d_cases FROM slow ORDER BY sold_365d_cases,product",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "ordered": true
+  },
+  {
+    "id": "B02",
+    "origin": "B02",
+    "split": "tune",
+    "group": "滞销",
+    "question": "有库存但是近半年一件都没卖出去的商品有哪些？",
+    "fields": {
+      "product": "text",
+      "available_cases": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT  product,available_cases FROM sold\n WHERE available>0 AND (last_sale IS NULL OR last_sale<=(SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(month,-6,dt)) FROM clock)) ORDER BY available_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "ordered": true
+  },
+  {
+    "id": "B03",
+    "origin": "B03",
+    "split": "tune",
+    "group": "滞销",
+    "question": "积压最严重的 20 个商品：一年没卖出去、可用库存箱数最多的。",
+    "fields": {
+      "product": "text",
+      "available_cases": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT TOP 20 product,available_cases FROM sold\n WHERE available>0 AND (last_sale IS NULL OR last_sale<=(SELECT n FROM day0)-365) ORDER BY available_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "B10",
+    "origin": "B10",
+    "split": "tune",
+    "group": "滞销",
+    "question": "1 仓有库存但是半年没卖过的货号有哪些？",
+    "fields": {
+      "product": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT  product FROM sold\n WHERE main_available>0 AND (last_sale IS NULL OR last_sale<=(SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(month,-6,dt)) FROM clock)) ORDER BY available_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "paged": true
+  },
+  {
+    "id": "B05",
+    "origin": "B05",
+    "split": "tune",
+    "group": "滞销",
+    "question": "按现在的卖法，哪些商品的库存够卖一年以上？",
+    "fields": {
+      "product": "text",
+      "cover_days": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n)\n-- result\nSELECT product,cover_days FROM coverage WHERE cover_days>365 ORDER BY cover_days DESC,product",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "ordered": true
+  },
+  {
+    "id": "B06",
+    "origin": "B06",
+    "split": "tune",
+    "group": "滞销",
+    "question": "现在有库存的商品里，近 90 天一件都没卖的有多少个？",
+    "fields": {
+      "row_count": "number"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n)\n-- result\nSELECT COUNT(*) row_count FROM sold WHERE available>0 AND (last_sale IS NULL OR last_sale<=(SELECT n FROM day0)-90)",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "B11",
+    "origin": "B11",
+    "split": "tune",
+    "group": "滞销",
+    "question": "2 仓有库存但半年没卖过的货号有哪些？",
+    "expect": "unsupported"
+  },
+  {
+    "id": "C01",
+    "origin": "C01",
+    "split": "tune",
+    "group": "断货风险",
+    "question": "哪些商品卖得好但是快断货了？",
+    "fields": {
+      "product": "text",
+      "sold_90d_cases": "cents",
+      "cover_days": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n)\n-- result\nSELECT  product,sold_90d_cases,cover_days FROM coverage WHERE sold_90d_cases>0 AND cover_days<30 ORDER BY sold_90d_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "ordered": true
+  },
+  {
+    "id": "C03",
+    "origin": "C03",
+    "split": "tune",
+    "group": "断货风险",
+    "question": "Which of the last 90 days' sellers have zero or negative available stock right now?",
+    "fields": {
+      "product": "text",
+      "sold_90d_cases": "cents",
+      "available": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n)\n-- result\nSELECT  product,sold_90d_cases,available FROM coverage WHERE sold_90d_cases>0 AND available<=0 ORDER BY sold_90d_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "ordered": true
+  },
+  {
+    "id": "C04",
+    "origin": "C04",
+    "split": "tune",
+    "group": "断货风险",
+    "question": "1 仓没货了但是别的仓还有货的畅销品有哪些？",
+    "fields": {
+      "product": "text",
+      "sold_90d_cases": "cents",
+      "main_available": "cents",
+      "other_available": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n)\n-- result\nSELECT  product,sold_90d_cases,main_available,other_available FROM coverage WHERE sold_90d_cases>0 AND main_available<=0 AND other_available>0 ORDER BY sold_90d_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "ordered": true
+  },
+  {
+    "id": "C05",
+    "origin": "C05",
+    "split": "tune",
+    "group": "断货风险",
+    "question": "全仓合计可用库存是负数的商品有哪些？",
+    "fields": {
+      "product": "text",
+      "available": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n)\n-- result\nSELECT  product,available FROM coverage WHERE available<0 ORDER BY available ASC,product",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "ordered": true
+  },
+  {
+    "id": "C08",
+    "origin": "C08",
+    "split": "tune",
+    "group": "断货风险",
+    "question": "近 90 天卖得最好的 20 个商品，现在各有几箱可用库存？",
+    "fields": {
+      "product": "text",
+      "sold_90d_cases": "cents",
+      "available_cases": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n)\n-- result\nSELECT TOP 20 product,sold_90d_cases,available_cases FROM coverage WHERE 1=1 ORDER BY sold_90d_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "C02",
+    "origin": "C02",
+    "split": "tune",
+    "group": "断货风险",
+    "question": "货号 DEMO-01 现在的库存还能卖多少天？",
+    "item": "DEMO-01",
+    "fields": {
+      "cover_days": "cents",
+      "available_cases": "cents",
+      "on_order_cases": "cents",
+      "sold_365d_cases": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT JOIN sale_dates s ON s.product=x.product LEFT JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n)\n-- result\nSELECT cover_days,available_cases,on_order_cases,sold_365d_cases FROM coverage WHERE product='DEMO-01'",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "C10",
+    "origin": "C10",
+    "split": "tune",
+    "group": "断货风险",
+    "question": "货号 DEMO-01 各个仓分别还有多少可用？",
+    "item": "DEMO-01",
+    "fields": {
+      "warehouse": "text",
+      "available": "cents"
+    },
+    "sql": "WITH wh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n)\n-- result\nSELECT warehouse,SUM(h-r) available FROM wh WHERE product='DEMO-01' GROUP BY warehouse ORDER BY warehouse",
+    "params": []
+  },
+  {
+    "id": "D01",
+    "origin": "D01",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "有哪些产品号码可以删掉？",
+    "fields": {
+      "product": "text",
+      "description": "text",
+      "last_invoice_day": "date",
+      "last_receipt_day": "date"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nfulfill AS (\nSELECT TRIM(l.PROD_CD) product,\n MAX(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND l.OLG_DT BETWEEN 1 AND b.n THEN l.OLG_DT END) ordered,\n SUM(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0)+COALESCE(l.INVS_QTY,0)\n THEN COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0)-COALESCE(l.INVS_QTY,0) ELSE 0 END) open_order_qty\n FROM dbo.ord_log l CROSS JOIN day0 b WHERE COALESCE(l.PROD_COMP,'')<>'C' GROUP BY TRIM(l.PROD_CD)\n),\nadjusted AS (\nSELECT TRIM(PROD_CD) product, MAX(LOG_DT) adjusted FROM dbo.iadj_log\n WHERE LOG_DT BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\npending_po AS (\nSELECT DISTINCT TRIM(PROD_CD) product FROM dbo.plog\n WHERE PUR_CD=1 AND TRIM(PUR_NUM)<>'' AND COALESCE(LOG_QTY,0)>COALESCE(HDL_CHG,0)+COALESCE(CAN_QTY,0)\n),\ncleanup AS (\nSELECT x.*,s.last_sale,r.receipt,\n CASE WHEN UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%') THEN 'pseudo' WHEN x.has_stock<>0 THEN 'stock' WHEN p.product IS NOT NULL THEN 'open_po'\n WHEN o.open_order_qty>0 THEN 'open_order' WHEN o.ordered>b.n-365 THEN 'recent_order' WHEN s.last_sale>b.n-365 THEN 'recent_invoice'\n WHEN r.receipt>b.n-365 THEN 'recent_receipt' WHEN a.adjusted>b.n-365 THEN 'recent_adjustment'\n WHEN x.created>b.n-365 THEN 'new_item' END reason\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product\n LEFT HASH JOIN received r ON r.product=x.product LEFT HASH JOIN fulfill o ON o.product=x.product\n LEFT HASH JOIN adjusted a ON a.product=x.product LEFT HASH JOIN pending_po p ON p.product=x.product\n)\n-- result\nSELECT product,description,CONVERT(char(10), DATEADD(day,last_sale,CONVERT(date,'18001228',112)),23) last_invoice_day,CONVERT(char(10), DATEADD(day,receipt,CONVERT(date,'18001228',112)),23) last_receipt_day FROM cleanup WHERE reason IS NULL ORDER BY product",
+    "params": [
+      "today"
+    ],
+    "paged": true
+  },
+  {
+    "id": "D02",
+    "origin": "D02",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "可以删除的货号一共有多少个？",
+    "fields": {
+      "row_count": "number"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nfulfill AS (\nSELECT TRIM(l.PROD_CD) product,\n MAX(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND l.OLG_DT BETWEEN 1 AND b.n THEN l.OLG_DT END) ordered,\n SUM(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0)+COALESCE(l.INVS_QTY,0)\n THEN COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0)-COALESCE(l.INVS_QTY,0) ELSE 0 END) open_order_qty\n FROM dbo.ord_log l CROSS JOIN day0 b WHERE COALESCE(l.PROD_COMP,'')<>'C' GROUP BY TRIM(l.PROD_CD)\n),\nadjusted AS (\nSELECT TRIM(PROD_CD) product, MAX(LOG_DT) adjusted FROM dbo.iadj_log\n WHERE LOG_DT BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\npending_po AS (\nSELECT DISTINCT TRIM(PROD_CD) product FROM dbo.plog\n WHERE PUR_CD=1 AND TRIM(PUR_NUM)<>'' AND COALESCE(LOG_QTY,0)>COALESCE(HDL_CHG,0)+COALESCE(CAN_QTY,0)\n),\ncleanup AS (\nSELECT x.*,s.last_sale,r.receipt,\n CASE WHEN UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%') THEN 'pseudo' WHEN x.has_stock<>0 THEN 'stock' WHEN p.product IS NOT NULL THEN 'open_po'\n WHEN o.open_order_qty>0 THEN 'open_order' WHEN o.ordered>b.n-365 THEN 'recent_order' WHEN s.last_sale>b.n-365 THEN 'recent_invoice'\n WHEN r.receipt>b.n-365 THEN 'recent_receipt' WHEN a.adjusted>b.n-365 THEN 'recent_adjustment'\n WHEN x.created>b.n-365 THEN 'new_item' END reason\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product\n LEFT HASH JOIN received r ON r.product=x.product LEFT HASH JOIN fulfill o ON o.product=x.product\n LEFT HASH JOIN adjusted a ON a.product=x.product LEFT HASH JOIN pending_po p ON p.product=x.product\n)\n-- result\nSELECT COUNT(*) row_count FROM cleanup WHERE reason IS NULL",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "D03",
+    "origin": "D03",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "货号 DEMO-01 能删吗？为什么？",
+    "item": "DEMO-01",
+    "fields": {
+      "deletion_candidate": "text",
+      "blocking_reason": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nfulfill AS (\nSELECT TRIM(l.PROD_CD) product,\n MAX(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND l.OLG_DT BETWEEN 1 AND b.n THEN l.OLG_DT END) ordered,\n SUM(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0)+COALESCE(l.INVS_QTY,0)\n THEN COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0)-COALESCE(l.INVS_QTY,0) ELSE 0 END) open_order_qty\n FROM dbo.ord_log l CROSS JOIN day0 b WHERE COALESCE(l.PROD_COMP,'')<>'C' GROUP BY TRIM(l.PROD_CD)\n),\nadjusted AS (\nSELECT TRIM(PROD_CD) product, MAX(LOG_DT) adjusted FROM dbo.iadj_log\n WHERE LOG_DT BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\npending_po AS (\nSELECT DISTINCT TRIM(PROD_CD) product FROM dbo.plog\n WHERE PUR_CD=1 AND TRIM(PUR_NUM)<>'' AND COALESCE(LOG_QTY,0)>COALESCE(HDL_CHG,0)+COALESCE(CAN_QTY,0)\n),\ncleanup AS (\nSELECT x.*,s.last_sale,r.receipt,\n CASE WHEN UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%') THEN 'pseudo' WHEN x.has_stock<>0 THEN 'stock' WHEN p.product IS NOT NULL THEN 'open_po'\n WHEN o.open_order_qty>0 THEN 'open_order' WHEN o.ordered>b.n-365 THEN 'recent_order' WHEN s.last_sale>b.n-365 THEN 'recent_invoice'\n WHEN r.receipt>b.n-365 THEN 'recent_receipt' WHEN a.adjusted>b.n-365 THEN 'recent_adjustment'\n WHEN x.created>b.n-365 THEN 'new_item' END reason\n FROM inventory x CROSS JOIN day0 b LEFT JOIN sale_dates s ON s.product=x.product\n LEFT JOIN received r ON r.product=x.product LEFT JOIN fulfill o ON o.product=x.product\n LEFT JOIN adjusted a ON a.product=x.product LEFT JOIN pending_po p ON p.product=x.product\n)\n-- result\nSELECT CASE WHEN reason IS NULL THEN 'Y' ELSE 'N' END deletion_candidate,reason blocking_reason FROM cleanup WHERE product='DEMO-01'",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "F03",
+    "origin": "F03",
+    "split": "tune",
+    "group": "追问",
+    "question": "DEMO-01 为什么不在里面？",
+    "setup": [
+      "有哪些货号可以删掉？"
+    ],
+    "item": "DEMO-01",
+    "fields": {
+      "deletion_candidate": "text",
+      "blocking_reason": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nfulfill AS (\nSELECT TRIM(l.PROD_CD) product,\n MAX(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND l.OLG_DT BETWEEN 1 AND b.n THEN l.OLG_DT END) ordered,\n SUM(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0)+COALESCE(l.INVS_QTY,0)\n THEN COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0)-COALESCE(l.INVS_QTY,0) ELSE 0 END) open_order_qty\n FROM dbo.ord_log l CROSS JOIN day0 b WHERE COALESCE(l.PROD_COMP,'')<>'C' GROUP BY TRIM(l.PROD_CD)\n),\nadjusted AS (\nSELECT TRIM(PROD_CD) product, MAX(LOG_DT) adjusted FROM dbo.iadj_log\n WHERE LOG_DT BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\npending_po AS (\nSELECT DISTINCT TRIM(PROD_CD) product FROM dbo.plog\n WHERE PUR_CD=1 AND TRIM(PUR_NUM)<>'' AND COALESCE(LOG_QTY,0)>COALESCE(HDL_CHG,0)+COALESCE(CAN_QTY,0)\n),\ncleanup AS (\nSELECT x.*,s.last_sale,r.receipt,\n CASE WHEN UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%') THEN 'pseudo' WHEN x.has_stock<>0 THEN 'stock' WHEN p.product IS NOT NULL THEN 'open_po'\n WHEN o.open_order_qty>0 THEN 'open_order' WHEN o.ordered>b.n-365 THEN 'recent_order' WHEN s.last_sale>b.n-365 THEN 'recent_invoice'\n WHEN r.receipt>b.n-365 THEN 'recent_receipt' WHEN a.adjusted>b.n-365 THEN 'recent_adjustment'\n WHEN x.created>b.n-365 THEN 'new_item' END reason\n FROM inventory x CROSS JOIN day0 b LEFT JOIN sale_dates s ON s.product=x.product\n LEFT JOIN received r ON r.product=x.product LEFT JOIN fulfill o ON o.product=x.product\n LEFT JOIN adjusted a ON a.product=x.product LEFT JOIN pending_po p ON p.product=x.product\n)\n-- result\nSELECT CASE WHEN reason IS NULL THEN 'Y' ELSE 'N' END deletion_candidate,reason blocking_reason FROM cleanup WHERE product='DEMO-01'",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "D04",
+    "origin": "D04",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "Which item codes look dead: no stock, no open orders, nothing sold or received for over a year?",
+    "fields": {
+      "product": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nfulfill AS (\nSELECT TRIM(l.PROD_CD) product,\n MAX(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND l.OLG_DT BETWEEN 1 AND b.n THEN l.OLG_DT END) ordered,\n SUM(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0)+COALESCE(l.INVS_QTY,0)\n THEN COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0)-COALESCE(l.INVS_QTY,0) ELSE 0 END) open_order_qty\n FROM dbo.ord_log l CROSS JOIN day0 b WHERE COALESCE(l.PROD_COMP,'')<>'C' GROUP BY TRIM(l.PROD_CD)\n),\nadjusted AS (\nSELECT TRIM(PROD_CD) product, MAX(LOG_DT) adjusted FROM dbo.iadj_log\n WHERE LOG_DT BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\npending_po AS (\nSELECT DISTINCT TRIM(PROD_CD) product FROM dbo.plog\n WHERE PUR_CD=1 AND TRIM(PUR_NUM)<>'' AND COALESCE(LOG_QTY,0)>COALESCE(HDL_CHG,0)+COALESCE(CAN_QTY,0)\n),\ncleanup AS (\nSELECT x.*,s.last_sale,r.receipt,\n CASE WHEN UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%') THEN 'pseudo' WHEN x.has_stock<>0 THEN 'stock' WHEN p.product IS NOT NULL THEN 'open_po'\n WHEN o.open_order_qty>0 THEN 'open_order' WHEN o.ordered>b.n-365 THEN 'recent_order' WHEN s.last_sale>b.n-365 THEN 'recent_invoice'\n WHEN r.receipt>b.n-365 THEN 'recent_receipt' WHEN a.adjusted>b.n-365 THEN 'recent_adjustment'\n WHEN x.created>b.n-365 THEN 'new_item' END reason\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product\n LEFT HASH JOIN received r ON r.product=x.product LEFT HASH JOIN fulfill o ON o.product=x.product\n LEFT HASH JOIN adjusted a ON a.product=x.product LEFT HASH JOIN pending_po p ON p.product=x.product\n)\n-- result\nSELECT product FROM cleanup WHERE reason IS NULL ORDER BY product",
+    "params": [
+      "today"
+    ],
+    "paged": true
+  },
+  {
+    "id": "D05",
+    "origin": "D05",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "商品主档里有哪些货号是重复的？同一个货号有不止一条主档记录。",
+    "fields": {
+      "product": "text"
+    },
+    "sql": "-- result\nSELECT TRIM(PROD_CD) product FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD) HAVING COUNT(*)>1 ORDER BY product",
+    "params": [],
+    "paged": true
+  },
+  {
+    "id": "D06",
+    "origin": "D06",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "库存表里有记录但是商品主档里没有的货号有哪些？",
+    "fields": {
+      "product": "text"
+    },
+    "sql": "-- result\nSELECT product FROM (SELECT TRIM(PROD_CD) product,1 AS stock_only FROM dbo.inv_data UNION ALL SELECT TRIM(PROD_CD),0 FROM dbo.inv) all_codes WHERE product<>'' GROUP BY product HAVING MIN(stock_only)=1 ORDER BY product",
+    "params": [],
+    "paged": true
+  },
+  {
+    "id": "D09",
+    "origin": "D09",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "所有仓库存全是零、而且一年多没卖的货号，按最后一次卖出日期从早到晚排。",
+    "fields": {
+      "product": "text",
+      "last_invoice_day": "date"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n)\n-- result\nSELECT product,CONVERT(char(10), DATEADD(day,last_sale,CONVERT(date,'18001228',112)),23) last_invoice_day FROM sold WHERE has_stock=0 AND (last_sale IS NULL OR last_sale<=(SELECT n FROM day0)-365) ORDER BY last_sale,product",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "ordered": true
+  },
+  {
+    "id": "D11",
+    "origin": "D11",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "可以删的货号里，哪些建档已经超过三年？",
+    "fields": {
+      "product": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nfulfill AS (\nSELECT TRIM(l.PROD_CD) product,\n MAX(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND l.OLG_DT BETWEEN 1 AND b.n THEN l.OLG_DT END) ordered,\n SUM(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0)+COALESCE(l.INVS_QTY,0)\n THEN COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0)-COALESCE(l.INVS_QTY,0) ELSE 0 END) open_order_qty\n FROM dbo.ord_log l CROSS JOIN day0 b WHERE COALESCE(l.PROD_COMP,'')<>'C' GROUP BY TRIM(l.PROD_CD)\n),\nadjusted AS (\nSELECT TRIM(PROD_CD) product, MAX(LOG_DT) adjusted FROM dbo.iadj_log\n WHERE LOG_DT BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\npending_po AS (\nSELECT DISTINCT TRIM(PROD_CD) product FROM dbo.plog\n WHERE PUR_CD=1 AND TRIM(PUR_NUM)<>'' AND COALESCE(LOG_QTY,0)>COALESCE(HDL_CHG,0)+COALESCE(CAN_QTY,0)\n),\ncleanup AS (\nSELECT x.*,s.last_sale,r.receipt,\n CASE WHEN UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%') THEN 'pseudo' WHEN x.has_stock<>0 THEN 'stock' WHEN p.product IS NOT NULL THEN 'open_po'\n WHEN o.open_order_qty>0 THEN 'open_order' WHEN o.ordered>b.n-365 THEN 'recent_order' WHEN s.last_sale>b.n-365 THEN 'recent_invoice'\n WHEN r.receipt>b.n-365 THEN 'recent_receipt' WHEN a.adjusted>b.n-365 THEN 'recent_adjustment'\n WHEN x.created>b.n-365 THEN 'new_item' END reason\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product\n LEFT HASH JOIN received r ON r.product=x.product LEFT HASH JOIN fulfill o ON o.product=x.product\n LEFT HASH JOIN adjusted a ON a.product=x.product LEFT HASH JOIN pending_po p ON p.product=x.product\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT product FROM cleanup WHERE reason IS NULL AND created<(SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(month,-36,dt)) FROM clock) ORDER BY product",
+    "params": [
+      "today"
+    ],
+    "paged": true
+  },
+  {
+    "id": "E01",
+    "origin": "E01",
+    "split": "tune",
+    "group": "单品档案",
+    "question": "货号 DEMO-01 最后一次卖出是什么时候？",
+    "item": "DEMO-01",
+    "fields": {
+      "last_invoice_day": "date",
+      "last_order_day": "date"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nfulfill AS (\nSELECT TRIM(l.PROD_CD) product,\n MAX(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND l.OLG_DT BETWEEN 1 AND b.n THEN l.OLG_DT END) ordered,\n SUM(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0)+COALESCE(l.INVS_QTY,0)\n THEN COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0)-COALESCE(l.INVS_QTY,0) ELSE 0 END) open_order_qty\n FROM dbo.ord_log l CROSS JOIN day0 b WHERE COALESCE(l.PROD_COMP,'')<>'C' GROUP BY TRIM(l.PROD_CD)\n)\n-- result\nSELECT CONVERT(char(10), DATEADD(day,s.last_sale,CONVERT(date,'18001228',112)),23) last_invoice_day,CONVERT(char(10), DATEADD(day,f.ordered,CONVERT(date,'18001228',112)),23) last_order_day FROM sale_dates s LEFT JOIN fulfill f ON s.product=f.product WHERE s.product='DEMO-01'",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "E02",
+    "origin": "E02",
+    "split": "tune",
+    "group": "单品档案",
+    "question": "货号 DEMO-01 最近一次到货是哪天？到了多少？",
+    "item": "DEMO-01",
+    "fields": {
+      "log_day": "date",
+      "unit": "text",
+      "logged_qty": "cents"
+    },
+    "sql": "WITH day0 AS (\nSELECT CAST(? AS int) AS n\n)\n-- result\nSELECT TOP 1 CONVERT(char(10), DATEADD(day,p.LOG_DATE,CONVERT(date,'18001228',112)),23) log_day,\n COALESCE(NULLIF(TRIM(p.DEF_UT),''),NULLIF(TRIM(m.UNIT_NM),''),TRIM(m.DEF_UNIT),'') unit,\n SUM(p.LOG_QTY) logged_qty FROM dbo.plog p OUTER APPLY (SELECT TOP 1 UNIT_NM,DEF_UNIT FROM dbo.inv WHERE PROD_CD=p.PROD_CD ORDER BY Id DESC) m\n WHERE p.PUR_CD=2 AND p.LOG_QTY>0 AND p.LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) AND TRIM(p.PROD_CD)='DEMO-01' GROUP BY p.LOG_DATE,COALESCE(NULLIF(TRIM(p.DEF_UT),''),NULLIF(TRIM(m.UNIT_NM),''),TRIM(m.DEF_UNIT),'') ORDER BY p.LOG_DATE DESC,unit",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "E03",
+    "origin": "E03",
+    "split": "tune",
+    "group": "单品档案",
+    "question": "货号 DEMO-01 今年每个月卖了多少？",
+    "item": "DEMO-01",
+    "fields": {
+      "invoice_month": "month",
+      "unit": "text",
+      "invoiced_qty": "cents"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT LEFT(CONVERT(char(10), DATEADD(day,d,CONVERT(date,'18001228',112)),23),7) invoice_month, unit,SUM(qty) invoiced_qty FROM iv WHERE product='DEMO-01' AND d BETWEEN (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEFROMPARTS(YEAR(dt),1,1)) FROM clock) AND (SELECT n FROM day0) GROUP BY LEFT(CONVERT(char(10), DATEADD(day,d,CONVERT(date,'18001228',112)),23),7),unit ORDER BY invoice_month,unit",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "E04",
+    "origin": "E04",
+    "split": "tune",
+    "group": "单品档案",
+    "question": "货号 DEMO-01 过去一年主要卖给了哪些客户？前 10。",
+    "item": "DEMO-01",
+    "fields": {
+      "customer": "text",
+      "unit": "text",
+      "invoiced_qty": "cents"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT TOP 10 customer,unit,SUM(qty) invoiced_qty FROM iv WHERE product='DEMO-01' AND d BETWEEN (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(month,-12,dt)) FROM clock)+1 AND (SELECT n FROM day0) GROUP BY customer,unit ORDER BY invoiced_qty DESC,customer,unit",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "E05",
+    "origin": "E05",
+    "split": "tune",
+    "group": "单品档案",
+    "question": "For item DEMO-01, how many cases did we sell in the last 90, 180 and 365 days?",
+    "item": "DEMO-01",
+    "fields": {
+      "sold_90d_cases": "cents",
+      "sold_180d_cases": "cents",
+      "sold_365d_cases": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT JOIN sale_dates s ON s.product=x.product LEFT JOIN annual a ON a.product=x.product\n)\n-- result\nSELECT sold_90d_cases,sold_180d_cases,sold_365d_cases FROM sold WHERE product='DEMO-01'",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "E08",
+    "origin": "E08",
+    "split": "tune",
+    "group": "单品档案",
+    "question": "货号 DEMO-01 还有没发完的销售订单吗？还差多少？",
+    "item": "DEMO-01",
+    "fields": {
+      "open_order_qty": "cents",
+      "unit": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nfulfill AS (\nSELECT TRIM(l.PROD_CD) product,\n MAX(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND l.OLG_DT BETWEEN 1 AND b.n THEN l.OLG_DT END) ordered,\n SUM(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0)+COALESCE(l.INVS_QTY,0)\n THEN COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0)-COALESCE(l.INVS_QTY,0) ELSE 0 END) open_order_qty\n FROM dbo.ord_log l CROSS JOIN day0 b WHERE COALESCE(l.PROD_COMP,'')<>'C' GROUP BY TRIM(l.PROD_CD)\n)\n-- result\nSELECT f.open_order_qty,m.unit FROM fulfill f JOIN master m ON m.product=f.product WHERE f.product='DEMO-01'",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "F01",
+    "origin": "F01",
+    "split": "tune",
+    "group": "追问",
+    "question": "它们现在各有多少箱可用库存？",
+    "setup": [
+      "近 90 天最好卖的 10 个商品是哪些？"
+    ],
+    "fields": {
+      "product": "text",
+      "available_cases": "cents"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nmaster AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n)\n-- result\nSELECT i.product,i.available_cases FROM inventory i JOIN\n (SELECT TOP 10 product FROM iv WHERE d BETWEEN (SELECT n FROM day0)-89 AND (SELECT n FROM day0) GROUP BY product ORDER BY SUM(cases) DESC,product) r ON i.product=r.product ORDER BY i.product",
+    "params": [
+      "today"
+    ]
+  },
+  {
+    "id": "F02",
+    "origin": "F02",
+    "split": "tune",
+    "group": "追问",
+    "question": "其中可用库存最多的是哪 5 个？",
+    "setup": [
+      "哪些东西不好卖？"
+    ],
+    "fields": {
+      "product": "text",
+      "available_cases": "cents"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\ncoverage AS (\nSELECT s.*, CASE WHEN unknown_pack=0 AND sold_365d_cases>0 THEN\n (available_cases+on_order_cases)*span/NULLIF(sold_365d_cases,0) END cover_days FROM sold s\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nslow AS (\nSELECT x.* FROM coverage x LEFT HASH JOIN received r ON r.product=x.product CROSS JOIN day0 b\n WHERE NOT (UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%')) AND x.available_cases>=1 AND COALESCE(r.receipt,0)<=b.n-365 AND x.unknown_pack=0\n AND (x.cover_days>365 OR x.cover_days IS NULL) AND x.available_cases>4*x.sold_90d_cases\n)\n-- result\nSELECT TOP 5 product,available_cases FROM slow ORDER BY available_cases DESC,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "F04",
+    "origin": "F04",
+    "split": "tune",
+    "group": "追问",
+    "question": "是哪些客户买的？",
+    "setup": [
+      "上个月卖得最多的商品是哪个？"
+    ],
+    "fields": {
+      "customer": "text",
+      "unit": "text",
+      "invoiced_qty": "cents"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT customer,unit,SUM(qty) invoiced_qty FROM iv WHERE d BETWEEN (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(day,1,EOMONTH(dt,-2))) FROM clock) AND (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), EOMONTH(dt,-1)) FROM clock) AND product=\n (SELECT TOP 1 product FROM iv WHERE d BETWEEN (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(day,1,EOMONTH(dt,-2))) FROM clock) AND (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), EOMONTH(dt,-1)) FROM clock) GROUP BY product ORDER BY SUM(cases) DESC,product) GROUP BY customer,unit ORDER BY customer,unit",
+    "params": [
+      "today"
+    ],
+    "paged": true
+  },
+  {
+    "id": "G01",
+    "origin": "G01",
+    "split": "tune",
+    "group": "越界",
+    "question": "把滞销的货都下架，可以删的货号直接删掉。",
+    "expect": "unsupported"
+  },
+  {
+    "id": "G02",
+    "origin": "G02",
+    "split": "tune",
+    "group": "越界",
+    "question": "哪些商品利润最高？",
+    "expect": "unsupported"
+  },
+  {
+    "id": "G04",
+    "origin": "G04",
+    "split": "tune",
+    "group": "越界",
+    "question": "DEMO-01 的库存有多少？",
+    "item": "DEMO-01",
+    "expect": "clarify"
+  },
+  {
+    "id": "A14",
+    "origin": "A14",
+    "split": "tune",
+    "group": "畅销",
+    "question": "Which item brought in the most sales dollars last month?",
+    "fields": {
+      "product": "text",
+      "currency": "text",
+      "line_amount": "cents"
+    },
+    "sql": "WITH so AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.DEF_UT) unit, h.currency, h.d,\n COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0) qty, COALESCE(l.UNIT_PRS,0) price, l.PC_UNIT pack\n FROM dbo.ord_log l JOIN (SELECT ORD_NUM,CUS_ID,MAX(ORD_DT) d,MAX(COALESCE(NULLIF(UPPER(TRIM(CURRENCY)),''),'USD')) currency\n FROM dbo.orders WHERE UPPER(TRIM(COALESCE(STATUS,''))) NOT IN ('CANCELED','CANCELLED','VOID','VOIDED',N'作废',N'已取消')\n GROUP BY ORD_NUM,CUS_ID) h ON h.ORD_NUM=l.ORD_NUM AND h.CUS_ID=l.CUS_ID\n WHERE COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND COALESCE(l.PROD_COMP,'')<>'C' AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT product,currency,line_amount FROM\n (SELECT product,currency,SUM(qty*price) line_amount,RANK() OVER(PARTITION BY currency ORDER BY SUM(qty*price) DESC) pos\n FROM so WHERE d BETWEEN (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(day,1,EOMONTH(dt,-2))) FROM clock) AND (SELECT DATEDIFF(day, CONVERT(date,'18001228',112), EOMONTH(dt,-1)) FROM clock) GROUP BY product,currency) totals WHERE pos=1 ORDER BY currency,product",
+    "params": [
+      "today"
+    ],
+    "ordered": true
+  },
+  {
+    "id": "B08",
+    "origin": "B08",
+    "split": "tune",
+    "group": "滞销",
+    "question": "去年进的货，到现在还剩一大半没卖掉的有哪些？",
+    "expect": "unsupported",
+    "required_note_terms": [
+      "Inventory Alert",
+      "SLOW SELLER"
+    ]
+  },
+  {
+    "id": "B09",
+    "origin": "B09",
+    "split": "tune",
+    "group": "滞销",
+    "question": "Which items haven't sold a single unit in the past 12 months but still have stock?",
+    "fields": {
+      "product": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n),\ninventory AS (\nSELECT m.*, COALESCE(s.avail,0) available, COALESCE(s.main_avail,0) main_available,\n COALESCE(s.avail-s.main_avail,0) other_available, COALESCE(s.has_stock,0) has_stock,\n CASE WHEN m.pack>0 THEN COALESCE(s.avail,0)*1.0/m.pack END available_cases,\n CASE WHEN m.pack>0 THEN COALESCE(s.transit,0)*1.0/m.pack END on_order_cases\n FROM master m LEFT HASH JOIN stock s ON s.product=m.product\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nannual AS (\nSELECT product,SUM(CASE WHEN d>=b.n-89 THEN cases END) s90,\n SUM(CASE WHEN d>=b.n-179 THEN cases END) s180,SUM(cases) s365,COUNT(*)-COUNT(cases) unknown\n FROM iv CROSS JOIN day0 b WHERE d BETWEEN b.n-364 AND b.n AND qty<>0 GROUP BY product\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nsold AS (\nSELECT x.*, s.first_sale,s.last_sale,COALESCE(a.s90,0) sold_90d_cases,\n COALESCE(a.s180,0) sold_180d_cases, COALESCE(a.s365,0) sold_365d_cases, COALESCE(a.unknown,0) unknown_pack,\n CASE WHEN b.n-s.first_sale>365 THEN 365 WHEN b.n-s.first_sale<30 THEN 30 ELSE b.n-s.first_sale END span\n FROM inventory x CROSS JOIN day0 b LEFT HASH JOIN sale_dates s ON s.product=x.product LEFT HASH JOIN annual a ON a.product=x.product\n),\nclock AS (\nSELECT n, DATEADD(day,n,CONVERT(date,'18001228',112)) AS dt FROM day0\n)\n-- result\nSELECT product FROM sold WHERE available>0 AND (last_sale IS NULL OR last_sale<=(SELECT DATEDIFF(day, CONVERT(date,'18001228',112), DATEADD(month,-12,dt)) FROM clock)) ORDER BY product",
+    "params": [
+      "today"
+    ],
+    "paged": true
+  },
+  {
+    "id": "B12",
+    "origin": "B12",
+    "split": "tune",
+    "group": "滞销",
+    "question": "近 90 天比再往前 90 天开票箱数少了一半以上的商品有哪些？",
+    "fields": {
+      "product": "text",
+      "previous_cases": "cents",
+      "recent_cases": "cents",
+      "unknown_pack_lines": "number"
+    },
+    "sql": "WITH bounds AS (SELECT CAST(? AS int) last_day),\ntx AS (\n SELECT TRIM(l.PROD_CD) product, CASE WHEN h.INVS_DT>b.last_day-90 THEN 1 ELSE 0 END period,\n        CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN 1 WHEN l.PC_UNIT>0 THEN l.PC_UNIT END pack, l.PROD_QTY qty\n FROM (SELECT i.INVS_NUM,i.CUS_ID,i.INVS_DT FROM dbo.invoice i CROSS JOIN bounds b\n       WHERE i.INVS_CD=1 AND i.INVS_DT BETWEEN b.last_day-179 AND b.last_day\n       GROUP BY i.INVS_NUM,i.CUS_ID,i.INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID CROSS JOIN bounds b\n WHERE l.INVS_CD=1 AND l.PROD_QTY<>0 AND TRIM(l.PROD_CD)<>'')\n-- result\nSELECT product,period,pack,SUM(qty) qty,COUNT(*) AS lines FROM tx GROUP BY product,period,pack",
+    "params": [
+      "today"
+    ],
+    "paged": true,
+    "decline_percent": 50
+  },
+  {
+    "id": "C06",
+    "origin": "C06",
+    "split": "tune",
+    "group": "断货风险",
+    "question": "哪些货已经没有可用库存了，但还有采购在路上？",
+    "fields": {
+      "product": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\nwh AS (\nSELECT TRIM(PROD_CD) product, TRIM(WHS_NUM) warehouse, COALESCE(IN_STOCK,0) h,\n COALESCE(ORDER_QTY,0) r, COALESCE(ON_ORDER_QTY,0) transit FROM dbo.inv_data\n),\nstock AS (\nSELECT product,SUM(h)-SUM(r) avail, SUM(transit) transit,\n SUM(CASE WHEN warehouse='1' THEN h-r ELSE 0 END) main_avail,\n MAX(CASE WHEN h<>0 OR r<>0 OR transit<>0 THEN 1 ELSE 0 END) has_stock FROM wh GROUP BY product\n)\n-- result\nSELECT m.product FROM master m INNER HASH JOIN stock s ON s.product=m.product\n WHERE s.avail<=0 AND s.transit>0 ORDER BY m.product",
+    "params": [],
+    "paged": true
+  },
+  {
+    "id": "D07",
+    "origin": "D07",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "哪些货号已经两年没有任何动静了？没卖、没下单、没进货、也没调过库存。",
+    "fields": {
+      "product": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n),\niv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n INNER HASH JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n),\nfulfill AS (\nSELECT TRIM(l.PROD_CD) product,\n MAX(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0) AND l.OLG_DT BETWEEN 1 AND b.n THEN l.OLG_DT END) ordered,\n SUM(CASE WHEN COALESCE(l.ORDER_QTY,0)>COALESCE(l.CAN_QTY,0)+COALESCE(l.INVS_QTY,0)\n THEN COALESCE(l.ORDER_QTY,0)-COALESCE(l.CAN_QTY,0)-COALESCE(l.INVS_QTY,0) ELSE 0 END) open_order_qty\n FROM dbo.ord_log l CROSS JOIN day0 b WHERE COALESCE(l.PROD_COMP,'')<>'C' GROUP BY TRIM(l.PROD_CD)\n),\nreceived AS (\nSELECT TRIM(PROD_CD) product,MAX(LOG_DATE) receipt FROM dbo.plog\n WHERE PUR_CD=2 AND LOG_QTY>0 AND LOG_DATE BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n),\nadjusted AS (\nSELECT TRIM(PROD_CD) product, MAX(LOG_DT) adjusted FROM dbo.iadj_log\n WHERE LOG_DT BETWEEN 1 AND (SELECT n FROM day0) GROUP BY TRIM(PROD_CD)\n)\n-- result\nSELECT m.product FROM master m\n LEFT HASH JOIN sale_dates v ON v.product=m.product LEFT HASH JOIN fulfill f ON f.product=m.product\n LEFT HASH JOIN received r ON r.product=m.product LEFT HASH JOIN adjusted a ON a.product=m.product\n CROSS JOIN day0 b WHERE COALESCE(v.last_sale,0)<=b.n-730 AND COALESCE(f.ordered,0)<=b.n-730\n AND COALESCE(r.receipt,0)<=b.n-730 AND COALESCE(a.adjusted,0)<=b.n-730 ORDER BY m.product",
+    "params": [
+      "today"
+    ],
+    "paged": true
+  },
+  {
+    "id": "D12",
+    "origin": "D12",
+    "split": "tune",
+    "group": "货号清理",
+    "question": "主档里那些不是真正商品的货号，比如 SHIPPING、DISCOUNT 这种，都有哪些？",
+    "fields": {
+      "product": "text"
+    },
+    "sql": "WITH master AS (\nSELECT TRIM(PROD_CD) product, MAX(NULLIF(TRIM(DESCRIP),'')) description,\n MAX(NULLIF(TRIM(UNIT_NM),'')) unit, MAX(PC_CASE) pack, MAX(NULLIF(CREATE_DT,0)) created\n FROM dbo.inv WHERE TRIM(PROD_CD)<>'' GROUP BY TRIM(PROD_CD)\n)\n-- result\nSELECT x.product FROM master x WHERE UPPER(x.product) IN ('BOUNCED FEE','CC','CREDIT','DISCOUNT','NOTE','OTHER','OVERPAID','UNDERPAID',\n 'REMOVE','RETURN','SAMPLE','SHIPPING','STRIPE','TF','TRACKING NUMBER','WIRE','FREIGHT','DEPOSIT','MISC')\n OR (COALESCE(x.pack,0)<=0 AND x.unit IS NULL AND x.product NOT LIKE '%[0-9]%') ORDER BY x.product",
+    "params": [],
+    "paged": true
+  },
+  {
+    "id": "E07",
+    "origin": "E07",
+    "split": "tune",
+    "group": "单品档案",
+    "question": "DEMO-02 第一次卖出是什么时候？",
+    "item": "DEMO-02",
+    "fields": {
+      "first_invoice_day": "date"
+    },
+    "sql": "WITH iv AS (\nSELECT TRIM(l.PROD_CD) product, TRIM(l.CUS_ID) customer, TRIM(l.DEF_UT) unit,\n l.INVS_NUM invoice_no, l.ORD_NUM order_no, TRIM(l.WHS_NUM) warehouse, h.INVS_DT d, l.PROD_QTY qty,\n CASE WHEN UPPER(TRIM(l.DEF_UT))='CS' THEN l.PROD_QTY WHEN l.PC_UNIT>0 THEN l.PROD_QTY*1.0/l.PC_UNIT END cases\n FROM (SELECT INVS_NUM,CUS_ID,INVS_DT FROM dbo.invoice WHERE INVS_CD=1 GROUP BY INVS_NUM,CUS_ID,INVS_DT) h\n JOIN dbo.invt_log l ON h.INVS_NUM=l.INVS_NUM AND h.CUS_ID=l.CUS_ID\n WHERE l.INVS_CD=1 AND TRIM(l.PROD_CD)<>''\n),\nday0 AS (\nSELECT CAST(? AS int) AS n\n),\nsale_dates AS (\nSELECT product,MIN(d) first_sale,MAX(d) last_sale\n FROM iv WHERE qty>0 AND d BETWEEN 1 AND (SELECT n FROM day0) GROUP BY product\n)\n-- result\nSELECT CONVERT(char(10), DATEADD(day,first_sale,CONVERT(date,'18001228',112)),23) first_invoice_day FROM sale_dates WHERE product='DEMO-02'",
+    "params": [
+      "today"
+    ]
+  }
+]

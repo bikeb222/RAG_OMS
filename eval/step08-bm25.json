@@ -1,0 +1,1182 @@
+{
+  "cases_sha256_lf": "46bfbf8d8e519ccdd134a5005c09c8a91b012e28c1abee8e35f7072738cff1e6",
+  "index": {
+    "source": "demo.json",
+    "source_sha256": "4dfc1b7f13880f026e03f6883fae0bb0f1f52885f43eaa1358d19b12878a7879",
+    "topics_sha256": "69cfc94e513c3d9828540c429614772e1e5221d17c4894a573520f9ce436990d",
+    "source_tables": 16,
+    "source_schema_tables": 16,
+    "source_schema_columns": 109,
+    "indexed_schema_tables": 16,
+    "business_topics": 18,
+    "indexed_documents": 34
+  },
+  "sqlite_version": "3.50.4",
+  "k": 5,
+  "overall": {
+    "questions": 40,
+    "topic_hits": 32,
+    "topic_recall_at_5": 0.8,
+    "topic_first": 21,
+    "rival_ahead": 14,
+    "rival_only": 7,
+    "both_absent": 1,
+    "column_hits": 43,
+    "required_columns": 330,
+    "column_recall_at_5": 0.1303030303030303,
+    "schema_complete": 2
+  },
+  "by_topic": {
+    "inventory.all": {
+      "questions": 10,
+      "topic_hits": 9,
+      "topic_recall_at_5": 0.9,
+      "topic_first": 7,
+      "rival_ahead": 3,
+      "rival_only": 1,
+      "both_absent": 0,
+      "column_hits": 3,
+      "required_columns": 30,
+      "column_recall_at_5": 0.1,
+      "schema_complete": 1
+    },
+    "inventory.detail": {
+      "questions": 10,
+      "topic_hits": 7,
+      "topic_recall_at_5": 0.7,
+      "topic_first": 3,
+      "rival_ahead": 5,
+      "rival_only": 2,
+      "both_absent": 1,
+      "column_hits": 4,
+      "required_columns": 40,
+      "column_recall_at_5": 0.1,
+      "schema_complete": 1
+    },
+    "po.open_lines": {
+      "questions": 10,
+      "topic_hits": 6,
+      "topic_recall_at_5": 0.6,
+      "topic_first": 4,
+      "rival_ahead": 5,
+      "rival_only": 4,
+      "both_absent": 0,
+      "column_hits": 18,
+      "required_columns": 130,
+      "column_recall_at_5": 0.13846153846153847,
+      "schema_complete": 0
+    },
+    "receiving.batch": {
+      "questions": 10,
+      "topic_hits": 10,
+      "topic_recall_at_5": 1.0,
+      "topic_first": 7,
+      "rival_ahead": 1,
+      "rival_only": 0,
+      "both_absent": 0,
+      "column_hits": 18,
+      "required_columns": 130,
+      "column_recall_at_5": 0.13846153846153847,
+      "schema_complete": 0
+    }
+  },
+  "by_group": {
+    "业务直问": {
+      "questions": 8,
+      "topic_hits": 8,
+      "topic_recall_at_5": 1.0,
+      "topic_first": 7,
+      "rival_ahead": 0,
+      "rival_only": 0,
+      "both_absent": 0,
+      "column_hits": 0,
+      "required_columns": 66,
+      "column_recall_at_5": 0.0,
+      "schema_complete": 0
+    },
+    "中文同义改写": {
+      "questions": 16,
+      "topic_hits": 10,
+      "topic_recall_at_5": 0.625,
+      "topic_first": 7,
+      "rival_ahead": 5,
+      "rival_only": 5,
+      "both_absent": 1,
+      "column_hits": 0,
+      "required_columns": 132,
+      "column_recall_at_5": 0.0,
+      "schema_complete": 0
+    },
+    "字段问法": {
+      "questions": 8,
+      "topic_hits": 8,
+      "topic_recall_at_5": 1.0,
+      "topic_first": 6,
+      "rival_ahead": 2,
+      "rival_only": 0,
+      "both_absent": 0,
+      "column_hits": 43,
+      "required_columns": 66,
+      "column_recall_at_5": 0.6515151515151515,
+      "schema_complete": 2
+    },
+    "跨域干扰": {
+      "questions": 8,
+      "topic_hits": 6,
+      "topic_recall_at_5": 0.75,
+      "topic_first": 1,
+      "rival_ahead": 7,
+      "rival_only": 2,
+      "both_absent": 0,
+      "column_hits": 0,
+      "required_columns": 66,
+      "column_recall_at_5": 0.0,
+      "schema_complete": 0
+    }
+  },
+  "observations": [
+    {
+      "id": "ALL-01",
+      "topic": "inventory.all",
+      "group": "业务直问",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "inventory.all",
+        "product.activity",
+        "inventory.warehouse",
+        "sales.product_orders",
+        "receiving.batch"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 3,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD"
+      ]
+    },
+    {
+      "id": "ALL-02",
+      "topic": "inventory.all",
+      "group": "业务直问",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "inventory.all",
+        "format.clarion",
+        "receiving.batch",
+        "po.open_lines",
+        "product.activity"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 3,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD"
+      ]
+    },
+    {
+      "id": "ALL-03",
+      "topic": "inventory.all",
+      "group": "中文同义改写",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "inventory.all",
+        "inventory.slow",
+        "product.activity",
+        "sales.product_orders",
+        "inventory.cover"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 3,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD"
+      ]
+    },
+    {
+      "id": "ALL-04",
+      "topic": "inventory.all",
+      "group": "中文同义改写",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "inventory.all",
+        "receiving.batch"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 3,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD"
+      ]
+    },
+    {
+      "id": "ALL-05",
+      "topic": "inventory.all",
+      "group": "中文同义改写",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "inventory.all",
+        "catalog.barcode"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 3,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD"
+      ]
+    },
+    {
+      "id": "ALL-06",
+      "topic": "inventory.all",
+      "group": "中文同义改写",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "inventory.all",
+        "inventory.cover",
+        "product.activity",
+        "sales.product_orders",
+        "catalog.barcode"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 3,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD"
+      ]
+    },
+    {
+      "id": "ALL-07",
+      "topic": "inventory.all",
+      "group": "字段问法",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "inventory.all",
+        "inventory.warehouse",
+        "inventory.detail",
+        "catalog.import_units",
+        "finance.payment"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 3,
+      "schema_top5": [],
+      "required_column_count": 3,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD"
+      ]
+    },
+    {
+      "id": "ALL-08",
+      "topic": "inventory.all",
+      "group": "字段问法",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "inventory.detail",
+        "inventory.all",
+        "inventory.cover",
+        "inventory.slow",
+        "inventory.warehouse"
+      ],
+      "topic_rank": 2,
+      "rival_rank": 1,
+      "schema_top5": [
+        "schema:dbo.inv_data:0",
+        "schema:dbo.ord_log:0",
+        "schema:dbo.iadj_log:0",
+        "schema:dbo.invt_log:0",
+        "schema:dbo.plog:0"
+      ],
+      "required_column_count": 3,
+      "missing_columns": []
+    },
+    {
+      "id": "ALL-09",
+      "topic": "inventory.all",
+      "group": "跨域干扰",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "inventory.detail",
+        "inventory.cover",
+        "inventory.warehouse",
+        "inventory.all",
+        "sales.orders"
+      ],
+      "topic_rank": 4,
+      "rival_rank": 1,
+      "schema_top5": [],
+      "required_column_count": 3,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD"
+      ]
+    },
+    {
+      "id": "ALL-10",
+      "topic": "inventory.all",
+      "group": "跨域干扰",
+      "rival": "inventory.detail",
+      "topic_top5": [
+        "po.open_lines",
+        "catalog.cleanup",
+        "inventory.cover",
+        "inventory.warehouse",
+        "inventory.detail"
+      ],
+      "topic_rank": null,
+      "rival_rank": 5,
+      "schema_top5": [],
+      "required_column_count": 3,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD"
+      ]
+    },
+    {
+      "id": "DET-01",
+      "topic": "inventory.detail",
+      "group": "业务直问",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.detail",
+        "inventory.warehouse",
+        "sales.product_orders",
+        "product.activity",
+        "inventory.all"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 5,
+      "schema_top5": [],
+      "required_column_count": 4,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD",
+        "dbo.inv_data.WHS_NUM"
+      ]
+    },
+    {
+      "id": "DET-02",
+      "topic": "inventory.detail",
+      "group": "业务直问",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.detail",
+        "inventory.all",
+        "inventory.warehouse"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 2,
+      "schema_top5": [],
+      "required_column_count": 4,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD",
+        "dbo.inv_data.WHS_NUM"
+      ]
+    },
+    {
+      "id": "DET-03",
+      "topic": "inventory.detail",
+      "group": "中文同义改写",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.cover",
+        "inventory.detail",
+        "inventory.warehouse"
+      ],
+      "topic_rank": 2,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 4,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD",
+        "dbo.inv_data.WHS_NUM"
+      ]
+    },
+    {
+      "id": "DET-04",
+      "topic": "inventory.detail",
+      "group": "中文同义改写",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.cover",
+        "product.activity",
+        "sales.product_orders",
+        "inventory.all"
+      ],
+      "topic_rank": null,
+      "rival_rank": 4,
+      "schema_top5": [],
+      "required_column_count": 4,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD",
+        "dbo.inv_data.WHS_NUM"
+      ]
+    },
+    {
+      "id": "DET-05",
+      "topic": "inventory.detail",
+      "group": "中文同义改写",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.cover",
+        "inventory.slow",
+        "product.activity",
+        "sales.product_orders",
+        "po.open_lines"
+      ],
+      "topic_rank": null,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 4,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD",
+        "dbo.inv_data.WHS_NUM"
+      ]
+    },
+    {
+      "id": "DET-06",
+      "topic": "inventory.detail",
+      "group": "中文同义改写",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.cover",
+        "product.activity",
+        "sales.product_orders",
+        "sales.product_rank",
+        "inventory.all"
+      ],
+      "topic_rank": null,
+      "rival_rank": 5,
+      "schema_top5": [],
+      "required_column_count": 4,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD",
+        "dbo.inv_data.WHS_NUM"
+      ]
+    },
+    {
+      "id": "DET-07",
+      "topic": "inventory.detail",
+      "group": "字段问法",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.detail",
+        "inventory.all",
+        "receiving.batch",
+        "website.identity",
+        "inventory.warehouse"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 2,
+      "schema_top5": [
+        "schema:dbo.inv_data:0",
+        "schema:dbo.ord_log:0",
+        "schema:dbo.iadj_log:0",
+        "schema:dbo.invt_log:0",
+        "schema:dbo.plog:0"
+      ],
+      "required_column_count": 4,
+      "missing_columns": []
+    },
+    {
+      "id": "DET-08",
+      "topic": "inventory.detail",
+      "group": "字段问法",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.warehouse",
+        "inventory.all",
+        "inventory.detail",
+        "sales.product_orders",
+        "inventory.cover"
+      ],
+      "topic_rank": 3,
+      "rival_rank": 2,
+      "schema_top5": [],
+      "required_column_count": 4,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD",
+        "dbo.inv_data.WHS_NUM"
+      ]
+    },
+    {
+      "id": "DET-09",
+      "topic": "inventory.detail",
+      "group": "跨域干扰",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.all",
+        "inventory.detail",
+        "inventory.warehouse",
+        "inventory.cover",
+        "receiving.batch"
+      ],
+      "topic_rank": 2,
+      "rival_rank": 1,
+      "schema_top5": [],
+      "required_column_count": 4,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD",
+        "dbo.inv_data.WHS_NUM"
+      ]
+    },
+    {
+      "id": "DET-10",
+      "topic": "inventory.detail",
+      "group": "跨域干扰",
+      "rival": "inventory.all",
+      "topic_top5": [
+        "inventory.warehouse",
+        "inventory.all",
+        "inventory.detail",
+        "website.identity",
+        "po.open_lines"
+      ],
+      "topic_rank": 3,
+      "rival_rank": 2,
+      "schema_top5": [],
+      "required_column_count": 4,
+      "missing_columns": [
+        "dbo.inv_data.IN_STOCK",
+        "dbo.inv_data.ORDER_QTY",
+        "dbo.inv_data.PROD_CD",
+        "dbo.inv_data.WHS_NUM"
+      ]
+    },
+    {
+      "id": "PO-01",
+      "topic": "po.open_lines",
+      "group": "业务直问",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "po.open_lines",
+        "sales.product_rank",
+        "inventory.detail",
+        "finance.deposit",
+        "sales.product_orders"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.CAN_QTY",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.HDL_CHG",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM"
+      ]
+    },
+    {
+      "id": "PO-02",
+      "topic": "po.open_lines",
+      "group": "业务直问",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "po.open_lines",
+        "product.activity",
+        "sales.product_orders",
+        "receiving.batch",
+        "sales.orders"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 4,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.CAN_QTY",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.HDL_CHG",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM"
+      ]
+    },
+    {
+      "id": "PO-03",
+      "topic": "po.open_lines",
+      "group": "中文同义改写",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "receiving.batch"
+      ],
+      "topic_rank": null,
+      "rival_rank": 1,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.CAN_QTY",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.HDL_CHG",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM"
+      ]
+    },
+    {
+      "id": "PO-04",
+      "topic": "po.open_lines",
+      "group": "中文同义改写",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "sales.product_orders",
+        "inventory.all",
+        "product.activity",
+        "inventory.cover",
+        "receiving.batch"
+      ],
+      "topic_rank": null,
+      "rival_rank": 5,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.CAN_QTY",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.HDL_CHG",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM"
+      ]
+    },
+    {
+      "id": "PO-05",
+      "topic": "po.open_lines",
+      "group": "中文同义改写",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "receiving.batch"
+      ],
+      "topic_rank": null,
+      "rival_rank": 1,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.CAN_QTY",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.HDL_CHG",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM"
+      ]
+    },
+    {
+      "id": "PO-06",
+      "topic": "po.open_lines",
+      "group": "中文同义改写",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "sales.product_rank",
+        "po.open_lines",
+        "sales.product_orders",
+        "inventory.all",
+        "inventory.detail"
+      ],
+      "topic_rank": 2,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.CAN_QTY",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.HDL_CHG",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM"
+      ]
+    },
+    {
+      "id": "PO-07",
+      "topic": "po.open_lines",
+      "group": "字段问法",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "po.open_lines",
+        "receiving.batch",
+        "product.activity",
+        "catalog.cleanup",
+        "inventory.cover"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 2,
+      "schema_top5": [
+        "schema:dbo.plog:0",
+        "schema:dbo.ord_log:0"
+      ],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM"
+      ]
+    },
+    {
+      "id": "PO-08",
+      "topic": "po.open_lines",
+      "group": "字段问法",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "po.open_lines",
+        "product.activity",
+        "website.identity",
+        "sales.product_orders",
+        "inventory.cover"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [
+        "schema:dbo.plog:0"
+      ],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM"
+      ]
+    },
+    {
+      "id": "PO-09",
+      "topic": "po.open_lines",
+      "group": "跨域干扰",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "receiving.batch",
+        "po.open_lines",
+        "website.identity",
+        "sales.product_orders",
+        "inventory.cover"
+      ],
+      "topic_rank": 2,
+      "rival_rank": 1,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.CAN_QTY",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.HDL_CHG",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM"
+      ]
+    },
+    {
+      "id": "PO-10",
+      "topic": "po.open_lines",
+      "group": "跨域干扰",
+      "rival": "receiving.batch",
+      "topic_top5": [
+        "receiving.batch",
+        "product.activity",
+        "website.identity",
+        "inventory.slow",
+        "sales.product_orders"
+      ],
+      "topic_rank": null,
+      "rival_rank": 1,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.CAN_QTY",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.HDL_CHG",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM"
+      ]
+    },
+    {
+      "id": "RC-01",
+      "topic": "receiving.batch",
+      "group": "业务直问",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "receiving.batch",
+        "website.identity",
+        "po.open_lines",
+        "format.clarion",
+        "inventory.detail"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 3,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.BATCH_NUM",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM",
+        "dbo.plog.WHS_NUM"
+      ]
+    },
+    {
+      "id": "RC-02",
+      "topic": "receiving.batch",
+      "group": "业务直问",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "website.identity",
+        "receiving.batch",
+        "po.open_lines",
+        "catalog.import_units",
+        "inventory.cover"
+      ],
+      "topic_rank": 2,
+      "rival_rank": 3,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.BATCH_NUM",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM",
+        "dbo.plog.WHS_NUM"
+      ]
+    },
+    {
+      "id": "RC-03",
+      "topic": "receiving.batch",
+      "group": "中文同义改写",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "receiving.batch",
+        "catalog.cleanup"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.BATCH_NUM",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM",
+        "dbo.plog.WHS_NUM"
+      ]
+    },
+    {
+      "id": "RC-04",
+      "topic": "receiving.batch",
+      "group": "中文同义改写",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "product.activity",
+        "receiving.batch",
+        "inventory.all",
+        "po.open_lines",
+        "sales.product_orders"
+      ],
+      "topic_rank": 2,
+      "rival_rank": 4,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.BATCH_NUM",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM",
+        "dbo.plog.WHS_NUM"
+      ]
+    },
+    {
+      "id": "RC-05",
+      "topic": "receiving.batch",
+      "group": "中文同义改写",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "receiving.batch",
+        "product.activity",
+        "sales.product_orders",
+        "inventory.cover",
+        "sales.product_rank"
+      ],
+      "topic_rank": 1,
+      "rival_rank": null,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.BATCH_NUM",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM",
+        "dbo.plog.WHS_NUM"
+      ]
+    },
+    {
+      "id": "RC-06",
+      "topic": "receiving.batch",
+      "group": "中文同义改写",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "receiving.batch",
+        "catalog.cleanup",
+        "po.open_lines",
+        "inventory.warehouse"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 3,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.BATCH_NUM",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM",
+        "dbo.plog.WHS_NUM"
+      ]
+    },
+    {
+      "id": "RC-07",
+      "topic": "receiving.batch",
+      "group": "字段问法",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "receiving.batch",
+        "website.identity",
+        "inventory.detail",
+        "po.open_lines",
+        "inventory.warehouse"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 4,
+      "schema_top5": [
+        "schema:dbo.plog:0"
+      ],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM"
+      ]
+    },
+    {
+      "id": "RC-08",
+      "topic": "receiving.batch",
+      "group": "字段问法",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "receiving.batch",
+        "website.identity",
+        "po.open_lines",
+        "catalog.barcode",
+        "format.clarion"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 3,
+      "schema_top5": [
+        "schema:dbo.plog:0"
+      ],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM"
+      ]
+    },
+    {
+      "id": "RC-09",
+      "topic": "receiving.batch",
+      "group": "跨域干扰",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "po.open_lines",
+        "receiving.batch",
+        "sales.orders",
+        "catalog.cleanup",
+        "website.identity"
+      ],
+      "topic_rank": 2,
+      "rival_rank": 1,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.BATCH_NUM",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM",
+        "dbo.plog.WHS_NUM"
+      ]
+    },
+    {
+      "id": "RC-10",
+      "topic": "receiving.batch",
+      "group": "跨域干扰",
+      "rival": "po.open_lines",
+      "topic_top5": [
+        "receiving.batch",
+        "inventory.cover",
+        "product.activity",
+        "inventory.warehouse",
+        "po.open_lines"
+      ],
+      "topic_rank": 1,
+      "rival_rank": 5,
+      "schema_top5": [],
+      "required_column_count": 13,
+      "missing_columns": [
+        "dbo.inv.DEF_UNIT",
+        "dbo.inv.Id",
+        "dbo.inv.PROD_CD",
+        "dbo.inv.UNIT_NM",
+        "dbo.plog.BATCH_NUM",
+        "dbo.plog.COMM_LN",
+        "dbo.plog.DEF_UT",
+        "dbo.plog.Id",
+        "dbo.plog.LOG_QTY",
+        "dbo.plog.PROD_CD",
+        "dbo.plog.PUR_CD",
+        "dbo.plog.PUR_NUM",
+        "dbo.plog.WHS_NUM"
+      ]
+    }
+  ]
+}

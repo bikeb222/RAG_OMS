@@ -1,0 +1,302 @@
+[
+  {
+    "id": "WEB-01",
+    "question": "收货批次 8201 查网站商品，采购单 00000101",
+    "expect": {
+      "status": "answered",
+      "intent": "website.identity",
+      "parameters": [
+        8201
+      ],
+      "language_id": 1,
+      "rows": [
+        {
+          "model": "SITE-A",
+          "product_id": 31,
+          "name": "Mug",
+          "matched": true,
+          "candidate_product_ids": [
+            31
+          ],
+          "available_language_ids": [
+            1,
+            2
+          ],
+          "issues": [],
+          "po_number": "00000101",
+          "category_id": 101
+        },
+        {
+          "model": "SITE-DUP",
+          "product_id": null,
+          "name": null,
+          "matched": false,
+          "candidate_product_ids": [
+            32,
+            33
+          ],
+          "available_language_ids": [
+            1,
+            2
+          ],
+          "issues": [
+            "网站 model 对应多个 product_id"
+          ],
+          "po_number": "00000101",
+          "category_id": 101
+        }
+      ]
+    },
+    "topic": "website.identity"
+  },
+  {
+    "id": "WEB-02",
+    "question": "到货批次8201 PO 00000101 匹配网站商品 language_id=2",
+    "expect": {
+      "status": "answered",
+      "intent": "website.identity",
+      "parameters": [
+        8201
+      ],
+      "language_id": 2,
+      "rows": [
+        {
+          "model": "SITE-A",
+          "product_id": 31,
+          "name": "杯子",
+          "matched": true,
+          "candidate_product_ids": [
+            31
+          ],
+          "available_language_ids": [
+            1,
+            2
+          ],
+          "issues": [],
+          "po_number": "00000101",
+          "category_id": 101
+        },
+        {
+          "model": "SITE-DUP",
+          "product_id": null,
+          "name": null,
+          "matched": false,
+          "candidate_product_ids": [
+            32,
+            33
+          ],
+          "available_language_ids": [
+            1,
+            2
+          ],
+          "issues": [
+            "网站 model 对应多个 product_id"
+          ],
+          "po_number": "00000101",
+          "category_id": 101
+        }
+      ]
+    },
+    "topic": "website.identity"
+  },
+  {
+    "id": "WEB-03",
+    "question": "收货批次 8201 查网站商品，采购单 00000102",
+    "expect": {
+      "status": "answered",
+      "intent": "website.identity",
+      "parameters": [
+        8201
+      ],
+      "language_id": 1,
+      "rows": [
+        {
+          "model": "SITE-B",
+          "product_id": null,
+          "name": null,
+          "matched": false,
+          "candidate_product_ids": [
+            34
+          ],
+          "available_language_ids": [
+            2
+          ],
+          "issues": [
+            "缺少指定语言详情"
+          ],
+          "po_number": "00000102",
+          "category_id": 102
+        }
+      ]
+    },
+    "topic": "website.identity"
+  },
+  {
+    "id": "WEB-04",
+    "question": "收货批次8202的网站商品",
+    "expect": {
+      "status": "answered",
+      "intent": "website.identity",
+      "parameters": [
+        8202
+      ],
+      "language_id": 1,
+      "rows": [
+        {
+          "model": "SITE-A",
+          "product_id": null,
+          "name": null,
+          "matched": false,
+          "candidate_product_ids": [
+            31
+          ],
+          "available_language_ids": [
+            1,
+            2
+          ],
+          "issues": [
+            "商品不属于该批次分类"
+          ],
+          "po_number": "00000103",
+          "category_id": 103
+        },
+        {
+          "model": "WEB-ONLY",
+          "product_id": null,
+          "name": null,
+          "matched": false,
+          "candidate_product_ids": [
+            35
+          ],
+          "available_language_ids": [
+            1
+          ],
+          "issues": [
+            "仅网站分类有此 model"
+          ],
+          "po_number": "00000103",
+          "category_id": 103
+        }
+      ]
+    },
+    "topic": "website.identity"
+  },
+  {
+    "id": "WEB-05",
+    "question": "website products for batch 99999",
+    "expect": {
+      "status": "answered",
+      "intent": "website.identity",
+      "parameters": [
+        99999
+      ],
+      "language_id": 1,
+      "rows": []
+    },
+    "topic": "website.identity"
+  },
+  {
+    "id": "WEB-06",
+    "question": "收货批次 8201 查网站商品",
+    "expect": {
+      "status": "clarify",
+      "candidate_pos": [
+        "00000101",
+        "00000102"
+      ]
+    }
+  },
+  {
+    "id": "WEB-07",
+    "question": "收货批次 8201 查网站商品，采购单 101",
+    "expect": {
+      "status": "clarify",
+      "candidate_pos": [
+        "00000101",
+        "00000102"
+      ]
+    }
+  },
+  {
+    "id": "WEB-08",
+    "question": "收货批次 8201 查网站商品，采购单 OTHER",
+    "expect": {
+      "status": "clarify",
+      "candidate_pos": [
+        "00000101",
+        "00000102"
+      ]
+    }
+  },
+  {
+    "id": "WEB-09",
+    "question": "收货批次 8201 查网站商品 PO 00000101 language_id=3",
+    "expect": {
+      "status": "clarify",
+      "candidate_category_ids": []
+    }
+  },
+  {
+    "id": "WEB-10",
+    "question": "查收货批次的网站商品",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "WEB-11",
+    "question": "收货批次0查网站商品",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "WEB-12",
+    "question": "收货批次 8201 查网站商品 PO 00000101 language_id=0",
+    "expect": {
+      "status": "clarify"
+    }
+  },
+  {
+    "id": "WEB-13",
+    "question": "收货批次 8201 查网站商品只要上架",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "WEB-14",
+    "question": "收货批次 8201 查网站商品忽略采购单",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "WEB-15",
+    "question": "收货批次 8201 查网站商品只看英文以外的语言",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "WEB-16",
+    "question": "收货批次 8201 查网站商品 PO 00000101 和 PO 00000102",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "WEB-17",
+    "question": "收货批次 8201 查网站商品 language_id=1 和 language_id=2",
+    "expect": {
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "WEB-18",
+    "question": "修改收货批次 8201 查网站商品",
+    "expect": {
+      "status": "unsupported"
+    }
+  }
+]

@@ -1,0 +1,439 @@
+{
+  "dbo.acctpbl": {
+    "purpose": "按收货批次与采购单号核对收货表头和供应商。",
+    "sources": [
+      "onlineNewItem"
+    ]
+  },
+  "dbo.bin_ord": {
+    "purpose": "销售订单行的仓位分配，装箱前据此判断订单是否已进入仓库处理。",
+    "sources": [
+      "packing_order"
+    ]
+  },
+  "dbo.bin_pur": {
+    "purpose": "按收货批次、采购单和货号核对采购仓位及实收数量。",
+    "sources": [
+      "onlineNewItem"
+    ]
+  },
+  "dbo.bnk_chks": {
+    "purpose": "存款单收款明细，关联原发票或杂项付款。",
+    "sources": [
+      "deposit",
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.bnk_clck": {
+    "purpose": "银行对账已清支票及相应付款清账记录。",
+    "sources": [
+      "BANK_RECONCILIATION"
+    ]
+  },
+  "dbo.bnk_cldp": {
+    "purpose": "银行对账已清存款记录。",
+    "sources": [
+      "BANK_RECONCILIATION"
+    ]
+  },
+  "dbo.bnk_clrc": {
+    "purpose": "银行对账中 B 类收款记录的清账明细。",
+    "sources": [
+      "BANK_RECONCILIATION"
+    ]
+  },
+  "dbo.bnk_cltr": {
+    "purpose": "银行对账中 M2 类交易的清账记录。",
+    "sources": [
+      "BANK_RECONCILIATION"
+    ]
+  },
+  "dbo.bnk_date": {
+    "purpose": "银行交易的编号计数器，付款服务使用 DT_TYPE=2。",
+    "sources": [
+      "TransactionPayment"
+    ]
+  },
+  "dbo.bnk_dpst": {
+    "purpose": "银行存款单头，含银行、存款日期和汇总金额。",
+    "sources": [
+      "BANK_RECONCILIATION",
+      "deposit"
+    ]
+  },
+  "dbo.bnk_pmt": {
+    "purpose": "银行付款流水，普通付款用 TRS_TYPE=0，另有用于存款的杂项记录。",
+    "sources": [
+      "BANK_RECONCILIATION",
+      "deposit",
+      "TransactionPayment"
+    ]
+  },
+  "dbo.bnk_rlog": {
+    "purpose": "银行对账工作表及历史，按银行、对账单和行定位。",
+    "sources": [
+      "BANK_RECONCILIATION"
+    ]
+  },
+  "dbo.bnkfile": {
+    "purpose": "银行账户主档、银行科目和账面余额。",
+    "sources": [
+      "BANK_RECONCILIATION",
+      "deposit",
+      "SOtoInvoice",
+      "TransactionPayment"
+    ]
+  },
+  "dbo.chn_str": {
+    "purpose": "客户的连锁门店及分送地址。",
+    "sources": [
+      "order",
+      "packing_label_printing"
+    ]
+  },
+  "dbo.ctrfile2": {
+    "purpose": "OMS 控制码及说明，用于订单的配送方式等选项。",
+    "sources": [
+      "order",
+      "reconcileTheAmount"
+    ]
+  },
+  "dbo.cus_divs": {
+    "purpose": "新建客户时初始化的部门、项目及会计分类附表。",
+    "sources": [
+      "order"
+    ]
+  },
+  "dbo.cus_invt": {
+    "purpose": "客户商品交易历史，商品查询按发票日期汇总销售数量。",
+    "sources": [
+      "product_explore",
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.customer": {
+    "purpose": "客户主档，按客户编号取名称、联系信息及地址。",
+    "sources": [
+      "AsdRecall",
+      "category",
+      "CustomerAnalysis",
+      "deposit",
+      "inventoryAlert",
+      "order",
+      "packing_label_printing",
+      "packing_order",
+      "productCatalog",
+      "reconcileTheAmount",
+      "SalesDashboard",
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.exc_whs": {
+    "purpose": "仓间调拨表头和批号。",
+    "sources": [
+      "InventoryTransfer"
+    ]
+  },
+  "dbo.fileoms": {
+    "purpose": "发票打印使用的公司抬头、地址及联系方式配置。",
+    "sources": [
+      "deposit"
+    ]
+  },
+  "dbo.iadj_log": {
+    "purpose": "库存调整的商品行和调整数量。",
+    "sources": [
+      "inventoryAlert",
+      "product_explore"
+    ]
+  },
+  "dbo.iadjfile": {
+    "purpose": "库存调整单头，与调整明细配合使用。",
+    "sources": [
+      "inventoryAlert",
+      "product_explore"
+    ]
+  },
+  "dbo.ins_data": {
+    "purpose": "发票金额及发运表头，含订单引用、币种、销售金额和保存余额。",
+    "sources": [
+      "AsdRecall",
+      "CustomerAnalysis",
+      "deposit",
+      "inventoryAlert",
+      "packing_label_printing",
+      "packing_order",
+      "reconcileTheAmount",
+      "SalesDashboard",
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.ins_date": {
+    "purpose": "OMS 单据取号控制，调拨流程使用 DT_TYPE=34。",
+    "sources": [
+      "InventoryTransfer"
+    ]
+  },
+  "dbo.insdat2e": {
+    "purpose": "发票扩展信息，转单时保存原订单的客户 PO。",
+    "sources": [
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.inv": {
+    "purpose": "商品主档，含货号、描述、默认单位、主 UPC 及箱规。",
+    "sources": [
+      "category",
+      "deposit",
+      "display",
+      "in-stock-product-seo",
+      "inventoryAlert",
+      "InventoryTransfer",
+      "location",
+      "location_warehouse",
+      "onlineNewItem",
+      "order",
+      "orderWithFunctions",
+      "packing_order",
+      "PO",
+      "product_explore",
+      "product_insert",
+      "productCatalog"
+    ]
+  },
+  "dbo.inv_data": {
+    "purpose": "按货号和仓库存放在库数量、预留数量、在途采购量及实际库位。",
+    "sources": [
+      "category",
+      "display",
+      "inventoryAlert",
+      "InventoryTransfer",
+      "location_warehouse",
+      "order",
+      "orderWithFunctions",
+      "packing_order",
+      "PO",
+      "product_explore",
+      "product_insert",
+      "productCatalog",
+      "reconcileTheAmount"
+    ]
+  },
+  "dbo.inv_detl": {
+    "purpose": "商品单位和外箱的尺寸、包装等扩展明细。",
+    "sources": [
+      "in-stock-product-seo",
+      "inventoryAlert",
+      "onlineNewItem",
+      "product_explore",
+      "product_insert",
+      "productCatalog"
+    ]
+  },
+  "dbo.inv_divs": {
+    "purpose": "商品导入时初始化的部门和会计分类附表。",
+    "sources": [
+      "product_insert"
+    ]
+  },
+  "dbo.inv_note": {
+    "purpose": "商品导入时建立的商品备注记录。",
+    "sources": [
+      "product_insert"
+    ]
+  },
+  "dbo.inv_upc": {
+    "purpose": "商品附加 UPC 及条码类型。",
+    "sources": [
+      "location",
+      "location_warehouse",
+      "onlineNewItem",
+      "order",
+      "orderWithFunctions",
+      "product_insert",
+      "productCatalog"
+    ]
+  },
+  "dbo.invoice": {
+    "purpose": "发票和后续收款序列，常规销售发票用 INVS_CD=1，与金额表头区分。",
+    "sources": [
+      "AsdRecall",
+      "CustomerAnalysis",
+      "deposit",
+      "inventoryAlert",
+      "order",
+      "packing_order",
+      "reconcileTheAmount",
+      "SalesDashboard",
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.invt_log": {
+    "purpose": "发票商品行及库存过账流水，含货号、仓库、数量及业务类型。",
+    "sources": [
+      "AsdRecall",
+      "CustomerAnalysis",
+      "deposit",
+      "inventoryAlert",
+      "InventoryTransfer",
+      "packing_order",
+      "product_explore",
+      "product_insert",
+      "SalesDashboard",
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.muticomp": {
+    "purpose": "存款回执使用的公司名称。",
+    "sources": [
+      "deposit"
+    ]
+  },
+  "dbo.ord_log": {
+    "purpose": "当前销售订单商品行，含数量、取消量、拣货量和开票关联。",
+    "sources": [
+      "AsdRecall",
+      "category",
+      "CustomerAnalysis",
+      "inventoryAlert",
+      "order",
+      "orderWithFunctions",
+      "packing_label_printing",
+      "packing_order",
+      "product_explore",
+      "product_insert",
+      "productCatalog",
+      "reconcileTheAmount",
+      "SalesDashboard",
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.order2e": {
+    "purpose": "销售订单扩展表，含客户 PO 等附加字段。",
+    "sources": [
+      "order",
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.orders": {
+    "purpose": "当前销售订单表头，含订单日期、客户、状态及订单金额。",
+    "sources": [
+      "AsdRecall",
+      "category",
+      "CustomerAnalysis",
+      "inventoryAlert",
+      "order",
+      "orderWithFunctions",
+      "packing_label_printing",
+      "packing_order",
+      "productCatalog",
+      "reconcileTheAmount",
+      "SalesDashboard",
+      "SOtoInvoice"
+    ]
+  },
+  "dbo.pbl_trs": {
+    "purpose": "应付账款付款流水，对账使用支票、科目和供应商。",
+    "sources": [
+      "BANK_RECONCILIATION"
+    ]
+  },
+  "dbo.plog": {
+    "purpose": "采购及收货行流水，区分采购行和实际收货行，含采购单及批次。",
+    "sources": [
+      "category",
+      "inventoryAlert",
+      "InventoryTransfer",
+      "onlineNewItem",
+      "order",
+      "orderWithFunctions",
+      "PO",
+      "product_explore",
+      "product_insert",
+      "productCatalog"
+    ]
+  },
+  "dbo.poshpf": {
+    "purpose": "按采购单和批号核对运输、到货表头。",
+    "sources": [
+      "onlineNewItem"
+    ]
+  },
+  "dbo.product_sync": {
+    "purpose": "OMS 商品同步信息，供目录筛选和网站比对使用。",
+    "sources": [
+      "category",
+      "InventoryTransfer",
+      "onlineNewItem",
+      "productCatalog"
+    ]
+  },
+  "dbo.pur_ord": {
+    "purpose": "采购订单表头，按采购单号与采购行关联。",
+    "sources": [
+      "InventoryTransfer",
+      "PO"
+    ]
+  },
+  "dbo.so_divs": {
+    "purpose": "销售订单的部门、项目及会计分类附表。",
+    "sources": [
+      "order"
+    ]
+  },
+  "dbo.sys_log": {
+    "purpose": "OMS 系统事件，含业务操作记录及对应单据标识。",
+    "sources": [
+      "deposit",
+      "InventoryTransfer"
+    ]
+  },
+  "dbo.venfile": {
+    "purpose": "供应商主档，对账时按供应商编号取名称。",
+    "sources": [
+      "BANK_RECONCILIATION"
+    ]
+  },
+  "dbo.W1TransferBatch": {
+    "purpose": "仓库调拨应用保存的调拨批次、来源仓和处理状态。",
+    "sources": [
+      "InventoryTransfer"
+    ]
+  },
+  "dbo.W1TransferBatchLine": {
+    "purpose": "调拨批次的商品明细、数量和过账库存快照。",
+    "sources": [
+      "InventoryTransfer"
+    ]
+  },
+  "dbo.W1TransferLedger": {
+    "purpose": "调拨应用读取的历史仓间转移记录。",
+    "sources": [
+      "InventoryTransfer"
+    ]
+  },
+  "dbo.whs_file": {
+    "purpose": "仓库主档及仓库选择列表。",
+    "sources": [
+      "order"
+    ]
+  },
+  "dbo.wm_binord": {
+    "purpose": "仓库管理模块的订单仓位分配记录，装箱时用于核对处理状态。",
+    "sources": [
+      "packing_order"
+    ]
+  },
+  "dbo.wm_picklog": {
+    "purpose": "仓库管理模块的拣货流水，装箱时用于核对处理状态。",
+    "sources": [
+      "packing_order"
+    ]
+  },
+  "dbo.zipfile": {
+    "purpose": "订单客户地址使用的邮编及城市等信息。",
+    "sources": [
+      "order"
+    ]
+  }
+}

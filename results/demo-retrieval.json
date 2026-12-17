@@ -1,0 +1,1685 @@
+{
+  "cases_sha256_lf": "46bfbf8d8e519ccdd134a5005c09c8a91b012e28c1abee8e35f7072738cff1e6",
+  "index": {
+    "source": "demo.json",
+    "source_sha256": "4dfc1b7f13880f026e03f6883fae0bb0f1f52885f43eaa1358d19b12878a7879",
+    "topics_sha256": "69cfc94e513c3d9828540c429614772e1e5221d17c4894a573520f9ce436990d",
+    "source_tables": 16,
+    "source_schema_tables": 16,
+    "source_schema_columns": 109,
+    "indexed_schema_tables": 16,
+    "business_topics": 18,
+    "indexed_documents": 34
+  },
+  "model_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "model_files_sha256": {
+    "model.onnx": "dd476dd0c2514e9b9be83aeb3853fac0763e0bdf4a71645407587d77c48a2d88",
+    "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+  },
+  "runtime": {
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  },
+  "methods": {
+    "bm25": {
+      "hits": 32,
+      "total": 40,
+      "recall_at_5": 0.8,
+      "top1": 21,
+      "rival_ahead": 14
+    },
+    "vector": {
+      "hits": 38,
+      "total": 40,
+      "recall_at_5": 0.95,
+      "top1": 22,
+      "rival_ahead": 7
+    },
+    "rrf": {
+      "hits": 39,
+      "total": 40,
+      "recall_at_5": 0.975,
+      "top1": 23,
+      "rival_ahead": 9
+    }
+  },
+  "by_topic": {
+    "inventory.all": {
+      "bm25": {
+        "hits": 9,
+        "total": 10,
+        "recall_at_5": 0.9,
+        "top1": 7,
+        "rival_ahead": 3
+      },
+      "vector": {
+        "hits": 9,
+        "total": 10,
+        "recall_at_5": 0.9,
+        "top1": 3,
+        "rival_ahead": 5
+      },
+      "rrf": {
+        "hits": 9,
+        "total": 10,
+        "recall_at_5": 0.9,
+        "top1": 6,
+        "rival_ahead": 2
+      }
+    },
+    "inventory.detail": {
+      "bm25": {
+        "hits": 7,
+        "total": 10,
+        "recall_at_5": 0.7,
+        "top1": 3,
+        "rival_ahead": 5
+      },
+      "vector": {
+        "hits": 10,
+        "total": 10,
+        "recall_at_5": 1.0,
+        "top1": 7,
+        "rival_ahead": 0
+      },
+      "rrf": {
+        "hits": 10,
+        "total": 10,
+        "recall_at_5": 1.0,
+        "top1": 4,
+        "rival_ahead": 3
+      }
+    },
+    "po.open_lines": {
+      "bm25": {
+        "hits": 6,
+        "total": 10,
+        "recall_at_5": 0.6,
+        "top1": 4,
+        "rival_ahead": 5
+      },
+      "vector": {
+        "hits": 10,
+        "total": 10,
+        "recall_at_5": 1.0,
+        "top1": 7,
+        "rival_ahead": 0
+      },
+      "rrf": {
+        "hits": 10,
+        "total": 10,
+        "recall_at_5": 1.0,
+        "top1": 5,
+        "rival_ahead": 3
+      }
+    },
+    "receiving.batch": {
+      "bm25": {
+        "hits": 10,
+        "total": 10,
+        "recall_at_5": 1.0,
+        "top1": 7,
+        "rival_ahead": 1
+      },
+      "vector": {
+        "hits": 9,
+        "total": 10,
+        "recall_at_5": 0.9,
+        "top1": 5,
+        "rival_ahead": 2
+      },
+      "rrf": {
+        "hits": 10,
+        "total": 10,
+        "recall_at_5": 1.0,
+        "top1": 8,
+        "rival_ahead": 1
+      }
+    }
+  },
+  "changes": {
+    "recovered": [
+      "DET-04",
+      "DET-05",
+      "DET-06",
+      "PO-03",
+      "PO-04",
+      "PO-05",
+      "PO-10"
+    ],
+    "lost": [],
+    "rank_down_within_top5": [
+      "ALL-04",
+      "ALL-05",
+      "RC-04"
+    ],
+    "still_missing": [
+      "ALL-10"
+    ]
+  },
+  "latency": {
+    "bm25": {
+      "n": 800,
+      "median_ms": 0.23574999067932367,
+      "p95_ms": 0.32670004293322563
+    },
+    "vector": {
+      "n": 800,
+      "median_ms": 3.334400011226535,
+      "p95_ms": 4.320900014135987
+    },
+    "rrf": {
+      "n": 800,
+      "median_ms": 3.594850015360862,
+      "p95_ms": 4.532899998594075
+    }
+  },
+  "model_init_ms": 540.9543000278063,
+  "build_vectors_ms": 160.09169997414574,
+  "bytes": {
+    "sqlite": 139264,
+    "vector_index": 30510,
+    "model.onnx": 118346824,
+    "tokenizer.json": 17082730
+  },
+  "observations": [
+    {
+      "id": "ALL-01",
+      "topic": "inventory.all",
+      "group": "业务直问",
+      "bm25": {
+        "top5": [
+          "inventory.all",
+          "product.activity",
+          "inventory.warehouse",
+          "sales.product_orders",
+          "receiving.batch"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "inventory.all",
+          "inventory.warehouse",
+          "inventory.cover",
+          "inventory.slow"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      },
+      "rrf": {
+        "top5": [
+          "inventory.all",
+          "inventory.warehouse",
+          "inventory.detail",
+          "product.activity",
+          "inventory.cover"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "ALL-02",
+      "topic": "inventory.all",
+      "group": "业务直问",
+      "bm25": {
+        "top5": [
+          "inventory.all",
+          "format.clarion",
+          "receiving.batch",
+          "po.open_lines",
+          "product.activity"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "inventory.all",
+          "inventory.detail",
+          "inventory.warehouse",
+          "finance.deposit",
+          "receiving.batch"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "rrf": {
+        "top5": [
+          "inventory.all",
+          "receiving.batch",
+          "format.clarion",
+          "inventory.detail",
+          "inventory.warehouse"
+        ],
+        "target_rank": 1,
+        "rival_rank": 4
+      }
+    },
+    {
+      "id": "ALL-03",
+      "topic": "inventory.all",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "inventory.all",
+          "inventory.slow",
+          "product.activity",
+          "sales.product_orders",
+          "inventory.cover"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "catalog.import_units",
+          "inventory.cover",
+          "sales.product_orders",
+          "inventory.detail",
+          "inventory.all"
+        ],
+        "target_rank": 5,
+        "rival_rank": 4
+      },
+      "rrf": {
+        "top5": [
+          "inventory.all",
+          "inventory.cover",
+          "sales.product_orders",
+          "catalog.import_units",
+          "inventory.slow"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "ALL-04",
+      "topic": "inventory.all",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "inventory.all",
+          "receiving.batch"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "receiving.batch",
+          "inventory.slow",
+          "inventory.all",
+          "po.open_lines"
+        ],
+        "target_rank": 4,
+        "rival_rank": 1
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "inventory.all",
+          "inventory.detail",
+          "inventory.slow",
+          "po.open_lines"
+        ],
+        "target_rank": 2,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "ALL-05",
+      "topic": "inventory.all",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "inventory.all",
+          "catalog.barcode"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "catalog.cleanup",
+          "catalog.import_units",
+          "sales.product_rank",
+          "inventory.slow",
+          "po.open_lines"
+        ],
+        "target_rank": null,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "catalog.cleanup",
+          "inventory.all",
+          "catalog.barcode",
+          "catalog.import_units",
+          "sales.product_rank"
+        ],
+        "target_rank": 2,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "ALL-06",
+      "topic": "inventory.all",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "inventory.all",
+          "inventory.cover",
+          "product.activity",
+          "sales.product_orders",
+          "catalog.barcode"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "inventory.all",
+          "inventory.detail",
+          "receiving.batch",
+          "catalog.import_units",
+          "inventory.cover"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "rrf": {
+        "top5": [
+          "inventory.all",
+          "inventory.cover",
+          "inventory.detail",
+          "product.activity",
+          "receiving.batch"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "ALL-07",
+      "topic": "inventory.all",
+      "group": "字段问法",
+      "bm25": {
+        "top5": [
+          "inventory.all",
+          "inventory.warehouse",
+          "inventory.detail",
+          "catalog.import_units",
+          "finance.payment"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "inventory.all",
+          "receiving.batch",
+          "inventory.warehouse",
+          "catalog.import_units"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      },
+      "rrf": {
+        "top5": [
+          "inventory.all",
+          "inventory.detail",
+          "inventory.warehouse",
+          "catalog.import_units",
+          "receiving.batch"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      }
+    },
+    {
+      "id": "ALL-08",
+      "topic": "inventory.all",
+      "group": "字段问法",
+      "bm25": {
+        "top5": [
+          "inventory.detail",
+          "inventory.all",
+          "inventory.cover",
+          "inventory.slow",
+          "inventory.warehouse"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      },
+      "vector": {
+        "top5": [
+          "sales.orders",
+          "inventory.all",
+          "catalog.cleanup",
+          "inventory.detail",
+          "inventory.slow"
+        ],
+        "target_rank": 2,
+        "rival_rank": 4
+      },
+      "rrf": {
+        "top5": [
+          "inventory.all",
+          "inventory.detail",
+          "inventory.slow",
+          "sales.orders",
+          "catalog.cleanup"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      }
+    },
+    {
+      "id": "ALL-09",
+      "topic": "inventory.all",
+      "group": "跨域干扰",
+      "bm25": {
+        "top5": [
+          "inventory.detail",
+          "inventory.cover",
+          "inventory.warehouse",
+          "inventory.all",
+          "sales.orders"
+        ],
+        "target_rank": 4,
+        "rival_rank": 1
+      },
+      "vector": {
+        "top5": [
+          "inventory.all",
+          "inventory.detail",
+          "catalog.import_units",
+          "inventory.warehouse",
+          "sales.orders"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "rrf": {
+        "top5": [
+          "inventory.detail",
+          "inventory.all",
+          "inventory.warehouse",
+          "sales.orders",
+          "inventory.cover"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      }
+    },
+    {
+      "id": "ALL-10",
+      "topic": "inventory.all",
+      "group": "跨域干扰",
+      "bm25": {
+        "top5": [
+          "po.open_lines",
+          "catalog.cleanup",
+          "inventory.cover",
+          "inventory.warehouse",
+          "inventory.detail"
+        ],
+        "target_rank": null,
+        "rival_rank": 5
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "inventory.slow",
+          "inventory.all",
+          "inventory.cover",
+          "inventory.warehouse"
+        ],
+        "target_rank": 3,
+        "rival_rank": 1
+      },
+      "rrf": {
+        "top5": [
+          "inventory.detail",
+          "inventory.cover",
+          "inventory.warehouse",
+          "po.open_lines",
+          "catalog.cleanup"
+        ],
+        "target_rank": null,
+        "rival_rank": 1
+      }
+    },
+    {
+      "id": "DET-01",
+      "topic": "inventory.detail",
+      "group": "业务直问",
+      "bm25": {
+        "top5": [
+          "inventory.detail",
+          "inventory.warehouse",
+          "sales.product_orders",
+          "product.activity",
+          "inventory.all"
+        ],
+        "target_rank": 1,
+        "rival_rank": 5
+      },
+      "vector": {
+        "top5": [
+          "catalog.import_units",
+          "inventory.slow",
+          "inventory.detail",
+          "sales.product_orders",
+          "sales.product_rank"
+        ],
+        "target_rank": 3,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "inventory.detail",
+          "sales.product_orders",
+          "catalog.import_units",
+          "inventory.slow",
+          "inventory.warehouse"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "DET-02",
+      "topic": "inventory.detail",
+      "group": "业务直问",
+      "bm25": {
+        "top5": [
+          "inventory.detail",
+          "inventory.all",
+          "inventory.warehouse"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "inventory.all",
+          "catalog.barcode",
+          "sales.orders",
+          "sales.product_rank"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "rrf": {
+        "top5": [
+          "inventory.detail",
+          "inventory.all",
+          "catalog.barcode",
+          "inventory.warehouse",
+          "sales.orders"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      }
+    },
+    {
+      "id": "DET-03",
+      "topic": "inventory.detail",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "inventory.cover",
+          "inventory.detail",
+          "inventory.warehouse"
+        ],
+        "target_rank": 2,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "catalog.cleanup",
+          "inventory.detail",
+          "receiving.batch",
+          "inventory.all",
+          "po.open_lines"
+        ],
+        "target_rank": 2,
+        "rival_rank": 4
+      },
+      "rrf": {
+        "top5": [
+          "inventory.detail",
+          "catalog.cleanup",
+          "inventory.cover",
+          "inventory.warehouse",
+          "receiving.batch"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "DET-04",
+      "topic": "inventory.detail",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "inventory.cover",
+          "product.activity",
+          "sales.product_orders",
+          "inventory.all"
+        ],
+        "target_rank": null,
+        "rival_rank": 4
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "sales.product_rank",
+          "inventory.warehouse",
+          "catalog.cleanup",
+          "inventory.all"
+        ],
+        "target_rank": 1,
+        "rival_rank": 5
+      },
+      "rrf": {
+        "top5": [
+          "inventory.all",
+          "inventory.cover",
+          "inventory.detail",
+          "product.activity",
+          "sales.product_rank"
+        ],
+        "target_rank": 3,
+        "rival_rank": 1
+      }
+    },
+    {
+      "id": "DET-05",
+      "topic": "inventory.detail",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "inventory.cover",
+          "inventory.slow",
+          "product.activity",
+          "sales.product_orders",
+          "po.open_lines"
+        ],
+        "target_rank": null,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "sales.product_rank",
+          "catalog.barcode",
+          "catalog.cleanup",
+          "po.open_lines"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "po.open_lines",
+          "inventory.cover",
+          "inventory.detail",
+          "inventory.slow",
+          "sales.product_rank"
+        ],
+        "target_rank": 3,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "DET-06",
+      "topic": "inventory.detail",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "inventory.cover",
+          "product.activity",
+          "sales.product_orders",
+          "sales.product_rank",
+          "inventory.all"
+        ],
+        "target_rank": null,
+        "rival_rank": 5
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "sales.product_rank",
+          "inventory.cover",
+          "po.open_lines",
+          "inventory.all"
+        ],
+        "target_rank": 1,
+        "rival_rank": 5
+      },
+      "rrf": {
+        "top5": [
+          "inventory.cover",
+          "sales.product_rank",
+          "inventory.all",
+          "inventory.detail",
+          "product.activity"
+        ],
+        "target_rank": 4,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "DET-07",
+      "topic": "inventory.detail",
+      "group": "字段问法",
+      "bm25": {
+        "top5": [
+          "inventory.detail",
+          "inventory.all",
+          "receiving.batch",
+          "website.identity",
+          "inventory.warehouse"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "vector": {
+        "top5": [
+          "receiving.batch",
+          "sales.orders",
+          "inventory.detail",
+          "finance.deposit",
+          "inventory.all"
+        ],
+        "target_rank": 3,
+        "rival_rank": 5
+      },
+      "rrf": {
+        "top5": [
+          "inventory.detail",
+          "receiving.batch",
+          "inventory.all",
+          "sales.orders",
+          "finance.deposit"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "DET-08",
+      "topic": "inventory.detail",
+      "group": "字段问法",
+      "bm25": {
+        "top5": [
+          "inventory.warehouse",
+          "inventory.all",
+          "inventory.detail",
+          "sales.product_orders",
+          "inventory.cover"
+        ],
+        "target_rank": 3,
+        "rival_rank": 2
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "inventory.warehouse",
+          "inventory.all",
+          "catalog.import_units",
+          "inventory.slow"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      },
+      "rrf": {
+        "top5": [
+          "inventory.warehouse",
+          "inventory.detail",
+          "inventory.all",
+          "catalog.import_units",
+          "sales.product_orders"
+        ],
+        "target_rank": 2,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "DET-09",
+      "topic": "inventory.detail",
+      "group": "跨域干扰",
+      "bm25": {
+        "top5": [
+          "inventory.all",
+          "inventory.detail",
+          "inventory.warehouse",
+          "inventory.cover",
+          "receiving.batch"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "inventory.all",
+          "inventory.warehouse",
+          "receiving.batch",
+          "catalog.cleanup"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "rrf": {
+        "top5": [
+          "inventory.all",
+          "inventory.detail",
+          "inventory.warehouse",
+          "receiving.batch",
+          "inventory.cover"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      }
+    },
+    {
+      "id": "DET-10",
+      "topic": "inventory.detail",
+      "group": "跨域干扰",
+      "bm25": {
+        "top5": [
+          "inventory.warehouse",
+          "inventory.all",
+          "inventory.detail",
+          "website.identity",
+          "po.open_lines"
+        ],
+        "target_rank": 3,
+        "rival_rank": 2
+      },
+      "vector": {
+        "top5": [
+          "inventory.detail",
+          "inventory.warehouse",
+          "inventory.all",
+          "po.open_lines",
+          "receiving.batch"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      },
+      "rrf": {
+        "top5": [
+          "inventory.warehouse",
+          "inventory.detail",
+          "inventory.all",
+          "po.open_lines",
+          "website.identity"
+        ],
+        "target_rank": 2,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "PO-01",
+      "topic": "po.open_lines",
+      "group": "业务直问",
+      "bm25": {
+        "top5": [
+          "po.open_lines",
+          "sales.product_rank",
+          "inventory.detail",
+          "finance.deposit",
+          "sales.product_orders"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "po.open_lines",
+          "sales.product_rank",
+          "inventory.slow",
+          "website.identity",
+          "receiving.batch"
+        ],
+        "target_rank": 1,
+        "rival_rank": 5
+      },
+      "rrf": {
+        "top5": [
+          "po.open_lines",
+          "sales.product_rank",
+          "inventory.detail",
+          "inventory.slow",
+          "finance.deposit"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "PO-02",
+      "topic": "po.open_lines",
+      "group": "业务直问",
+      "bm25": {
+        "top5": [
+          "po.open_lines",
+          "product.activity",
+          "sales.product_orders",
+          "receiving.batch",
+          "sales.orders"
+        ],
+        "target_rank": 1,
+        "rival_rank": 4
+      },
+      "vector": {
+        "top5": [
+          "po.open_lines",
+          "product.activity",
+          "inventory.slow",
+          "inventory.detail",
+          "sales.product_orders"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "po.open_lines",
+          "product.activity",
+          "sales.product_orders",
+          "inventory.slow",
+          "inventory.detail"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "PO-03",
+      "topic": "po.open_lines",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "receiving.batch"
+        ],
+        "target_rank": null,
+        "rival_rank": 1
+      },
+      "vector": {
+        "top5": [
+          "inventory.slow",
+          "po.open_lines",
+          "catalog.cleanup",
+          "sales.product_rank",
+          "inventory.detail"
+        ],
+        "target_rank": 2,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "inventory.slow",
+          "receiving.batch",
+          "po.open_lines",
+          "catalog.cleanup",
+          "sales.product_rank"
+        ],
+        "target_rank": 3,
+        "rival_rank": 2
+      }
+    },
+    {
+      "id": "PO-04",
+      "topic": "po.open_lines",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "sales.product_orders",
+          "inventory.all",
+          "product.activity",
+          "inventory.cover",
+          "receiving.batch"
+        ],
+        "target_rank": null,
+        "rival_rank": 5
+      },
+      "vector": {
+        "top5": [
+          "po.open_lines",
+          "inventory.detail",
+          "sales.product_rank",
+          "sales.product_orders",
+          "catalog.cleanup"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "sales.product_orders",
+          "po.open_lines",
+          "inventory.all",
+          "inventory.detail",
+          "product.activity"
+        ],
+        "target_rank": 2,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "PO-05",
+      "topic": "po.open_lines",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "receiving.batch"
+        ],
+        "target_rank": null,
+        "rival_rank": 1
+      },
+      "vector": {
+        "top5": [
+          "catalog.cleanup",
+          "inventory.slow",
+          "po.open_lines",
+          "sales.product_rank",
+          "catalog.import_units"
+        ],
+        "target_rank": 3,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "catalog.cleanup",
+          "receiving.batch",
+          "inventory.slow",
+          "po.open_lines",
+          "sales.product_rank"
+        ],
+        "target_rank": 4,
+        "rival_rank": 2
+      }
+    },
+    {
+      "id": "PO-06",
+      "topic": "po.open_lines",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "sales.product_rank",
+          "po.open_lines",
+          "sales.product_orders",
+          "inventory.all",
+          "inventory.detail"
+        ],
+        "target_rank": 2,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "catalog.cleanup",
+          "inventory.detail",
+          "po.open_lines",
+          "sales.product_rank",
+          "catalog.barcode"
+        ],
+        "target_rank": 3,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "sales.product_rank",
+          "po.open_lines",
+          "inventory.detail",
+          "catalog.cleanup",
+          "sales.product_orders"
+        ],
+        "target_rank": 2,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "PO-07",
+      "topic": "po.open_lines",
+      "group": "字段问法",
+      "bm25": {
+        "top5": [
+          "po.open_lines",
+          "receiving.batch",
+          "product.activity",
+          "catalog.cleanup",
+          "inventory.cover"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "vector": {
+        "top5": [
+          "po.open_lines",
+          "receiving.batch",
+          "finance.deposit",
+          "finance.payment",
+          "website.identity"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "rrf": {
+        "top5": [
+          "po.open_lines",
+          "receiving.batch",
+          "finance.deposit",
+          "product.activity",
+          "catalog.cleanup"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      }
+    },
+    {
+      "id": "PO-08",
+      "topic": "po.open_lines",
+      "group": "字段问法",
+      "bm25": {
+        "top5": [
+          "po.open_lines",
+          "product.activity",
+          "website.identity",
+          "sales.product_orders",
+          "inventory.cover"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "po.open_lines",
+          "website.identity",
+          "inventory.detail",
+          "catalog.cleanup",
+          "inventory.slow"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "po.open_lines",
+          "website.identity",
+          "product.activity",
+          "inventory.detail",
+          "catalog.cleanup"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "PO-09",
+      "topic": "po.open_lines",
+      "group": "跨域干扰",
+      "bm25": {
+        "top5": [
+          "receiving.batch",
+          "po.open_lines",
+          "website.identity",
+          "sales.product_orders",
+          "inventory.cover"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      },
+      "vector": {
+        "top5": [
+          "po.open_lines",
+          "receiving.batch",
+          "catalog.cleanup",
+          "finance.payment",
+          "finance.deposit"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      },
+      "rrf": {
+        "top5": [
+          "po.open_lines",
+          "receiving.batch",
+          "catalog.cleanup",
+          "website.identity",
+          "finance.payment"
+        ],
+        "target_rank": 1,
+        "rival_rank": 2
+      }
+    },
+    {
+      "id": "PO-10",
+      "topic": "po.open_lines",
+      "group": "跨域干扰",
+      "bm25": {
+        "top5": [
+          "receiving.batch",
+          "product.activity",
+          "website.identity",
+          "inventory.slow",
+          "sales.product_orders"
+        ],
+        "target_rank": null,
+        "rival_rank": 1
+      },
+      "vector": {
+        "top5": [
+          "po.open_lines",
+          "sales.product_rank",
+          "receiving.batch",
+          "catalog.cleanup",
+          "finance.payment"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "po.open_lines",
+          "product.activity",
+          "sales.product_rank",
+          "website.identity"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      }
+    },
+    {
+      "id": "RC-01",
+      "topic": "receiving.batch",
+      "group": "业务直问",
+      "bm25": {
+        "top5": [
+          "receiving.batch",
+          "website.identity",
+          "po.open_lines",
+          "format.clarion",
+          "inventory.detail"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      },
+      "vector": {
+        "top5": [
+          "receiving.batch",
+          "product.activity",
+          "sales.product_rank",
+          "inventory.all",
+          "finance.deposit"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "product.activity",
+          "website.identity",
+          "po.open_lines",
+          "sales.product_rank"
+        ],
+        "target_rank": 1,
+        "rival_rank": 4
+      }
+    },
+    {
+      "id": "RC-02",
+      "topic": "receiving.batch",
+      "group": "业务直问",
+      "bm25": {
+        "top5": [
+          "website.identity",
+          "receiving.batch",
+          "po.open_lines",
+          "catalog.import_units",
+          "inventory.cover"
+        ],
+        "target_rank": 2,
+        "rival_rank": 3
+      },
+      "vector": {
+        "top5": [
+          "receiving.batch",
+          "website.identity",
+          "po.open_lines",
+          "inventory.warehouse",
+          "inventory.detail"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "website.identity",
+          "po.open_lines",
+          "catalog.import_units",
+          "inventory.warehouse"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "RC-03",
+      "topic": "receiving.batch",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "receiving.batch",
+          "catalog.cleanup"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "finance.deposit",
+          "catalog.import_units",
+          "po.open_lines",
+          "sales.orders",
+          "receiving.batch"
+        ],
+        "target_rank": 5,
+        "rival_rank": 3
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "finance.deposit",
+          "catalog.cleanup",
+          "catalog.import_units",
+          "po.open_lines"
+        ],
+        "target_rank": 1,
+        "rival_rank": 5
+      }
+    },
+    {
+      "id": "RC-04",
+      "topic": "receiving.batch",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "product.activity",
+          "receiving.batch",
+          "inventory.all",
+          "po.open_lines",
+          "sales.product_orders"
+        ],
+        "target_rank": 2,
+        "rival_rank": 4
+      },
+      "vector": {
+        "top5": [
+          "catalog.cleanup",
+          "inventory.detail",
+          "inventory.slow",
+          "inventory.all",
+          "inventory.warehouse"
+        ],
+        "target_rank": null,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "inventory.all",
+          "catalog.cleanup",
+          "product.activity",
+          "inventory.detail",
+          "receiving.batch"
+        ],
+        "target_rank": 5,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "RC-05",
+      "topic": "receiving.batch",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "receiving.batch",
+          "product.activity",
+          "sales.product_orders",
+          "inventory.cover",
+          "sales.product_rank"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "vector": {
+        "top5": [
+          "sales.product_rank",
+          "finance.payment",
+          "product.activity",
+          "receiving.batch",
+          "catalog.import_units"
+        ],
+        "target_rank": 4,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "product.activity",
+          "sales.product_rank",
+          "finance.payment",
+          "sales.product_orders"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      }
+    },
+    {
+      "id": "RC-06",
+      "topic": "receiving.batch",
+      "group": "中文同义改写",
+      "bm25": {
+        "top5": [
+          "receiving.batch",
+          "catalog.cleanup",
+          "po.open_lines",
+          "inventory.warehouse"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      },
+      "vector": {
+        "top5": [
+          "receiving.batch",
+          "product.activity",
+          "sales.product_rank",
+          "catalog.cleanup",
+          "po.open_lines"
+        ],
+        "target_rank": 1,
+        "rival_rank": 5
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "catalog.cleanup",
+          "po.open_lines",
+          "product.activity",
+          "sales.product_rank"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "RC-07",
+      "topic": "receiving.batch",
+      "group": "字段问法",
+      "bm25": {
+        "top5": [
+          "receiving.batch",
+          "website.identity",
+          "inventory.detail",
+          "po.open_lines",
+          "inventory.warehouse"
+        ],
+        "target_rank": 1,
+        "rival_rank": 4
+      },
+      "vector": {
+        "top5": [
+          "receiving.batch",
+          "website.identity",
+          "inventory.all",
+          "inventory.detail",
+          "finance.deposit"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "website.identity",
+          "inventory.detail",
+          "inventory.all",
+          "po.open_lines"
+        ],
+        "target_rank": 1,
+        "rival_rank": 5
+      }
+    },
+    {
+      "id": "RC-08",
+      "topic": "receiving.batch",
+      "group": "字段问法",
+      "bm25": {
+        "top5": [
+          "receiving.batch",
+          "website.identity",
+          "po.open_lines",
+          "catalog.barcode",
+          "format.clarion"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      },
+      "vector": {
+        "top5": [
+          "receiving.batch",
+          "finance.payment",
+          "finance.deposit",
+          "po.open_lines",
+          "website.identity"
+        ],
+        "target_rank": 1,
+        "rival_rank": 4
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "website.identity",
+          "po.open_lines",
+          "finance.payment",
+          "finance.deposit"
+        ],
+        "target_rank": 1,
+        "rival_rank": 3
+      }
+    },
+    {
+      "id": "RC-09",
+      "topic": "receiving.batch",
+      "group": "跨域干扰",
+      "bm25": {
+        "top5": [
+          "po.open_lines",
+          "receiving.batch",
+          "sales.orders",
+          "catalog.cleanup",
+          "website.identity"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      },
+      "vector": {
+        "top5": [
+          "po.open_lines",
+          "receiving.batch",
+          "inventory.detail",
+          "catalog.cleanup",
+          "website.identity"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      },
+      "rrf": {
+        "top5": [
+          "po.open_lines",
+          "receiving.batch",
+          "catalog.cleanup",
+          "website.identity",
+          "inventory.detail"
+        ],
+        "target_rank": 2,
+        "rival_rank": 1
+      }
+    },
+    {
+      "id": "RC-10",
+      "topic": "receiving.batch",
+      "group": "跨域干扰",
+      "bm25": {
+        "top5": [
+          "receiving.batch",
+          "inventory.cover",
+          "product.activity",
+          "inventory.warehouse",
+          "po.open_lines"
+        ],
+        "target_rank": 1,
+        "rival_rank": 5
+      },
+      "vector": {
+        "top5": [
+          "inventory.all",
+          "inventory.detail",
+          "receiving.batch",
+          "catalog.import_units",
+          "inventory.cover"
+        ],
+        "target_rank": 3,
+        "rival_rank": null
+      },
+      "rrf": {
+        "top5": [
+          "receiving.batch",
+          "inventory.cover",
+          "inventory.all",
+          "inventory.detail",
+          "product.activity"
+        ],
+        "target_rank": 1,
+        "rival_rank": null
+      }
+    }
+  ]
+}

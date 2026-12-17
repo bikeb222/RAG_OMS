@@ -1,0 +1,14 @@
+method,rank,card
+bm25,1,inventory.all
+bm25,2,finance.deposit
+bm25,3,catalog.barcode
+vector,1,catalog.cleanup
+vector,2,catalog.import_units
+vector,3,sales.product_rank
+vector,4,inventory.slow
+vector,5,po.open_lines
+rrf,1,catalog.cleanup
+rrf,2,inventory.all
+rrf,3,catalog.import_units
+rrf,4,finance.deposit
+rrf,5,catalog.barcode

@@ -1,0 +1,13 @@
+[
+  {"id":"full","question":"查询 2025-01-10 至 2025-01-12 各币种的订单销售额","topic":"sales.orders","expect":{"status":"answered","intent":"sales.orders","parameters":[81828,81830],"rows":[{"currency":"CAD","sales_amount":7.3},{"currency":"EUR","sales_amount":43.010001},{"currency":"GBP","sales_amount":6},{"currency":"USD","sales_amount":38.85}],"truncated":false}},
+  {"id":"shared","question":"按销售看板订单口径统计 2025年1月10日到2025年1月10日的销售额，按币种汇总","topic":"sales.orders","expect":{"status":"answered","intent":"sales.orders","parameters":[81828,81828],"rows":[{"currency":"EUR","sales_amount":41.010001},{"currency":"USD","sales_amount":33.35}],"truncated":false}},
+  {"id":"multi-invoice","question":"order sales from 2025-01-11 to 2025-01-11 by currency","topic":"sales.orders","expect":{"status":"answered","intent":"sales.orders","parameters":[81829,81829],"rows":[{"currency":"CAD","sales_amount":7.3},{"currency":"EUR","sales_amount":2}],"truncated":false}},
+  {"id":"fallback","question":"2025/1/12 至 2025/1/12 的订单金额按币种分别是多少？","topic":"sales.orders","expect":{"status":"answered","intent":"sales.orders","parameters":[81830,81830],"rows":[{"currency":"GBP","sales_amount":6},{"currency":"USD","sales_amount":5.5}],"truncated":false}},
+  {"id":"empty","question":"2025-02-01 到 2025-02-07 各币种销售额","topic":"sales.orders","expect":{"status":"answered","intent":"sales.orders","parameters":[81850,81856],"rows":[],"truncated":false}},
+  {"id":"missing","question":"各币种的订单销售额是多少？","expect":{"status":"clarify"}},
+  {"id":"reverse","question":"2025-01-12 至 2025-01-10 的订单销售额","expect":{"status":"clarify"}},
+  {"id":"invalid","question":"2025-02-29 至 2025-03-07 按币种汇总销售额","expect":{"status":"clarify"}},
+  {"id":"customer","question":"2025-01-10 至 2025-01-12 客户 A 的各币种订单销售额","expect":{"status":"unsupported"}},
+  {"id":"fx","question":"2025-01-10 至 2025-01-12 的销售额全部折算成美元","expect":{"status":"unsupported"}},
+  {"id":"invoice-date","question":"按发票日期查询 2025-01-10 至 2025-01-12 的各币种销售额","expect":{"status":"unsupported"}}
+]

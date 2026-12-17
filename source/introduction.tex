@@ -1,0 +1,27 @@
+\section{Introduction}\label{sec:intro}
+
+How many units of \code{DEMO-01} are available? The product page shows 16, a company-wide search returns 25, and warehouse W1 holds 12 (\fig{scope}). Only the warehouse scope changes.
+
+In the order management system (OMS) we studied, omitting the scope in Chinese prompted clarification. Even after the user specified W1, the rule could decline if retrieval missed the definition or the wording fell outside the template. An answer can also conceal an error when different filters yield the same total.
+
+We varied the business definition cards available to the planner and the records used to test its queries. Separate evaluations addressed three questions (\tbl{sets}).
+
+\Needspace{6\baselineskip}
+\medskip
+\noindent\textbf{RQ1. Retrieval.} How often does the intended definition rank first or among the first five candidates?
+
+\smallskip
+\noindent\textbf{RQ2. Planning.} How do list length and card availability affect rules and model planning? When does a rule still decline a request with the required card present?
+
+\smallskip
+\noindent\textbf{RQ3. Verification.} How do ordinary and strict scores differ across configurations? How many ordinary matches do additional checks flag?
+
+\paperfigure{scope}{P07/OMS-RAG-warehouse-scope}{One product, three inventory totals.}{The five synthetic rows illustrate how the product page adds W2 and W6 to W1. The company-wide search also includes W9.}
+
+\section{Related work}\label{sec:prior}
+
+Retrieval-augmented generation (RAG) gives a model access to external knowledge \citep{lewis2020}. In this OMS, the application defines a measure and the database supplies its current value. Linking a question to columns, as in RAT-SQL \citep{wang2020}, leaves the warehouse scope open. BIRD supplies business knowledge alongside questions \citep{li2023bird}, whereas our planner must retrieve the relevant definition.
+
+AmbiQT represents competing interpretations in Structured Query Language (SQL) \citep{bhaskar2023}. Dr.Spider tests robustness to changes in wording, schemas and SQL \citep{chang2023}, while Spider 2.0 examines enterprise workflows \citep{lei2025spider2}. A paraphrase here can change both retrieval and rule recognition. Supplying the required definition alone helps distinguish these failures.
+
+PICARD constrains SQL during generation \citep{scholak2021}. DIN-SQL, DAIL-SQL and CHESS guide generation with schema information or examples \citep{pourreza2023din,gao2024dail,talaei2024chess}. We validate a structured plan before compiling SQL, but a valid date field can still describe the wrong event. Following test-suite evaluation \citep{zhong2020}, we vary records to distinguish queries that agree on one database.

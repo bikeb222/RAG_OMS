@@ -1,0 +1,3 @@
+turn,prompt,product,invoice_date,unit,groups,metric,customers
+2,Who bought it?,DEMO-01,2025-01-10,CS,customer product unit,sum invoiced_qty,
+3,How much did each buy?,DEMO-01,2025-01-10,CS,customer product unit,sum invoiced_qty,C1 C2

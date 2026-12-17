@@ -1,0 +1,7 @@
+pool,criterion,n,before,after,gained,lost,discordant,discordant_pct,delta_pp,p_two_sided
+holdout,strict,54,40,40,4,4,8,14.8,0.0,1.0
+paraphrases,strict,60,37,44,9,2,11,18.3,11.7,0.0654296875
+combined,strict,114,77,84,13,6,19,16.7,6.1,0.1670684814453125
+holdout,ordinary,54,43,45,5,3,8,14.8,3.7,0.7265625
+paraphrases,ordinary,60,45,51,7,1,8,13.3,10.0,0.0703125
+combined,ordinary,114,88,96,12,4,16,14.0,7.0,0.076812744140625

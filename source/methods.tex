@@ -1,0 +1,56 @@
+\section{System design}\label{sec:design}
+
+The OMS accepts questions in Chinese and English. Fixed rules handle familiar requests, and a language model can plan others. Local code validates the plan, compiles SQL and retrieves rows (\fig{system}). The service may also request clarification or decline an unsupported request.
+
+\paperfigure{system}{deck/middle}{Model-assisted planning.}{The model returns a JSON plan. The middle layer sends SQL and bound parameters to a read-only database session.}
+
+Consider the question “What sold the most today?” In this example, “sold” means invoiced units and “today” limits the invoice date before the system ranks products (\fig{sales}).
+
+\paperfigure{sales}{deck/sales}{From a sales question to one row.}{The example simplifies the join and assumes comparable units. The bars show sample totals before \code{TOP 1} selects A1024. The OMS counts days from December 28, 1800.}
+
+\subsection{Retrieving business definitions}\label{sec:knowledge}
+
+A \emph{business definition card} records a measure, its aliases, required fields and sources. The index builder checks these against a snapshot and stops before replacing the index if a required field is missing. Indexed schema fragments describe up to 20 columns each, including types and nullability.
+
+The planner also consults an inventory of tables used by applications and the live catalog of readable fields (\fig{knowledge}). Of 52 application tables, 16 required a separate lookup because the indexed snapshot omitted them.
+
+\paperfigure{knowledge}{P02/OMS-RAG-knowledge}{Sources of field information.}{The application inventory and indexed snapshot overlap only partly. Catalog counts reflect permissions on November 25, 2026.}
+
+\subsection{Combining lexical and semantic rankings}\label{sec:rrf}
+
+SQLite FTS5 ranks cards using BM25 \citep{robertson2009,fts5}. The index preserves identifiers, splits Chinese text into overlapping character pairs and weights titles and aliases six times as heavily as body text. Multilingual E5-small \citep{e52024} encodes questions and card titles, summaries and aliases as mean-pooled 384-dimensional vectors for cosine comparison. The service checks the encoder revision and card fingerprint, falling back to BM25 if vector resources are unavailable.
+
+Reciprocal rank fusion (RRF) combines the first five cards from each method \citep{cormack2009}. Let \(L_m(q)\) be method \(m\)'s list for question \(q\) and \(r_m(d,q)\) the rank of card \(d\), starting at one. Each list containing the card contributes to its score.
+\begin{equation}
+ s(d,q)=\sum_{\substack{m\in\{\mathrm{BM25},\,\mathrm{E5}\}\\ d\in L_m(q)}}\frac{1}{60+r_m(d,q)} .
+ \label{eq:rrf}
+\end{equation}
+The service retains up to five cards by descending score, breaking ties by ascending identifier. Both methods ranked the sales card first, giving it \(2/61\) under Equation~\eqref{eq:rrf} (\fig{hybrid}). For the Chinese W1 request, ranks three and five yielded \(1/63+1/65\), placing the required card fourth.
+
+\paperfigure{hybrid}{deck/hybrid}{Rank fusion for the sales question in \fig{sales}.}{The bars use separate scales. This English example falls outside the retrieval benchmark.}
+
+\subsection{From a card to a calculation}\label{sec:plans}
+
+After recognizing the request and extracting the product and warehouse, the inventory rule requires \code{inventory.warehouse} anywhere in the candidate list. Without that identifier the rule declines before executing SQL. The card supplies the displayed definition and sources, while the template specifies the calculation.
+
+For \fig{scope}, the template binds \code{DEMO-01} to \code{PROD\_CD} and W1's text code \code{1} to \code{WHS\_NUM}. Checking that the product exists avoids duplicating inventory rows when product keys repeat. For product \(p\) and warehouses \(S\), let \(\mathcal R(p,S)\) contain the matching rows. Each contributes stock on hand \(h_i\) less reservations \(b_i\), with nulls replaced by zero.
+\begin{equation}
+ A(p,S)=\sum_{i\in\mathcal R(p,S)}[z(h_i)-z(b_i)],\qquad
+ z(x)=\begin{cases}0 & \text{if }x\text{ is null},\\ x & \text{otherwise}.\end{cases}
+ \label{eq:stock}
+\end{equation}
+Under Equation~\eqref{eq:stock}, W1 contributes \(15-3=12\) units. W2 has missing stock and one reservation, so its contribution is \(-1\). Including five units in W6 gives \(12-1+5=16\) on the product page. W9 adds nine more for a total of 25. A single-warehouse query distinguishes no matching row from a row with zero available units.
+
+\subsection{Model-assisted planning and local compilation}\label{sec:compilation}
+
+In automatic mode the model receives the question, business date, candidate cards, dataset options and table summaries (\fig{routes}). It can select measures and dimensions from a reviewed dataset, select tables for a second step with field descriptions, or request missing parameters.
+
+\paperfigure{routes}{deck/routes}{Paths to the compiler.}{The highlighted route uses a reviewed dataset. A rule supplies a template directly, while table selection requires a field lookup.}
+
+The compiler validates fields and joins, binds parameters and combines intermediate results into one read-only statement. The adapter checks session permissions and limits execution to 15 seconds and lock waits to three seconds. Both an order count and a line count can pass these checks, even when one order spans several lines.
+
+\subsection{Online checks}\label{sec:checks}
+
+For reviewed datasets and order-sales plans, the service compares date filters with the requested period. It checks grouping and ranking limits and compares eligible sales totals with dashboard amounts by currency. A blocked plan can return to the planner with a reason to retry (\fig{agent}a). An unresolved block suppresses the rows and prompts clarification.
+
+In full review mode a model can request another attempt after deterministic checks pass. The service may flag the final answer as doubtful.

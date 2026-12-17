@@ -1,0 +1,2 @@
+prompt,target,bm25,vector,fused,target_score
+What sold the most today?,sales.product_rank,sales.product_rank product.activity catalog.barcode inventory.detail inventory.all,sales.product_rank inventory.slow product.activity inventory.cover inventory.all,sales.product_rank product.activity inventory.all inventory.slow catalog.barcode,2/61

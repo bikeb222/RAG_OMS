@@ -1,0 +1,100 @@
+{
+  "index": {
+    "source_sha256": "0db97a14e5ec7aa044bf62c8c165f2585a0f752efc182b856faebc819b11d6f9",
+    "topics_sha256": "28bd1ca8674dac29bfab6e99bac880490ecbf8fe5f945b1e094107b135276114",
+    "source_tables": 81,
+    "source_schema_tables": 60,
+    "source_schema_columns": 2127,
+    "indexed_schema_tables": 59,
+    "business_topics": 18,
+    "indexed_documents": 149
+  },
+  "archive_cards": 11,
+  "d30": {
+    "requested": "2026-11-11",
+    "epoch": "1800-12-28",
+    "required": 82498,
+    "planned": 739936
+  },
+  "source_commits": {
+    "behavior_before": "e9b879f9638deb56bccf2cfaee1b37665150a135",
+    "registry_before": "e684e6a39a714c5b2c93dd7dcb55bbf56f83e632",
+    "answer_after": "ff55113e62e466ab7dbf9580500584ff40d4f610",
+    "execution_head": "55211a894486c3ea1387d7f3dad04cdb55891829"
+  },
+  "registry_rule_counts": {
+    "behavior_before": 16,
+    "registry_before": 48,
+    "active_after": 35,
+    "active_original_after": 34,
+    "new_metadata_intent": 1
+  },
+  "questions_sha256_lf": "46bfbf8d8e519ccdd134a5005c09c8a91b012e28c1abee8e35f7072738cff1e6",
+  "demo": {
+    "passed": 24,
+    "total": 24,
+    "topic_hits_at_5": 19,
+    "topic_labelled": 19,
+    "failures": []
+  },
+  "expected_states": {
+    "answered": 12,
+    "clarify": 5,
+    "unsupported": 7
+  },
+  "lexical_schema": {
+    "required_columns": 330,
+    "column_hits": 32,
+    "schema_complete": 2
+  },
+  "overlap": {
+    "snapshot_only": 23,
+    "both": 36,
+    "application_only": 16
+  },
+  "application": {
+    "tables": 52,
+    "links": 177,
+    "projects": 24
+  },
+  "gate": {
+    "required_examples": 150,
+    "available_examples": 91,
+    "required_independent_holdout": 100,
+    "independent_holdout": 54,
+    "derived_sealed_paraphrases": 60,
+    "cleanup_combined_cases": 114,
+    "current_plan_formal_paired_runs": 0,
+    "examples_enabled": false
+  },
+  "rules": {
+    "generalized": 12,
+    "moved_to_guidance": 11,
+    "deleted": 3,
+    "unchanged": 22
+  },
+  "fixed_routes": {
+    "tune": [
+      30,
+      1
+    ],
+    "public": [
+      1,
+      3
+    ],
+    "holdout": [
+      0,
+      0
+    ],
+    "paraphrases": [
+      1,
+      0
+    ]
+  },
+  "archived_tune": {
+    "total": 100,
+    "numeric_correct": 98,
+    "default_strict_correct": 97,
+    "manual_specialized_correct": 96
+  }
+}

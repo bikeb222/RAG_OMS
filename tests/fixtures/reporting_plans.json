@@ -1,0 +1,1204 @@
+{
+  "gap": {
+    "base": "step3",
+    "outputs": [
+      {
+        "field": "step3.sku",
+        "label": "sku",
+        "aggregate": "none",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      },
+      {
+        "field": "step3.w1_qty",
+        "label": "W2 available",
+        "aggregate": "none",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      },
+      {
+        "field": "step3.w2_qty",
+        "label": "W6 available",
+        "aggregate": "none",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      },
+      {
+        "field": "step3.gap",
+        "label": "difference",
+        "aggregate": "none",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      }
+    ],
+    "joins": [],
+    "distinct": false,
+    "where": [
+      {
+        "all": [
+          {
+            "field": "step3.gap",
+            "op": "ge",
+            "value": "15"
+          }
+        ]
+      }
+    ],
+    "having": [],
+    "sort": [
+      {
+        "label": "difference",
+        "direction": "desc"
+      },
+      {
+        "label": "sku",
+        "direction": "asc"
+      }
+    ],
+    "limit": 7,
+    "partition_by": [],
+    "top_per_group": 0,
+    "stages": [
+      {
+        "base": "dbo.inv_data",
+        "outputs": [
+          {
+            "field": "dbo.inv_data.PROD_CD",
+            "label": "sku",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "nonblank",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.inv_data.oms_available_qty",
+            "label": "available",
+            "aggregate": "sum",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [],
+        "distinct": false,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.inv_data.WHS_NUM",
+                "op": "eq",
+                "value": "2"
+              },
+              {
+                "field": "dbo.inv_data.PROD_CD",
+                "op": "starts_with",
+                "value": "AB"
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0
+      },
+      {
+        "base": "dbo.inv_data",
+        "outputs": [
+          {
+            "field": "dbo.inv_data.PROD_CD",
+            "label": "sku",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "nonblank",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.inv_data.oms_available_qty",
+            "label": "available",
+            "aggregate": "sum",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [],
+        "distinct": false,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.inv_data.WHS_NUM",
+                "op": "eq",
+                "value": "6"
+              },
+              {
+                "field": "dbo.inv_data.PROD_CD",
+                "op": "starts_with",
+                "value": "AB"
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0
+      },
+      {
+        "base": "step1",
+        "outputs": [
+          {
+            "field": "step1.sku",
+            "label": "sku",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "step1.available",
+            "label": "w1_qty",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "step2.available",
+            "label": "w2_qty",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "step2.available",
+            "label": "gap",
+            "aggregate": "none",
+            "math": "subtract",
+            "other": "step1.available",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [
+          {
+            "table": "step2",
+            "kind": "inner",
+            "keys": [
+              {
+                "left": "step1.sku",
+                "right": "step2.sku"
+              }
+            ]
+          }
+        ],
+        "distinct": false,
+        "where": [],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0
+      }
+    ],
+    "message": "Warehouse availability comparison."
+  },
+  "snapshot": {
+    "base": "dbo.ins_data",
+    "outputs": [
+      {
+        "field": "dbo.ins_data.INVS_TTL",
+        "label": "largest",
+        "aggregate": "max",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      }
+    ],
+    "joins": [
+      {
+        "table": "step1",
+        "kind": "exists",
+        "keys": [
+          {
+            "left": "dbo.ins_data.CUS_ID",
+            "right": "step1.customer"
+          },
+          {
+            "left": "dbo.ins_data.INVS_NUM",
+            "right": "step1.invoice_no"
+          }
+        ]
+      }
+    ],
+    "distinct": false,
+    "where": [
+      {
+        "all": [
+          {
+            "field": "dbo.ins_data.INVS_DT",
+            "op": "ge",
+            "value": "2024-01-01"
+          },
+          {
+            "field": "dbo.ins_data.INVS_DT",
+            "op": "le",
+            "value": "2024-12-31"
+          },
+          {
+            "field": "dbo.ins_data.INVS_TTL",
+            "op": "gt",
+            "value": "0"
+          },
+          {
+            "field": "dbo.ins_data.oms_original_currency",
+            "op": "eq",
+            "value": "CAD"
+          }
+        ]
+      }
+    ],
+    "having": [],
+    "sort": [],
+    "limit": 101,
+    "partition_by": [],
+    "top_per_group": 0,
+    "stages": [
+      {
+        "base": "dbo.invoice",
+        "outputs": [
+          {
+            "field": "dbo.invoice.CUS_ID",
+            "label": "customer",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.invoice.INVS_NUM",
+            "label": "invoice_no",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [],
+        "distinct": true,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.invoice.INVS_CD",
+                "op": "eq",
+                "value": "1"
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0,
+        "document_identity": "stored"
+      }
+    ],
+    "document_identity": "stored",
+    "message": "Largest positive stored invoice amount."
+  },
+  "units": {
+    "base": "dbo.invt_log",
+    "outputs": [
+      {
+        "field": "*",
+        "label": "PC lines",
+        "aggregate": "count",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false,
+        "conditions": [
+          {
+            "field": "dbo.invt_log.DEF_UT",
+            "op": "eq",
+            "value": "PC"
+          }
+        ]
+      },
+      {
+        "field": "*",
+        "label": "EA lines",
+        "aggregate": "count",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false,
+        "conditions": [
+          {
+            "field": "dbo.invt_log.DEF_UT",
+            "op": "eq",
+            "value": "EA"
+          }
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "table": "step1",
+        "kind": "exists",
+        "keys": [
+          {
+            "left": "dbo.invt_log.INVS_NUM",
+            "right": "step1.invoice_no"
+          },
+          {
+            "left": "dbo.invt_log.CUS_ID",
+            "right": "step1.customer"
+          }
+        ]
+      }
+    ],
+    "distinct": false,
+    "where": [
+      {
+        "all": [
+          {
+            "field": "dbo.invt_log.INVS_CD",
+            "op": "eq",
+            "value": "1"
+          },
+          {
+            "field": "dbo.invt_log.PROD_QTY",
+            "op": "gt",
+            "value": "0"
+          },
+          {
+            "field": "dbo.invt_log.PROD_CD",
+            "op": "not_blank",
+            "value": ""
+          },
+          {
+            "field": "dbo.invt_log.LOG_DT",
+            "op": "ge",
+            "value": "2023-08-09"
+          },
+          {
+            "field": "dbo.invt_log.LOG_DT",
+            "op": "le",
+            "value": "2023-08-14"
+          }
+        ]
+      }
+    ],
+    "having": [],
+    "sort": [],
+    "limit": 1,
+    "partition_by": [],
+    "top_per_group": 0,
+    "stages": [
+      {
+        "base": "dbo.invoice",
+        "outputs": [
+          {
+            "field": "dbo.invoice.CUS_ID",
+            "label": "customer",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.invoice.INVS_NUM",
+            "label": "invoice_no",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [],
+        "distinct": true,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.invoice.INVS_CD",
+                "op": "eq",
+                "value": "1"
+              },
+              {
+                "field": "dbo.invoice.INVS_DT",
+                "op": "ge",
+                "value": "2023-08-09"
+              },
+              {
+                "field": "dbo.invoice.INVS_DT",
+                "op": "le",
+                "value": "2023-08-14"
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0,
+        "document_identity": "stored"
+      }
+    ],
+    "document_identity": "stored",
+    "message": "分别计算各指定行单位的正数常规开票商品行。"
+  },
+  "cases": {
+    "base": "step2",
+    "outputs": [
+      {
+        "field": "step2.sku",
+        "label": "sku",
+        "aggregate": "none",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      },
+      {
+        "field": "step2.cases",
+        "label": "cases",
+        "aggregate": "none",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      }
+    ],
+    "joins": [],
+    "distinct": false,
+    "where": [],
+    "having": [],
+    "sort": [
+      {
+        "label": "cases",
+        "direction": "desc"
+      },
+      {
+        "label": "sku",
+        "direction": "asc"
+      }
+    ],
+    "limit": 3,
+    "partition_by": [],
+    "top_per_group": 0,
+    "stages": [
+      {
+        "base": "dbo.invoice",
+        "outputs": [
+          {
+            "field": "dbo.invoice.CUS_ID",
+            "label": "customer",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.invoice.INVS_NUM",
+            "label": "invoice_no",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [],
+        "distinct": true,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.invoice.INVS_CD",
+                "op": "eq",
+                "value": "1"
+              },
+              {
+                "field": "dbo.invoice.INVS_DT",
+                "op": "ge",
+                "value": "2024-05-07"
+              },
+              {
+                "field": "dbo.invoice.INVS_DT",
+                "op": "le",
+                "value": "2024-05-20"
+              },
+              {
+                "field": "dbo.invoice.CUS_ID",
+                "op": "not_blank",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0,
+        "document_identity": "stored"
+      },
+      {
+        "base": "dbo.invt_log",
+        "outputs": [
+          {
+            "field": "dbo.invt_log.PROD_CD",
+            "label": "sku",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "nonblank",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.invt_log.oms_invoiced_cases",
+            "label": "cases",
+            "aggregate": "sum",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [
+          {
+            "table": "step1",
+            "kind": "exists",
+            "keys": [
+              {
+                "left": "dbo.invt_log.INVS_NUM",
+                "right": "step1.invoice_no"
+              },
+              {
+                "left": "dbo.invt_log.CUS_ID",
+                "right": "step1.customer"
+              }
+            ]
+          }
+        ],
+        "distinct": false,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.invt_log.INVS_CD",
+                "op": "eq",
+                "value": "1"
+              },
+              {
+                "field": "dbo.invt_log.PROD_QTY",
+                "op": "gt",
+                "value": "0"
+              },
+              {
+                "field": "dbo.invt_log.PROD_CD",
+                "op": "not_blank",
+                "value": ""
+              },
+              {
+                "field": "dbo.invt_log.oms_invoiced_cases",
+                "op": "not_null",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [
+          {
+            "label": "cases",
+            "direction": "desc"
+          },
+          {
+            "label": "sku",
+            "direction": "asc"
+          }
+        ],
+        "limit": 3,
+        "partition_by": [],
+        "top_per_group": 0,
+        "document_identity": "stored"
+      }
+    ],
+    "message": "Regular invoiced cases per qualifying product."
+  },
+  "combined": {
+    "base": "step2",
+    "outputs": [
+      {
+        "field": "step2.sku",
+        "label": "sku",
+        "aggregate": "none",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      },
+      {
+        "field": "step2.cases",
+        "label": "cases",
+        "aggregate": "none",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      },
+      {
+        "field": "step3.qty",
+        "label": "available",
+        "aggregate": "none",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      }
+    ],
+    "joins": [
+      {
+        "table": "step3",
+        "kind": "left",
+        "keys": [
+          {
+            "left": "step2.sku",
+            "right": "step3.sku"
+          }
+        ]
+      }
+    ],
+    "distinct": false,
+    "where": [],
+    "having": [],
+    "sort": [
+      {
+        "label": "cases",
+        "direction": "desc"
+      },
+      {
+        "label": "sku",
+        "direction": "asc"
+      }
+    ],
+    "limit": 5,
+    "partition_by": [],
+    "top_per_group": 0,
+    "stages": [
+      {
+        "base": "dbo.invoice",
+        "outputs": [
+          {
+            "field": "dbo.invoice.CUS_ID",
+            "label": "customer",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.invoice.INVS_NUM",
+            "label": "invoice_no",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [],
+        "distinct": true,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.invoice.INVS_CD",
+                "op": "eq",
+                "value": "1"
+              },
+              {
+                "field": "dbo.invoice.INVS_DT",
+                "op": "ge",
+                "value": "2024-05-07"
+              },
+              {
+                "field": "dbo.invoice.INVS_DT",
+                "op": "le",
+                "value": "2024-05-20"
+              },
+              {
+                "field": "dbo.invoice.CUS_ID",
+                "op": "not_blank",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0,
+        "document_identity": "stored"
+      },
+      {
+        "base": "dbo.invt_log",
+        "outputs": [
+          {
+            "field": "dbo.invt_log.PROD_CD",
+            "label": "sku",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "nonblank",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.invt_log.oms_invoiced_cases",
+            "label": "cases",
+            "aggregate": "sum",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [
+          {
+            "table": "step1",
+            "kind": "exists",
+            "keys": [
+              {
+                "left": "dbo.invt_log.INVS_NUM",
+                "right": "step1.invoice_no"
+              },
+              {
+                "left": "dbo.invt_log.CUS_ID",
+                "right": "step1.customer"
+              }
+            ]
+          }
+        ],
+        "distinct": false,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.invt_log.INVS_CD",
+                "op": "eq",
+                "value": "1"
+              },
+              {
+                "field": "dbo.invt_log.PROD_QTY",
+                "op": "gt",
+                "value": "0"
+              },
+              {
+                "field": "dbo.invt_log.PROD_CD",
+                "op": "not_blank",
+                "value": ""
+              },
+              {
+                "field": "dbo.invt_log.PROD_CD",
+                "op": "starts_with",
+                "value": "AB7"
+              },
+              {
+                "field": "dbo.invt_log.oms_invoiced_cases",
+                "op": "not_null",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [
+          {
+            "label": "cases",
+            "direction": "desc"
+          },
+          {
+            "label": "sku",
+            "direction": "asc"
+          }
+        ],
+        "limit": 5,
+        "partition_by": [],
+        "top_per_group": 0,
+        "document_identity": "stored"
+      },
+      {
+        "base": "dbo.inv_data",
+        "outputs": [
+          {
+            "field": "dbo.inv_data.PROD_CD",
+            "label": "sku",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "nonblank",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.inv_data.oms_available_qty",
+            "label": "qty",
+            "aggregate": "sum",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": true
+          }
+        ],
+        "joins": [],
+        "distinct": false,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.inv_data.PROD_CD",
+                "op": "not_blank",
+                "value": ""
+              },
+              {
+                "field": "dbo.inv_data.PROD_CD",
+                "op": "starts_with",
+                "value": "AB7"
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0
+      }
+    ],
+    "message": "按符合条件的开票行计算箱数并排名。"
+  },
+  "currencies": {
+    "base": "dbo.ins_data",
+    "outputs": [
+      {
+        "field": "dbo.ins_data.CURRENCY",
+        "label": "Currencies",
+        "aggregate": "count_distinct",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "nonblank",
+        "null_as_zero": false
+      }
+    ],
+    "joins": [
+      {
+        "kind": "exists",
+        "table": "step1",
+        "keys": [
+          {
+            "left": "dbo.ins_data.CUS_ID",
+            "right": "step1.customer"
+          },
+          {
+            "left": "dbo.ins_data.INVS_NUM",
+            "right": "step1.invoice_no"
+          }
+        ]
+      }
+    ],
+    "distinct": false,
+    "where": [
+      {
+        "all": [
+          {
+            "field": "dbo.ins_data.INVS_TTL",
+            "op": "ne",
+            "value": "0"
+          },
+          {
+            "field": "dbo.ins_data.CURRENCY",
+            "op": "not_blank",
+            "value": ""
+          }
+        ]
+      }
+    ],
+    "having": [],
+    "sort": [],
+    "limit": 1,
+    "partition_by": [],
+    "top_per_group": 0,
+    "stages": [
+      {
+        "base": "dbo.invoice",
+        "outputs": [
+          {
+            "field": "dbo.invoice.CUS_ID",
+            "label": "customer",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.invoice.INVS_NUM",
+            "label": "invoice_no",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [],
+        "distinct": true,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.invoice.INVS_CD",
+                "op": "eq",
+                "value": "1"
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0,
+        "document_identity": "stored"
+      }
+    ],
+    "message": "Distinct recorded currencies.",
+    "document_identity": "stored"
+  },
+  "pairs": {
+    "base": "step2",
+    "outputs": [
+      {
+        "field": "*",
+        "label": "Customer / invoice pairs",
+        "aggregate": "count",
+        "math": "none",
+        "other": "",
+        "calendar": "none",
+        "text_mode": "raw",
+        "null_as_zero": false
+      }
+    ],
+    "joins": [],
+    "distinct": false,
+    "where": [],
+    "having": [],
+    "sort": [],
+    "limit": 1,
+    "partition_by": [],
+    "top_per_group": 0,
+    "stages": [
+      {
+        "base": "dbo.invoice",
+        "outputs": [
+          {
+            "field": "dbo.invoice.CUS_ID",
+            "label": "customer",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.invoice.INVS_NUM",
+            "label": "invoice_no",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [],
+        "distinct": true,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.invoice.INVS_CD",
+                "op": "eq",
+                "value": "1"
+              },
+              {
+                "field": "dbo.invoice.INVS_DT",
+                "op": "ge",
+                "value": "2024-02-21"
+              },
+              {
+                "field": "dbo.invoice.INVS_DT",
+                "op": "le",
+                "value": "2024-03-02"
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0
+      },
+      {
+        "base": "dbo.invt_log",
+        "outputs": [
+          {
+            "field": "dbo.invt_log.CUS_ID",
+            "label": "customer",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          },
+          {
+            "field": "dbo.invt_log.INVS_NUM",
+            "label": "invoice_no",
+            "aggregate": "none",
+            "math": "none",
+            "other": "",
+            "calendar": "none",
+            "text_mode": "raw",
+            "null_as_zero": false
+          }
+        ],
+        "joins": [
+          {
+            "kind": "exists",
+            "table": "step1",
+            "keys": [
+              {
+                "left": "dbo.invt_log.CUS_ID",
+                "right": "step1.customer"
+              },
+              {
+                "left": "dbo.invt_log.INVS_NUM",
+                "right": "step1.invoice_no"
+              }
+            ]
+          }
+        ],
+        "distinct": true,
+        "where": [
+          {
+            "all": [
+              {
+                "field": "dbo.invt_log.INVS_CD",
+                "op": "eq",
+                "value": "1"
+              },
+              {
+                "field": "dbo.invt_log.PROD_QTY",
+                "op": "gt",
+                "value": "0"
+              },
+              {
+                "field": "dbo.invt_log.DEF_UT",
+                "op": "eq",
+                "value": "EA"
+              },
+              {
+                "field": "dbo.invt_log.CUS_ID",
+                "op": "not_blank",
+                "value": ""
+              },
+              {
+                "field": "dbo.invt_log.PROD_CD",
+                "op": "not_blank",
+                "value": ""
+              }
+            ]
+          }
+        ],
+        "having": [],
+        "sort": [],
+        "limit": 101,
+        "partition_by": [],
+        "top_per_group": 0
+      }
+    ],
+    "message": "Distinct customers and regular invoices with a qualifying item line."
+  }
+}

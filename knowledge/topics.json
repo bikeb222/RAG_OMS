@@ -1,0 +1,491 @@
+[
+  {
+    "id": "po.open_lines",
+    "scope": "PO",
+    "title": "指定采购单的未到货明细",
+    "aliases": "采购订单 未到货 未收齐 未收货 欠货 还差 哪些商品没到 采购在途 open PO outstanding purchase order unreceived lines",
+    "summary": "供应商催货时按采购单号查尚欠的货品、行号和数量。PUR_CD=1，采购号非空，订量、已收、取消分别空值归零。未到量为订量减已收减取消，只列正数。单位依次取采购行 DEF_UT、商品 UNIT_NM、DEF_UNIT。",
+    "pointers": [],
+    "columns": {
+      "dbo.plog": [
+        "Id",
+        "PUR_CD",
+        "PUR_NUM",
+        "COMM_LN",
+        "PROD_CD",
+        "DEF_UT",
+        "LOG_QTY",
+        "HDL_CHG",
+        "CAN_QTY"
+      ],
+      "dbo.inv": [
+        "Id",
+        "PROD_CD",
+        "UNIT_NM",
+        "DEF_UNIT"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/0"
+    ]
+  },
+  {
+    "id": "receiving.batch",
+    "scope": "PO",
+    "title": "按到货批次查实收商品明细",
+    "aliases": "收货 到货 批号 批次 收了哪些货 实际到货 入库 batch received items receipt lines",
+    "summary": "核对一批来货的收货单或入库回执，以批次编号查逐项签收的货号、实收数量、单位和仓库。按 BATCH_NUM 读取 PUR_CD=2 的收货行，保留本批各个 PO，数量取 LOG_QTY，仓库取 WHS_NUM。单位依次取收货行 DEF_UT、商品 UNIT_NM、DEF_UNIT。",
+    "pointers": [],
+    "columns": {
+      "dbo.plog": [
+        "Id",
+        "PUR_CD",
+        "BATCH_NUM",
+        "PUR_NUM",
+        "COMM_LN",
+        "PROD_CD",
+        "WHS_NUM",
+        "DEF_UT",
+        "LOG_QTY"
+      ],
+      "dbo.inv": [
+        "Id",
+        "PROD_CD",
+        "UNIT_NM",
+        "DEF_UNIT"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/1"
+    ]
+  },
+  {
+    "id": "inventory.all",
+    "scope": "product_explorer",
+    "title": "商品全仓可用库存合计",
+    "aliases": "SKU 货号 商品 全部仓库 所有仓 搜索 导出 全仓 可售 可用数量 all warehouses available stock inventory",
+    "summary": "一个货号在各个仓库合起来有多少货可供销售或调拨。按货号汇总 inv_data 的全部记录，包括 W1/W2/W6 以外的仓库。每行现存减销售占用，两个数量分别空值归零。",
+    "pointers": [],
+    "columns": {
+      "dbo.inv_data": [
+        "PROD_CD",
+        "IN_STOCK",
+        "ORDER_QTY"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/2"
+    ]
+  },
+  {
+    "id": "inventory.warehouse",
+    "scope": "product_explorer",
+    "title": "指定单仓按货号汇总可用量",
+    "aliases": "指定仓 单仓 分仓 号仓 仓号 指定仓库 一仓 二仓 九号仓 W1 W2 W9 仓库可用量 哪些货号 小于等于零 从低到高 升序 warehouse available stock",
+    "summary": "按单个仓号汇总每个货号的可用量。可指定一个货号，也可在汇总后筛选可用量小于等于零的货号，按可用量、货号升序排列。只检查商品主档是否存在，重复主档不会放大数量。商品详情的逐仓明细将该货号同仓全部库存行的现存量减订单占用后求和，空数量按零，保留负数。其他仓不参与。没有商品主档或指定仓没有库存行时无匹配。",
+    "pointers": [],
+    "columns": {
+      "dbo.inv_data": [
+        "PROD_CD",
+        "WHS_NUM",
+        "IN_STOCK",
+        "ORDER_QTY"
+      ],
+      "dbo.inv": [
+        "PROD_CD"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/3"
+    ]
+  },
+  {
+    "id": "inventory.detail",
+    "scope": "product_explorer",
+    "title": "商品详情页 W1/W2/W6 可用库存合计",
+    "aliases": "SKU 货号 商品 详情 三仓 W1 W2 W6 可用数量 available stock product detail three warehouses",
+    "summary": "商品详情 product_detail 的三仓可用量只合计仓号 1、2、6。每行现存减占用，包含同仓多行。问数范围为有 inv_data 记录的商品。只有其他仓记录时，三仓合计为零。",
+    "pointers": [],
+    "columns": {
+      "dbo.inv_data": [
+        "PROD_CD",
+        "WHS_NUM",
+        "IN_STOCK",
+        "ORDER_QTY"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/4"
+    ]
+  },
+  {
+    "id": "sales.orders",
+    "scope": "SalesDashboard",
+    "title": "指定订单日期范围内各币种的销售额",
+    "aliases": "销售额 销售金额 下单 订单金额 看板 销售看板 历史 发票 去重 按币种 逐币种 sales revenue order sales by currency",
+    "summary": "按 SalesDashboard 订单口径，起止日均包含。当前用 ORD_DT、ORD_AMT，排除明确取消或作废状态。历史只计同客户的常规发票，以 ORDER_DT 为准，零或空则回退 INVS_DT。当前优先，同历史订单的多张发票合并。金额按币种分别汇总，空币种归 USD；看板判为重复的记录返回错误。",
+    "pointers": [],
+    "columns": {
+      "dbo.orders": [
+        "ORD_NUM",
+        "CUS_ID",
+        "ORD_DT",
+        "ORD_AMT",
+        "CURRENCY",
+        "STATUS",
+        "INVS_NUM"
+      ],
+      "dbo.ins_data": [
+        "ORDER_NO",
+        "CUS_ID",
+        "ORDER_DT",
+        "INVS_DT",
+        "INVS_NUM",
+        "INVS_TTL",
+        "CURRENCY"
+      ],
+      "dbo.invoice": [
+        "CUS_ID",
+        "INVS_NUM",
+        "INVS_CD"
+      ],
+      "dbo.customer": [
+        "CUS_ID"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/5"
+    ]
+  },
+  {
+    "id": "finance.payment",
+    "scope": "TransactionPayment",
+    "title": "银行付款按支票日期查询",
+    "aliases": "银行付款 支票 付给谁 商户 付款金额 payment payee checks",
+    "summary": "按一个 BANK_NUM 查询 bnk_pmt.TRS_TYPE=0 的付款。支票日期 CHK_DT 含首尾日；每笔 PAID_AMT 依付款页面取两位小数后合计，返回付款笔数与总额。",
+    "pointers": [],
+    "columns": {
+      "dbo.bnk_pmt": [
+        "BANK_NUM",
+        "TRS_TYPE",
+        "CHK_DT",
+        "PAID_AMT"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/6"
+    ]
+  },
+  {
+    "id": "finance.deposit",
+    "scope": "deposit",
+    "title": "按银行和存款日期查已存单金额",
+    "aliases": "存款单金额 存款总额 存款日期 银行 已存 普通 A/R 杂项收款 deposit amount deposit total",
+    "summary": "按银行和表头 DEP_DT 查已存单据，含首尾日。普通 A/R 明细为 INVS_TYPE=0，杂项为 2 且 INVS_CD=0，两者 CUS_ID 为空。按来源键跨银行和日期查重，用 CHK_AMT 汇总并核对表头。普通候选按 INVS_DT，杂项候选按 CHK_DT。",
+    "pointers": [],
+    "columns": {
+      "dbo.bnk_dpst": [
+        "BANK_NUM",
+        "DEP_NUM",
+        "DEP_DT",
+        "NUM_CHK",
+        "CHK_AMT",
+        "NUM_CASH",
+        "CASH_AMT",
+        "NUM_OTHER",
+        "OTHER_AMT"
+      ],
+      "dbo.bnk_chks": [
+        "BANK_NUM",
+        "DEP_NUM",
+        "DEP_DT",
+        "INVS_TYPE",
+        "CUS_ID",
+        "INVS_NUM",
+        "INVS_CD",
+        "PAID_BY",
+        "CHK_AMT"
+      ],
+      "dbo.invoice": [
+        "INVS_NUM",
+        "INVS_CD",
+        "INVS_DT",
+        "CUS_ID"
+      ],
+      "dbo.customer": [
+        "CUS_ID",
+        "CUS_NM"
+      ],
+      "dbo.bnk_pmt": [
+        "TRS_NUM",
+        "CHK_DT",
+        "PAYEE"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/7"
+    ]
+  },
+  {
+    "id": "catalog.barcode",
+    "scope": "order",
+    "title": "订单 Web 扫码与商品 UPC 别名",
+    "aliases": "条形码 条码 箱码 包装条码 扫码查商品 条码对应货号 主条码 条码别名 barcode lookup UPC",
+    "summary": "按 Web 扫码值查一个商品。原始货号精确匹配优先，其余货号变体、主 UPC、别名（含包装条码）共同按货号排序取首个。U 表示单位，B/C 为包装映射。返回胜出货号、商品包装规格、不同候选商品数和该商品所有命中的不同别名/类型。",
+    "pointers": [],
+    "columns": {
+      "dbo.inv": [
+        "PROD_CD",
+        "DESCRIP",
+        "UPC_CD",
+        "UNIT_NM",
+        "PC_CASE",
+        "BOX_CASE"
+      ],
+      "dbo.inv_upc": [
+        "PROD_CD",
+        "UPC_CD",
+        "UPC_TYPE"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/8"
+    ]
+  },
+  {
+    "id": "website.identity",
+    "scope": "online_new_item",
+    "title": "收货批次查网站商品",
+    "aliases": "网站 文案 到货新品 分类 英文 网站货号 model language_id product_id MariaDB",
+    "summary": "先在 PUR_CD=2 的实收记录中核对批次所属采购单，多 PO 时要求指定。按所选语言核对 NEW ARRIVAL 下的批次及 PO 分类，并按货号、网站 model、成员 product_id 和指定 language_id 唯一匹配；默认英文 1。",
+    "pointers": [],
+    "columns": {
+      "dbo.plog": [
+        "BATCH_NUM",
+        "PUR_CD",
+        "PUR_NUM",
+        "PROD_CD"
+      ],
+      "dbo.inv": [
+        "PROD_CD"
+      ],
+      "dbo.inv_detl": [
+        "PROD_CD"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/9"
+    ]
+  },
+  {
+    "id": "catalog.import_units",
+    "scope": "product_insert",
+    "title": "商品导入的体积与状态字段",
+    "aliases": "商品导入 立方英尺 体积 尺寸 状态 Active CASE_SF UNIT_SF",
+    "summary": "英寸长宽高相乘后除 1728 得到立方英尺。导入表的 Active 对应 inv.CAT_NUM。",
+    "pointers": [],
+    "code": [
+      "knowledge/topics.json#/10"
+    ]
+  },
+  {
+    "id": "format.clarion",
+    "scope": "OMS",
+    "title": "OMS Clarion 整数日期",
+    "aliases": "日期转换 起算日 预计到货日 实际收货日 Clarion date epoch EST_DT LOG_DATE",
+    "summary": "OMS 常用日期是从 1800-12-28 起的天数。查询期间要先确定业务日期列，再绑定整数边界。",
+    "pointers": [],
+    "code": [
+      "knowledge/topics.json#/11"
+    ]
+  },
+  {
+    "id": "sales.product_rank",
+    "scope": "invoiced_sales",
+    "title": "商品销量排行（开票口径，可按箱）",
+    "aliases": "好卖 畅销 热销 爆款 卖得好 卖得最好 卖得多 卖得最多 卖得火 走量 销量排行 销量榜 按箱 箱数 开票数量 best seller best-selling top selling sold the most moved the most cases sold",
+    "summary": "按常规发票商品行和发票日排名，默认按箱跨单位比较：CS 行取数量，其余行除以行每箱数量，缺箱规的行单列。没给期间默认近 90 天、前 20。问按单位的数量时按货号和单位排开票数量。",
+    "pointers": [],
+    "columns": {
+      "dbo.invt_log": [
+        "INVS_NUM",
+        "INVS_CD",
+        "CUS_ID",
+        "PROD_CD",
+        "DEF_UT",
+        "PC_UNIT",
+        "PROD_QTY"
+      ],
+      "dbo.invoice": [
+        "INVS_NUM",
+        "CUS_ID",
+        "INVS_CD",
+        "INVS_DT"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/12"
+    ]
+  },
+  {
+    "id": "sales.product_orders",
+    "scope": "ordered_sales",
+    "title": "商品下单数量与订单行金额",
+    "aliases": "下单量 下单数量 订单数量 订货量 不看开票 订单口径 商品销售金额 卖了多少钱 行金额 ordered quantity order quantity sales dollars line amount revenue by item",
+    "summary": "订单行按订单日；订单头排除取消和作废，行数量为订货减取消且大于零，不含组件行。箱数按行每箱数量换算。行金额为数量乘单价，未扣整单折扣和税费，按订单币种分别汇总。",
+    "pointers": [],
+    "columns": {
+      "dbo.ord_log": [
+        "ORD_NUM",
+        "CUS_ID",
+        "PROD_CD",
+        "ORDER_QTY",
+        "CAN_QTY",
+        "DEF_UT",
+        "PC_UNIT",
+        "PROD_COMP",
+        "UNIT_PRS"
+      ],
+      "dbo.orders": [
+        "ORD_NUM",
+        "CUS_ID",
+        "ORD_DT",
+        "STATUS",
+        "CURRENCY"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/13"
+    ]
+  },
+  {
+    "id": "inventory.slow",
+    "scope": "product_activity",
+    "title": "有库存但卖不动的滞销候选",
+    "aliases": "不好卖 卖不动 卖得慢 卖得差 滞销 积压 压货 压仓 库存积压 呆滞 死货 清货 清仓 一件没卖 没卖出去 半年没卖 一年没卖 够卖一年 slow movers slow sellers clearance dead stock overstock not selling no sales",
+    "summary": "滞销候选至少一箱可用、一年内没到货、够卖一年以上或一年没卖、4 倍近 90 天销量少于可用，按一年销量升序，需人工确认。期间未售按最后正数开票日判断。按到货量算剩余比例请查 Inventory Alert 的 SLOW SELLER。",
+    "pointers": [],
+    "columns": {
+      "dbo.inv_data": [
+        "PROD_CD",
+        "IN_STOCK",
+        "ORDER_QTY"
+      ],
+      "dbo.invt_log": [
+        "PROD_CD",
+        "PROD_QTY",
+        "PC_UNIT"
+      ],
+      "dbo.plog": [
+        "PROD_CD",
+        "PUR_CD",
+        "LOG_DATE",
+        "LOG_QTY"
+      ],
+      "dbo.inv": [
+        "PROD_CD",
+        "PC_CASE"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/14"
+    ]
+  },
+  {
+    "id": "inventory.cover",
+    "scope": "product_activity",
+    "title": "库存可卖天数与断货风险",
+    "aliases": "快断货 要断货 断货 缺货 卖断 可卖天数 还能卖多少天 库存够卖 覆盖天数 在途 别的仓有货 调货 负库存 stock out running out days of stock cover days transfer negative stock on order",
+    "summary": "可卖天数=(全仓可用+在途箱数)/过去一年日均开票箱数，日均按首次开票至今的天数，限 30 到 365 天。快断货默认少于 30 天。主档商品无可用且有采购在路上看 available≤0、on_order>0。调货看 main_available 和 other_available。",
+    "pointers": [],
+    "columns": {
+      "dbo.inv_data": [
+        "PROD_CD",
+        "WHS_NUM",
+        "IN_STOCK",
+        "ORDER_QTY",
+        "ON_ORDER_QTY"
+      ],
+      "dbo.invt_log": [
+        "PROD_CD",
+        "PROD_QTY",
+        "PC_UNIT"
+      ],
+      "dbo.inv": [
+        "PROD_CD",
+        "PC_CASE"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/15"
+    ]
+  },
+  {
+    "id": "catalog.cleanup",
+    "scope": "product_activity",
+    "title": "可考虑删除的货号",
+    "aliases": "删掉 删除 可以删 能删吗 停用 淘汰 清理货号 僵尸货号 没动静 废货号 重复货号 主档重复 主档没有 伪货号 delete deletable dead item codes retire deactivate duplicate item orphan",
+    "summary": "可删除候选须排除伪货号、逐仓在库占用在途为零、无未结购销、365 天无下单开票到货调整，有建档日时已满一年。查非实物用 pseudo 标志，SHIPPING、DISCOUNT 属于示例。单查多年无活动按四个最近流水日判断。",
+    "pointers": [],
+    "columns": {
+      "dbo.inv": [
+        "PROD_CD",
+        "CREATE_DT"
+      ],
+      "dbo.inv_data": [
+        "PROD_CD",
+        "IN_STOCK",
+        "ORDER_QTY",
+        "ON_ORDER_QTY"
+      ],
+      "dbo.ord_log": [
+        "PROD_CD",
+        "ORDER_QTY",
+        "INVS_QTY",
+        "CAN_QTY",
+        "OLG_DT"
+      ],
+      "dbo.plog": [
+        "PROD_CD",
+        "PUR_CD",
+        "LOG_QTY",
+        "HDL_CHG",
+        "CAN_QTY",
+        "LOG_DATE"
+      ],
+      "dbo.iadj_log": [
+        "PROD_CD",
+        "LOG_DT"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/16"
+    ]
+  },
+  {
+    "id": "product.activity",
+    "scope": "product_activity",
+    "title": "单个商品的动销档案",
+    "aliases": "最后一次卖出 最近一次卖出 最近卖出 第一次卖出 最近一次到货 最近到货 卖得怎么样 动销 近90天 近一年 每个月卖了多少 卖给了哪些客户 没发完 未发货 还差多少 last sold last sale first sale last received how is it selling open orders",
+    "summary": "单个货号的近 90/180/365 天开票箱数、首次和最近开票日、最近下单日、最近到货日、最近调整日、未发完的订单量和未到的采购量。按月或按客户的销量走开票明细。",
+    "pointers": [],
+    "columns": {
+      "dbo.invt_log": [
+        "PROD_CD",
+        "PROD_QTY"
+      ],
+      "dbo.invoice": [
+        "INVS_DT"
+      ],
+      "dbo.plog": [
+        "PROD_CD",
+        "PUR_CD",
+        "LOG_DATE",
+        "LOG_QTY"
+      ]
+    },
+    "code": [
+      "knowledge/topics.json#/17"
+    ]
+  }
+]

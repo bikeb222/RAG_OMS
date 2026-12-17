@@ -1,0 +1,190 @@
+-- Synthetic data, created only in a fresh in-memory SQLite connection.
+ATTACH DATABASE ':memory:' AS dbo;
+CREATE TABLE dbo.inv (Id INTEGER PRIMARY KEY, PROD_CD TEXT COLLATE RTRIM, UNIT_NM TEXT, DEF_UNIT TEXT,
+                      DESCRIP TEXT, UPC_CD TEXT, PC_CASE NUMERIC, BOX_CASE NUMERIC);
+INSERT INTO dbo.inv (Id, PROD_CD, UNIT_NM, DEF_UNIT) VALUES
+    (1, 'UNIT-A', 'BX', 'CS'), (2, 'UNIT-B', 'Old', 'CS'), (3, 'UNIT-B', ' BX ', 'CS'),
+    (4, 'UNIT-C', '  ', ' DZ '), (5, 'UNIT-D', NULL, NULL);
+INSERT INTO dbo.inv (Id, PROD_CD) VALUES
+    (6, 'DEMO-01'), (7, 'DEMO-W9'), (8, 'DEMO-ZERO'), (9, 'DEMO-NEG'), (10, 'DEMO-01');
+INSERT INTO dbo.inv (PROD_CD, DESCRIP, UPC_CD, UNIT_NM, PC_CASE, BOX_CASE) VALUES
+    ('SCAN-M', 'Sample mug', '001234567890', 'PC', 24, 4),
+    ('A-PACK', 'Sample pack', 'PACK-001', 'BX', 48, 8),
+    ('Z-EXACT', 'Sample retail', 'MULTI-SCAN', 'EA', 12, 2);
+CREATE TABLE dbo.inv_upc (PROD_CD TEXT, UPC_CD TEXT, UPC_TYPE TEXT, SEQ_NUM INTEGER);
+INSERT INTO dbo.inv_upc VALUES
+    ('SCAN-M', 'BOX-24', 'B', 1), ('SCAN-M', 'CASE-48', 'C', 2),
+    ('SCAN-M', 'DUP-U', 'U', 3), ('SCAN-M', 'DUP-U', 'U', 4),
+    ('SCAN-M', 'AB007', 'U', 5), ('SCAN-M', '880012345678', 'U', 6),
+    ('A-PACK', 'MULTI-SCAN', 'C', 1), ('A-PACK', 'Z-EXACT', 'B', 2), ('A-PACK', 'PACK-001', 'U', 3),
+    ('SCAN-M', 'MIX-TYPE', 'U', 7), ('SCAN-M', 'MIX-TYPE', 'B', 8),
+    ('SCAN-M', '7700123456789', 'U', 9), ('SCAN-M', '770012345678', 'C', 10);
+CREATE TABLE dbo.plog (
+    Id INTEGER PRIMARY KEY, PUR_CD INTEGER, PUR_NUM TEXT, COMM_LN INTEGER,
+    PROD_CD TEXT, WHS_NUM TEXT, DEF_UT TEXT, LOG_QTY NUMERIC,
+    HDL_CHG NUMERIC, CAN_QTY NUMERIC, BATCH_NUM INTEGER
+);
+INSERT INTO dbo.plog VALUES
+    (1, 1, '00001234', 1, 'DEMO-01 ', '1', 'PC', 12.5, 4, 1, NULL),
+    (2, 1, '00001234', 2, 'DEMO-02', '2', 'CS', 7, 7, NULL, NULL),
+    (3, 1, '00001234', 3, 'DEMO-03', '1', 'PC', 5, 1, 4, NULL),
+    (4, 1, '00001234 ', 4, 'DEMO-04', '2', 'CS', 3, NULL, NULL, NULL),
+    (5, 1, '1234', 1, 'OTHER-PO', '1', 'PC', 99, NULL, 0, NULL),
+    (6, 1, '', 1, 'BLANK-PO', '1', 'PC', 100, 0, 0, NULL),
+    (7, 2, '00001234', 1, 'DEMO-01', '1 ', 'PC', 4, NULL, NULL, 7001),
+    (8, 2, '00007890', 2, 'DEMO-05 ', '2 ', 'CS', 6, NULL, NULL, 7001),
+    (9, 2, '00001234', 1, 'OTHER-BATCH', '1', 'PC', 2, NULL, NULL, 7002);
+-- Both purchasing paths see the same five fallback scenarios.
+INSERT INTO dbo.plog (PUR_CD, PUR_NUM, COMM_LN, PROD_CD, DEF_UT, LOG_QTY, BATCH_NUM)
+SELECT t.kind, 'UNIT-PO', s.line_no, s.code, s.line_unit, s.line_no, 7999
+FROM (SELECT 1 AS kind UNION ALL SELECT 2) AS t
+CROSS JOIN (
+    SELECT 1 AS line_no, 'UNIT-A' AS code, ' PC ' AS line_unit
+    UNION ALL SELECT 2, 'UNIT-B ', '  '
+    UNION ALL SELECT 3, 'UNIT-C', NULL
+    UNION ALL SELECT 4, 'UNIT-D', ''
+    UNION ALL SELECT 5, 'NO-MASTER', NULL
+) AS s;
+CREATE TABLE dbo.inv_data (PROD_CD TEXT, WHS_NUM TEXT, IN_STOCK NUMERIC, ORDER_QTY NUMERIC);
+INSERT INTO dbo.inv_data VALUES
+    ('DEMO-01 ', '1 ', 10, 2), ('DEMO-01', '1', 5, 1), ('DEMO-01', '2', NULL, 1),
+    ('DEMO-01', '6', 5, NULL), ('DEMO-01', '9', 10, 1),
+    ('DEMO-W9', '9', 3, 0), ('DEMO-ZERO', '1', 6, 6), ('DEMO-NEG', '1', 2, 5);
+-- Grouped availability: raw negatives can cancel within a warehouse.
+INSERT INTO dbo.inv (PROD_CD) VALUES ('LIST-RECOVER'),('LIST-ZERO'),('LIST-FRAC'),
+    ('LIST-CROSS'),('LIST-CROSS'),('LIST-TIE'),('LIST-OTHER');
+INSERT INTO dbo.inv_data VALUES
+    ('LIST-RECOVER','2',1,6),('LIST-RECOVER','2',8,1),
+    ('LIST-ZERO','2',1,4),('LIST-ZERO ','2 ',5,2),
+    ('LIST-FRAC','2',0.1,0.3),('LIST-FRAC','2',0.2,NULL),
+    ('LIST-CROSS','2',NULL,4),('LIST-CROSS','1',7,NULL),
+    ('LIST-TIE','2',1,5),('LIST-OTHER','1',9,NULL),('LIST-ORPHAN','2',0,10);
+-- SalesDashboard header fixtures. Clarion 81828 is 2025-01-10.
+CREATE TABLE dbo.customer (CUS_ID TEXT, CUS_NM TEXT);
+INSERT INTO dbo.customer VALUES ('A','Demo A'),('B','Demo B');
+CREATE TABLE dbo.orders (CUS_ID TEXT, ORD_NUM INTEGER, ORD_DT INTEGER, ORD_AMT NUMERIC,
+    CURRENCY TEXT, STATUS TEXT, INVS_NUM INTEGER, CLOSE_CD INTEGER, CAN_DT INTEGER);
+INSERT INTO dbo.orders VALUES
+    ('A',10,81828,11.12,'  ','',500,0,0), ('A',11,81828,22.23,'usd','OPEN',500,9,81828),
+    ('A',12,81829,100,'USD',' voided ',600,0,0), ('A',13,81829,200,'CAD','已取消',601,0,0),
+    ('A',14,81830,8,NULL,NULL,0,0,0), ('A',15,81827,999,'USD','',900,0,0),
+    ('A',16,81831,999,'USD','',0,0,0);
+CREATE TABLE dbo.ins_data (CUS_ID TEXT, ORDER_NO INTEGER, ORDER_DT INTEGER, INVS_DT INTEGER,
+    INVS_NUM INTEGER, INVS_TTL NUMERIC, CURRENCY TEXT);
+INSERT INTO dbo.ins_data VALUES
+    ('A',99,81828,81828,500,444,'USD'), ('B',10,81828,81828,500,41.010001,' eur '),
+    ('A',10,81828,81828,501,888,'USD'), ('A',90,81828,81828,900,999,'USD'),
+    ('A',20,81829,81831,700,3.10,'cad'), ('A',20,81829,81832,701,4.20,' CAD '),
+    ('A',20,81829,81829,702,2,'EUR'), ('A',12,81829,81829,600,100,'USD'),
+    ('A',21,81829,81829,703,500,'USD'), ('A',22,81829,81829,704,500,'USD'),
+    ('A',0,0,81830,800,-2.50,''), ('A',0,NULL,81830,801,6,'GBP'),
+    ('A',14,0,81830,802,777,'USD'), ('A',30,81831,81830,803,999,'EUR'),
+    ('A',31,0,NULL,804,999,'USD');
+CREATE TABLE dbo.invoice (CUS_ID TEXT, INVS_NUM INTEGER, INVS_CD INTEGER, INVS_DT INTEGER);
+INSERT INTO dbo.invoice (CUS_ID,INVS_NUM,INVS_CD) VALUES
+    ('A',500,1),('B',500,1),('A',501,1),('A',900,1),('A',700,1),('A',700,1),
+    ('A',701,1),('A',702,1),('A',600,1),('A',703,2),('B',704,1),
+    ('A',800,1),('A',801,1),('A',802,1),('A',803,1),('A',804,1);
+-- Text preserves the six decimal places passed to the demo cent converter.
+CREATE TABLE dbo.bnk_pmt (BANK_NUM INTEGER, CHK_DT INTEGER, TRS_DT INTEGER, TRS_TYPE INTEGER, PAID_AMT TEXT, TRS_NUM INTEGER, PAYEE TEXT);
+INSERT INTO dbo.bnk_pmt (BANK_NUM,CHK_DT,TRS_DT,TRS_TYPE,PAID_AMT) VALUES
+    (29,81827,81828,0,'100.00'), (29,81828,81827,0,'1.005000'), (29,81828,81828,0,'1.005000'),
+    (29,81829,81829,0,'0.000000'), (29,81829,81829,1,'200.00'), (29,81829,81829,NULL,'300.00'),
+    (29,81830,81831,0,'-1.015000'), (29,81831,81830,0,'400.00'), (30,81828,81828,0,'8.99'),
+    (29,0,81829,0,'9.00'), (29,NULL,81829,0,'10.00'),
+    (32,81828,81828,0,'2.50'), (32,81828,81828,0,NULL);
+-- The same source number can be an invoice, a different invoice sequence, and a misc transaction.
+INSERT INTO dbo.invoice VALUES ('A',901,0,81821),('A',901,1,81826),('B',902,0,81831),
+    ('A',903,0,81828),('A',904,0,81828);
+INSERT INTO dbo.bnk_pmt VALUES (29,81824,81824,1,'8.250001',901,'Demo misc');
+CREATE TABLE dbo.bnkfile (BANK_NUM INTEGER);
+INSERT INTO dbo.bnkfile VALUES (29),(30);
+CREATE TABLE dbo.bnk_dpst (DEP_NUM INTEGER, BANK_NUM INTEGER, DEP_DT INTEGER,
+    NUM_CHK INTEGER, CHK_AMT TEXT, NUM_CASH INTEGER, CASH_AMT TEXT, NUM_OTHER INTEGER, OTHER_AMT TEXT);
+INSERT INTO dbo.bnk_dpst VALUES
+    (501,29,81828,1,'10.000005',0,'0',1,'8.250001'), (502,29,81830,0,'0',1,'4.25',0,'0'),
+    (503,30,81828,1,'7.50',0,'0',0,'0'), (504,29,81827,1,'20',0,'0',0,'0'),
+    (505,29,81831,1,'30',0,'0',0,'0');
+CREATE TABLE dbo.bnk_chks (DEP_NUM INTEGER, BANK_NUM INTEGER, DEP_DT INTEGER, INVS_TYPE INTEGER,
+    CUS_ID TEXT COLLATE RTRIM, INVS_NUM TEXT COLLATE RTRIM, INVS_CD INTEGER, PAID_BY INTEGER, CHK_AMT TEXT);
+INSERT INTO dbo.bnk_chks VALUES
+    (501,29,81828,0,'','901',0,1,'10.000005'), (501,29,81828,2,'','901',0,4,'8.250001'),
+    (502,29,81830,0,'','901',1,3,'4.25'), (503,30,81828,0,'','902',0,1,'7.50'),
+    (504,29,81827,0,'','903',0,1,'20'), (505,29,81831,0,'','904',0,1,'30');
+-- Batch 8201 has two receiving POs and an unrelated purchase group.
+INSERT INTO dbo.plog (PUR_CD,PUR_NUM,BATCH_NUM,PROD_CD) VALUES
+    (2,'00000101',8201,'SITE-A'),(2,'00000101',8201,'SITE-A '),(2,'00000101',8201,'SITE-DUP'),
+    (2,'00000102',8201,'SITE-B'),(1,'OTHER',8201,'IGNORED'),(2,'00000103',8202,'SITE-A');
+INSERT INTO dbo.inv (PROD_CD) VALUES ('SITE-A'),('SITE-DUP'),('SITE-B');
+CREATE TABLE dbo.inv_detl (PROD_CD TEXT);
+ATTACH DATABASE ':memory:' AS WebCatalog;
+CREATE TABLE WebCatalog.oc_category (category_id INTEGER,parent_id INTEGER);
+CREATE TABLE WebCatalog.oc_category_description (category_id INTEGER,language_id INTEGER,name TEXT);
+CREATE TABLE WebCatalog.oc_product (product_id INTEGER, model TEXT);
+CREATE TABLE WebCatalog.oc_product_description (product_id INTEGER, language_id INTEGER, name TEXT);
+CREATE TABLE WebCatalog.oc_product_to_category (product_id INTEGER,category_id INTEGER);
+INSERT INTO WebCatalog.oc_category VALUES (100,0),(101,100),(102,100),(103,100);
+INSERT INTO WebCatalog.oc_category_description VALUES
+    (100,1,'NEW ARRIVAL'),(100,2,'NEW ARRIVAL'),
+    (101,1,'Batch Num 8201 - PO 00000101 - Jan'),(101,2,'Batch Num 8201 - PO 00000101 - Jan'),
+    (102,1,'Batch Num 8201 - PO 00000102 - Jan'),(103,1,'Batch Num 8202 - PO 00000103 - Jan');
+INSERT INTO WebCatalog.oc_product VALUES (31,'SITE-A '),(32,'SITE-DUP'),(33,'SITE-DUP'),(34,'SITE-B'),(35,'WEB-ONLY');
+INSERT INTO WebCatalog.oc_product_description VALUES
+    (31,1,'Mug'),(31,2,'杯子'),(32,1,'Sample'),(33,2,'样品'),(34,2,'水瓶'),(35,1,'Web only');
+INSERT INTO WebCatalog.oc_product_to_category VALUES (31,101),(32,101),(34,102),(35,103);
+-- Synthetic invoice lines for composable sales analysis, including another document type.
+CREATE TABLE dbo.invt_log (INVS_NUM INTEGER, INVS_CD INTEGER, CUS_ID TEXT, PROD_CD TEXT,
+                           DEF_UT TEXT, WHS_NUM TEXT, PROD_QTY NUMERIC, ORD_NUM INTEGER);
+INSERT INTO dbo.invoice VALUES ('ANALYSIS', 99001, 1, 81829), ('ANALYSIS', 99002, 2, 81829);
+INSERT INTO dbo.invt_log VALUES (99001,1,'ANALYSIS','DEMO-A','PC','1',5,7101),
+    (99001,1,'ANALYSIS','DEMO-B','PC','2',7,7101), (99001,1,'ANALYSIS','DEMO-A','PC','1',4,7102),
+    (99002,2,'ANALYSIS','DEMO-C','PC','1',80,7103);
+ALTER TABLE dbo.invt_log ADD COLUMN PC_UNIT NUMERIC;
+ALTER TABLE dbo.invt_log ADD COLUMN UNIT_PRS NUMERIC;
+INSERT INTO dbo.invoice VALUES ('CASES', 99201, 1, 81823);
+INSERT INTO dbo.invt_log (INVS_NUM,INVS_CD,CUS_ID,PROD_CD,DEF_UT,WHS_NUM,PROD_QTY,ORD_NUM,PC_UNIT) VALUES
+    (99201,1,'CASES','CASE-A','PC','1',24,0,12), (99201,1,'CASES','CASE-A','DZ','1',3,0,1),
+    (99201,1,'CASES','CASE-B','CS','1',4,0,24), (99201,1,'CASES','CASE-C','PC','1',100,0,NULL);
+
+CREATE TABLE dbo.ord_log (ORD_NUM INTEGER, CUS_ID TEXT, PROD_CD TEXT, DEF_UT TEXT, PC_UNIT NUMERIC,
+    WHS_NUM TEXT, ORDER_QTY NUMERIC, CAN_QTY NUMERIC, INVS_QTY NUMERIC, UNIT_PRS NUMERIC,
+    PROD_COMP TEXT, OLG_DT INTEGER);
+INSERT INTO dbo.orders VALUES ('ORD',8001,81800,0,'USD','',0,0,0), ('ORD',8002,81800,0,'USD','CANCELLED',0,0,0),
+    ('ORD',8003,81801,0,'CAD','',0,0,0);
+INSERT INTO dbo.ord_log VALUES
+    (8001,'ORD','ORD-P1','PC',12,'1',24,0,0,1.5,'',81800), (8001,'ORD','ORD-P1','PC',12,'1',12,12,0,1.5,'',81800),
+    (8001,'ORD','ORD-P2','CS',6,'1',3,1,0,10,'',81800),    (8001,'ORD','ORD-P2','CS',6,'1',5,0,0,10,'C',81800),
+    (8002,'ORD','ORD-P1','PC',12,'1',100,0,0,1.5,'',81800), (8003,'ORD','ORD-P1','PC',12,'1',12,0,0,2,'',81801);
+
+ALTER TABLE dbo.inv ADD COLUMN CREATE_DT INTEGER;
+ALTER TABLE dbo.inv ADD COLUMN STATUS TEXT;
+ALTER TABLE dbo.inv_data ADD COLUMN ON_ORDER_QTY NUMERIC;
+ALTER TABLE dbo.plog ADD COLUMN LOG_DATE INTEGER;
+CREATE TABLE dbo.iadj_log (PROD_CD TEXT, WHS_NUM TEXT, LOG_DT INTEGER, ADJ_TYPE TEXT, PROD_QTY NUMERIC);
+INSERT INTO dbo.inv (PROD_CD, UNIT_NM, PC_CASE, CREATE_DT) VALUES
+    ('ACT-FAST','PC',10,80000), ('ACT-SLOW','DZ',12,80000), ('ACT-DEAD','PC',6,80000),
+    ('ACT-OPENPO','PC',6,80000), ('ACT-OPENSO','PC',6,80000), ('ACT-NEW','PC',6,81800),
+    ('ACT-RECENT','PC',6,80000), ('ACT-NOPACK','PC',NULL,80000), ('ACT-OFFSET','PC',6,80000),
+    ('SHIPPING',NULL,NULL,80000);
+INSERT INTO dbo.inv_data (PROD_CD,WHS_NUM,IN_STOCK,ORDER_QTY,ON_ORDER_QTY) VALUES
+    ('ACT-FAST','1',5,5,0), ('ACT-FAST','2',5,0,0), ('ACT-SLOW','1',120,0,0), ('ACT-DEAD','1',0,0,0),
+    ('ACT-NOPACK','1',50,0,0), ('ACT-OFFSET','1',5,0,0), ('ACT-OFFSET','2',-5,0,0);
+INSERT INTO dbo.invoice VALUES ('ACT',99301,1,81800), ('ACT',99302,1,81500), ('ACT',99303,1,81000),
+    ('ACT',99304,1,81600), ('ACT',99305,1,81000), ('ACT',99306,1,81800);
+INSERT INTO dbo.invt_log (INVS_NUM,INVS_CD,CUS_ID,PROD_CD,DEF_UT,WHS_NUM,PROD_QTY,ORD_NUM,PC_UNIT) VALUES
+    (99301,1,'ACT','ACT-FAST','PC','1',60,0,10), (99302,1,'ACT','ACT-FAST','PC','1',40,0,10),
+    (99303,1,'ACT','ACT-FAST','PC','1',10,0,10), (99304,1,'ACT','ACT-SLOW','DZ','1',12,0,12),
+    (99305,1,'ACT','ACT-DEAD','PC','1',6,0,6),   (99306,1,'ACT','ACT-NOPACK','PC','1',10,0,NULL);
+INSERT INTO dbo.ord_log VALUES
+    (9001,'ACT','ACT-DEAD','PC',6,'1',6,0,6,1,'',81000), (9002,'ACT','ACT-OPENSO','PC',6,'1',5,0,0,1,'',81000),
+    (9003,'ACT','ACT-RECENT','PC',6,'1',6,0,6,1,'',81700);
+INSERT INTO dbo.plog (PUR_CD,PUR_NUM,PROD_CD,LOG_QTY,HDL_CHG,CAN_QTY,LOG_DATE) VALUES
+    (2,'P-ACT1','ACT-SLOW',120,0,0,81300), (2,'P-ACT2','ACT-DEAD',6,0,0,80900), (1,'P-ACT3','ACT-OPENPO',10,0,0,81700);
+INSERT INTO dbo.iadj_log VALUES ('ACT-DEAD','1',80950,'COUNT',0);
+
+-- Fields used by the public metadata and posting-date examples.
+ALTER TABLE dbo.customer ADD COLUMN STATE TEXT;
+UPDATE dbo.customer SET STATE = CASE CUS_ID WHEN 'A' THEN 'NY' WHEN 'B' THEN 'CA' END;
+ALTER TABLE dbo.invt_log ADD COLUMN LOG_DT INTEGER;
+UPDATE dbo.invt_log SET LOG_DT = 81829 WHERE CUS_ID = 'ANALYSIS';
+PRAGMA query_only=ON;

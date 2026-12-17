@@ -1,0 +1,5 @@
+pool,phase,matches,status_label_matches,schema_matches,all_failures,unverified,excluded,compared,skipped
+holdout,before,43,6,2,7,0,3,NR,NR
+holdout,after,45,6,4,7,0,5,NR,NR
+paraphrases,before,45,4,3,12,0,8,NR,NR
+paraphrases,after,51,4,4,11,0,7,NR,NR

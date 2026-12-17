@@ -1,0 +1,4 @@
+-r requirements-web.txt
+httpx==0.28.1
+playwright==1.65.2
+cryptography==50.0.2

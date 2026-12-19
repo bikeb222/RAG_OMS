@@ -1,27 +1,33 @@
 \section{Introduction}\label{sec:intro}
 
-How many units of \code{DEMO-01} are available? The product page shows 16, a company-wide search returns 25, and warehouse W1 holds 12 (\fig{scope}). Only the warehouse scope changes.
+How many units of \code{DEMO-01} are available? The product page shows 16, a company-wide search returns 25 and warehouse W1 holds 12 (\fig{scope}). Each calculation starts from the same five inventory rows and subtracts reservations from stock on hand. Only the set of warehouses changes. A user who wants to reproduce the product page needs to know which warehouses that page includes.
 
-In the order management system (OMS) we studied, omitting the scope in Chinese prompted clarification. Even after the user specified W1, the rule could decline if retrieval missed the definition or the wording fell outside the template. An answer can also conceal an error when different filters yield the same total.
+\paperfigure{scope}{P07/OMS-RAG-warehouse-scope}{One product, three inventory totals.}{The product page includes W1, W2 and W6. A company-wide search also includes W9. The five rows are synthetic.}
 
-We varied the business definition cards available to the planner and the records used to test its queries. Separate evaluations addressed three questions (\tbl{sets}).
+Answering such questions in an order management system (OMS) presents two difficulties. The first is scale. In the system we studied, the database account could read 654 tables and views containing 16,514 fields. Even the smaller set used directly by 24 business applications comprised 52 tables with 1,791 fields. Translating questions into Structured Query Language (SQL) requires finding the relevant part of this schema.
 
-\Needspace{6\baselineskip}
-\medskip
-\noindent\textbf{RQ1. Retrieval.} How often does the intended definition rank first or among the first five candidates?
+The second difficulty is interpretation. A catalog can tell us where stock and reservations are stored. It gives no reason to include W6 and exclude W9 from a product page. That choice appears in the application. Similar choices recur when an analyst asks how many orders were placed last week. An order may have several lines, and staff may register a line days after the customer placed the order. A query can execute successfully and count the wrong thing.
 
-\smallskip
-\noindent\textbf{RQ2. Planning.} How do list length and card availability affect rules and model planning? When does a rule still decline a request with the required card present?
+We built OMS-RAG, a middle layer for questions in Chinese and English. It connects application definitions to database queries and checks the resulting answers.
 
-\smallskip
-\noindent\textbf{RQ3. Verification.} How do ordinary and strict scores differ across configurations? How many ordinary matches do additional checks flag?
+For each question, OMS-RAG retrieves candidate definitions. When a fixed rule cannot settle the request, a large language model (LLM) proposes a structured plan for local compilation. A bounded agent checks the result against requirements it can verify. If a blocking problem persists, it withholds the rows and asks for clarification.
 
-\paperfigure{scope}{P07/OMS-RAG-warehouse-scope}{One product, three inventory totals.}{The five synthetic rows illustrate how the product page adds W2 and W6 to W1. The company-wide search also includes W9.}
+We make four contributions.
+
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{3pt}
+\item Our text-to-SQL retrieval-augmented generation (RAG) layer retrieves definition cards traced to application code. We show how combining lexical and semantic ranks can put the requested scope second.
+\item We separate planning from compilation across fixed rules, reviewed datasets and table selection. The model returns a plan constrained by JSON Schema and local code builds a parameterized, read-only query.
+\item We limit the agent to six routing actions and distinguish retries for an invalid plan from retries prompted by a result check.
+\item We test each mechanism and use two counterexamples to distinguish an incorrect date value from a correctly bounded filter on the wrong event.
+\end{enumerate}
 
 \section{Related work}\label{sec:prior}
 
-Retrieval-augmented generation (RAG) gives a model access to external knowledge \citep{lewis2020}. In this OMS, the application defines a measure and the database supplies its current value. Linking a question to columns, as in RAT-SQL \citep{wang2020}, leaves the warehouse scope open. BIRD supplies business knowledge alongside questions \citep{li2023bird}, whereas our planner must retrieve the relevant definition.
+\noindent\textbf{Retrieval and schema linking.} RAG supplies external knowledge at generation time \citep{lewis2020}. In text-to-SQL, RAT-SQL links question tokens to schema elements and encodes their relationships \citep{wang2020}. DIN-SQL decomposes the task into steps including schema linking, DAIL-SQL examines the choice of examples and prompt representation, and CHESS combines retrieval with schema selection \citep{pourreza2023din,gao2024dail,talaei2024chess}. BIRD highlights the role of external knowledge in database questions \citep{li2023bird}. Spider 2.0 extends evaluation to enterprise workflows involving large schemas and project context \citep{lei2025spider2}. In our setting, even perfect links to the product and warehouse fields leave the product page's scope unresolved. The retrieval unit therefore includes the application definition and its provenance.
 
-AmbiQT represents competing interpretations in Structured Query Language (SQL) \citep{bhaskar2023}. Dr.Spider tests robustness to changes in wording, schemas and SQL \citep{chang2023}, while Spider 2.0 examines enterprise workflows \citep{lei2025spider2}. A paraphrase here can change both retrieval and rule recognition. Supplying the required definition alone helps distinguish these failures.
+\noindent\textbf{Intermediate representations.} IRNet predicts SemQL and then derives SQL using schema information \citep{guo2019irnet}. NatSQL removes constructs that have few direct counterparts in natural language \citep{gan2021natsql}. PICARD constrains decoding by rejecting inadmissible continuations during parsing \citep{scholak2021}. OMS-RAG uses a database-specific intermediate representation. Its fields expose choices such as how to compare document keys. The local compiler can inspect those choices before it resolves identifiers and binds values.
 
-PICARD constrains SQL during generation \citep{scholak2021}. DIN-SQL, DAIL-SQL and CHESS guide generation with schema information or examples \citep{pourreza2023din,gao2024dail,talaei2024chess}. We validate a structured plan before compiling SQL, but a valid date field can still describe the wrong event. Following test-suite evaluation \citep{zhong2020}, we vary records to distinguish queries that agree on one database.
+\noindent\textbf{Agents and execution feedback.} ReAct interleaves reasoning with actions that obtain observations from the environment \citep{yao2023react}. Self-Debugging uses execution results and explanations to help a model revise generated programs \citep{chen2024debug}. DIN-SQL includes a correction step \citep{pourreza2023din}, while MAC-SQL assigns schema selection, decomposition and refinement to collaborating agents \citep{wang2025mac}. Evidence of unreliable self-correction without external feedback motivates a distinction between a model's judgement and an independently testable condition \citep{huang2024}. Our default controller requests another plan only on specified failures and limits the number of attempts.
+
+\noindent\textbf{Ambiguity and semantic evaluation.} AmbiQT pairs a question with competing SQL interpretations \citep{bhaskar2023}. Dr.Spider tests sensitivity to changes in wording, schemas and SQL \citep{chang2023}. Here the same wording can denote different application views, and a paraphrase can change both retrieval and rule recognition. Supplying a target card alone helps separate those effects. To examine plans that return the same value, we follow the test-suite approach of varying the records on which a query is evaluated \citep{zhong2020}.

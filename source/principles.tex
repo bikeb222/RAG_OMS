@@ -1,0 +1,19 @@
+\Needspace{7\baselineskip}
+\section{The problem and three design principles}\label{sec:principles}
+
+\subsection{What does an answer mean?}\label{sec:meaning}
+
+For a question \(q\), write its intended interpretation as
+\(I(q)=(\mu,\sigma,\varepsilon,\upsilon,\tau)\). The measure \(\mu\) specifies the calculation, \(\sigma\) selects the population, \(\varepsilon\) identifies the business event, \(\upsilon\) gives the unit of analysis and \(\tau\) sets the period. In \fig{scope}, only \(\sigma\) changes. In a count of orders placed yesterday, the order date selects the event, a distinct order is the unit and yesterday supplies the period. Counting lines registered yesterday can change both the event and the unit.
+
+A definition card describes the measure and relevant defaults for scope, event and unit. The question supplies the period when specified. Some defaults appear in prose, so a planner can still choose a different interpretation. Following the test-suite view of semantic evaluation \citep{zhong2020}, we call a compiled query correct if it agrees with the reference on every database state satisfying the business constraints \(C\). The operational database supplies one such observation. Even two incompatible date filters can return the same zero there.
+
+\subsection{Design principles}\label{sec:design}
+
+\noindent\textbf{P1. Retrieve definitions.} Supply up to five cards and load fields as needed. This keeps the application meaning close to the question. A missed card can leave a rule without the evidence it requires.
+
+\noindent\textbf{P2. Ask the model for a plan.} Resolve identifiers locally and bind filter values when compiling the plan (\fig{middle}). Requests outside the supported operations may require clarification or refusal.
+
+\noindent\textbf{P3. Bound the agent.} Use explicit checks to request another plan. Stop on repetition or exhaustion and ask for clarification if a block persists. Errors outside the checks can pass. Read-only execution protects the data while leaving the interpretation open to error.
+
+\paperfigure{middle}{deck/middle}{The middle layer separates planning from execution.}{The model returns a JSON plan. The middle layer alone sends SQL and parameters to the read-only session.}

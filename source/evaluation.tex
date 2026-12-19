@@ -1,75 +1,136 @@
-\section{Evaluation protocol}\label{sec:eval}
+\Needspace{7\baselineskip}
+\section{Evaluation}\label{sec:eval}
 
-The unit of analysis was a question within its set (\tbl{sets}). We paired observations across cutoffs and repeated runs by question. We reran local tests with the 18-card index at revision \code{b2f0f36} and used archived responses for the sealed sets.
+\subsection{Questions, versions and scoring}\label{sec:setup}
+
+We paired observations by question within each study (\tbl{sets}). Local tests used \code{b2f0f36} and 18 cards. Model planning used \code{gpt-6-luna} at medium reasoning effort with deterministic checks, probes off and example retrieval off. The card ablation ran on December 16, 2026 (\code{0a027db}). The sealed run used the same settings on November 28, 2026 (answering code \code{ff55113}). The browser studies used the same model at low effort for mode comparisons (archive \code{f34286e}) and medium effort for repeat trials (\code{0d80fb5}).
 
 \begin{table}[!htbp]
 \centering\tabstyle
-\caption{Question sets and their roles. Only the last two enter the archived comparison.}
+\caption{Question sets. The ablation draws from the development set. Only the two sealed sets contribute to the end-to-end score.}
 \label{tab:sets}
-\begin{tabularx}{\linewidth}{@{}l r l Y@{}}
+\begin{tabularx}{\linewidth}{@{}lrY@{}}
 \toprule
-Set & Questions & Used for & Purpose\\
+Set & Questions & Purpose\\
 \midrule
-Synthetic acceptance & 24 & RQ2 & Check responses on the demo database.\\
-Retrieval benchmark & 40 & RQ1 & Rank one target per question.\\
-Rule tests & 112 & RQ2 & Test 50 data requests, 29 clarifications and 33 refusals.\\
-Development originals & 130 & \S\ref{sec:zero} & Supply diagnostic cases and source tasks.\\
-Ablation & 42 & RQ2 & Vary cards on labeled development questions.\\
-Held-out originals & 54 & RQ3 & Test questions withheld from development.\\
-Sealed paraphrases & 60 & RQ3 & Test new wording of development tasks.\\
+Synthetic acceptance & 24 & Check responses on demonstration records.\\
+Retrieval benchmark & 40 & Rank one target per Chinese question.\\
+Rule tests & 112 & Vary candidate depth with model fallback disabled.\\
+Development originals & 130 & Supply diagnostic cases and source tasks.\\
+Card ablation & 42 & Vary evidence for model planning.\\
+Browser review & 30 & Compare three modes on frozen questions.\\
+Browser repeats & 20 & Measure variation with and without probes.\\
+Held-out originals & 54 & Test questions withheld from development.\\
+Sealed paraphrases & 60 & Test new wording of development tasks.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Ranking and candidate depth}\label{sec:prefix}
+An \emph{ordinary match} required the expected status, agreement with the catalog or matching rows in the required order, as appropriate. For an eligible query, a \emph{witness check} required recompilation to reproduce the saved SQL and parameters. The evaluator then substituted empty, mixed and boundary records. It skipped a fixture if the two references disagreed. A discrepancy with both agreeing references on any fixture counted as a failure (\fig{verification}).
 
-The 40 Chinese questions covered four definitions equally, spanning all-warehouse stock, product page stock, outstanding purchase lines and receipts by batch. Each definition had two direct questions, four paraphrases, two field questions and two with distractors. We compared these wording groups post hoc. For question \(q_i\), let \(d_i^\star\) be its single target card and \(L_k(q_i)\) the first \(k\) candidates.
-\begin{equation}
- \operatorname{Recall@}k=\frac{1}{40}\sum_{i=1}^{40}\mathbf 1\{d_i^\star\in L_k(q_i)\}.
- \label{eq:recall}
-\end{equation}
-With one target, Recall@\(k\) is the hit rate at \(k\). We report Wilson 95\% confidence intervals (CIs) for these rates. Mean reciprocal rank within five (MRR@5) assigns zero to absent targets. We ranked before rounding and compared the same questions on an earlier 11-card index. Separate tests supplied all cards to the rules and searched the top five BM25 schema fragments for each required table and column pair.
+\paperfigure{verification}{P11/OMS-RAG-verification}{Online checks and offline replay.}{The agent can change the plan during a request. Witness checks vary the records under a fixed plan. Panel (c) pools the two sealed sets.}
 
-\subsection{Rule execution and controls}\label{sec:ruleprotocol}
-
-We tested 24 acceptance cases with BM25 and with one or five RRF candidates. After removing one duplicate from seven rule suites, we tested 112 requests at cutoffs one through five for BM25, E5 and RRF. The 50 data requests covered six definitions distinct from the retrieval targets. We fixed the index, rules and synthetic records and disabled model fallback. Grading used response status and specified intent, parameters, rows, values and sources, independently of rank. Clarifications and refusals required both SQL and rows to be absent.
-
-We supplied the target alone for one Chinese W1 request and three English variants. For the 50 data requests, we replaced the five RRF card bodies after retrieval with identical text, preserving identifiers, titles and order. We also supplied all 18 cards to each of the 112 requests, once in identifier order and once with the five RRF cards first.
-
-For model planning, we prespecified a relevant card for 42 of 130 development questions using each question, its definition and its first reference query (commit \code{c3c477b}). We compared five RRF cards (Default), the first card (Top 1), up to five after excluding the prespecified card (Drop) and that card alone (Only). Other planning guidance remained available. We shuffled questions and conditions within each of two rounds on one business date. We used \code{gpt-6-luna} at medium reasoning effort with deterministic checks and disabled example retrieval and planning probes.
-
-For questions whose default list included the prespecified card, we averaged the two rounds by question. The preregistered primary comparison was Drop versus Default for ordinary matches. All other contrasts were secondary. We resampled questions 10,000 times for bootstrap intervals and used exact two-sided sign tests excluding ties. We report unadjusted \(p\) values as exploratory.
-
-\subsection{Archived responses and paired comparisons}\label{sec:paired}
-
-A random draw seeded by question identifier assigned 55 of 180 questions to the holdout at a 0.30 threshold. Five earlier questions brought the development set to 130. Comparing the first 300 reference query characters after lowercasing and removing whitespace eliminated one near-duplicate, leaving 54 originals. Tasks could still share business logic.
-
-The 60 sealed paraphrases each came from a different development task. A routing audit selected 40 tasks, and the project sampled 20 from the remainder. One agent generated the wording and another reviewed it, with no independent human validation documented. We analyzed the two sealed sets separately.
-
-The earlier and revised configurations (\code{e9b879f} and \code{ff55113}) differed in routing, planning guidance and date parsing. In a routing audit, the table-selection rule matched 2 and 34 originals, respectively, and 11 and 45 paraphrases. Neither configuration matched a fixed plan on the originals.
-
-Both used November 28, 2026 as the business date, with the same model settings as the ablation, hybrid retrieval and deterministic checks. Seed 28 governed question order only. We paired one response per configuration by hashed question identifier.
-
-\subsection{Ordinary matches and strict passes}\label{sec:scoring}
-
-An \emph{ordinary match} required the expected status for clarification or refusal, catalog agreement for schema questions, or matching rows and required ordering for data requests. The evaluator cross-checked two reference queries, used the second if the first timed out and aligned columns by value and type.
-
-A \emph{witness check} replays an eligible saved query after recompilation reproduces its SQL and parameters (\fig{verification}). The evaluator substitutes empty, mixed and edge-case synthetic records (fixtures), skipping fixtures on which the references disagree. The evaluator records a witness failure if the saved query differs from two agreeing references on any fixture.
-
-\paperfigure{verification}{P11/OMS-RAG-verification}{Online checks and offline replay.}{Online checks can trigger replanning. Offline replay holds the query fixed and varies the records. Panel (c) pools both revised sealed sets.}
-
-For question \(i\), let \(M_i\) denote an ordinary match and \(F_i\) a recorded witness failure. A \emph{strict pass} \(S_i\) requires a match with no recorded failure. Over \(N\) questions the resulting gap is
+Let \(M_i\) indicate an ordinary match and \(F_i\) a recorded witness failure. A \emph{strict pass} \(S_i\) requires a match with no recorded failure. For \(N\) questions,
 \begin{equation}
  S_i=M_i(1-F_i),\qquad
  \overline M-\overline S=\frac{1}{N}\sum_{i=1}^{N} M_i F_i .
  \label{eq:strict}
 \end{equation}
-A status or catalog response can pass without a synthetic comparison. The scorer retains unverified matches, although neither sealed set contained any.
+A status or catalog answer can pass without replay. The archive does not give the number of completed fixture comparisons.
 
-For each scoring rule, gains changed from failure to pass and losses reversed that transition. We used exact two-sided McNemar tests on discordant pairs \citep{mcnemar1947}. For \(g\) gains and \(\ell\) losses, we doubled the lower binomial tail through \(\min(g,\ell)\) under probability \(1/2\) in \(g+\ell\) trials, capped at one. The six tests overlap, so their unadjusted \(p\) values are exploratory.
+\subsection{P1. Where did the definition rank?}\label{sec:ranking}
 
-\subsection{Diagnostic replays and browser studies}\label{sec:replays}
+The benchmark covered all-warehouse stock, product page stock, outstanding purchase lines and batch receipts equally. For target rank \(r_i\), set \(r_i=\infty\) if the card was absent from the first five. Equation~\eqref{eq:recall} gives recall at depth \(k\leq5\) and mean reciprocal rank (MRR) within five.
+\begin{equation}
+ \operatorname{Recall@}k=\frac{1}{40}\sum_{i=1}^{40}\mathbf 1\{r_i\leq k\},
+ \qquad \operatorname{MRR@5}=\frac{1}{40}\sum_{i=1}^{40}\frac{\mathbf 1\{r_i\leq5\}}{r_i}.
+ \label{eq:recall}
+\end{equation}
 
-After inspecting errors, we reconstructed two public development cases in SQLite using synthetic records. Neither replay involved model calls or contributed to the sealed scores.
+\begin{table}[!htbp]
+\centering\tabstyle
+\caption{Candidate depth on two sets with disjoint targets. Each row follows the same questions across cutoffs.}
+\label{tab:depth}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X*{5}{>{\centering\arraybackslash}X}@{}}
+\toprule
+Method & \(k=1\) & \(k=2\) & \(k=3\) & \(k=4\) & \(k=5\)\\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{A}\quad Target retrieved among the first \(k\) cards, out of 40 ranking questions}\\[2pt]
+BM25 & 21 & 28 & 32 & 32 & 33\\
+E5 & 22 & 28 & 34 & 36 & 38\\
+RRF & 22 & 34 & 37 & 39 & 40\\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{B}\quad Correct rule answers among 50 data requests}\\[2pt]
+BM25 & 42 & 45 & 50 & 50 & 50\\
+E5 & 42 & 45 & 45 & 47 & 48\\
+RRF & 44 & 45 & 45 & 48 & 50\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Two browser studies used independent SQL, ordering, business definitions and applicable downloads for grading. On 30 questions, \code{gpt-6-luna} ran at low reasoning effort with review disabled, deterministic checks alone or full review. Reference rows remained stable across the three submissions. On 20 questions, we ran two trials each with and without read-only planning probes, using medium effort and deterministic checks. We paired grades within each study.
+Fusion retrieved the target in the first five for 40/40 questions and ranked it first for 22/40 (\tbl{depth}A). MRR@5 rose from 0.651 for BM25 and 0.698 for E5 to 0.743 for RRF. Relative to E5, ten targets gained first place and ten lost it. This offset is consistent with the preference for agreement in Section~\ref{sec:rrf}. Across the tested constants from 0.5 to 60, RRF placed 22 or 23 targets first.
+
+\FloatBarrier
+\subsection{P2. When did a card change the plan?}\label{sec:routeeval}
+
+\noindent\textbf{Fixed rules.} The 50 data requests covered six definitions distinct from the ranking targets. At five cutoffs for three methods, the rules answered correctly in all 696 trials with the required identifier and declined in all 54 without it. Widening the RRF list from one to five restored six answers (\tbl{depth}B). All 29 expected clarifications and 33 refusals held at every cutoff. The smaller acceptance suite passed in all tested conditions.
+
+\begin{table}[!htbp]
+\centering\tabstyle
+\caption{Adding candidates in fused order for the Chinese W1 request (ZH-W1).}
+\label{tab:w1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrl@{}}
+\toprule
+\(k\) & Card added & RRF score & Response\\
+\midrule
+1 & All warehouses & 0.032266 & Refused before SQL\\
+2 & Product page & 0.032258 & Refused before SQL\\
+3 & Days of stock cover & 0.032018 & Refused before SQL\\
+4 & \textbf{Single warehouse} & 0.031258 & \textbf{12 units}\\
+5 & Slow-moving items & 0.031010 & 12 units\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For ZH-W1 the fourth card opened the gate (\tbl{w1}). Supplying just that card restored the English request “Available stock for SKU DEMO-01 in W1” (EN-W1). “How much of DEMO-01 is available in W1?” (EN-alt2) still fell outside the template. Replacing card bodies after retrieval changed the explanations but preserved all 50 calculations. Supplying all 18 cards in either of two orders preserved all 112 expected outcomes.
+
+\noindent\textbf{Model planning.} The default five included the prespecified card for 38 of 42 development questions. We kept other guidance fixed and compared four conditions on these 38.
+
+Excluding the target and taking up to five remaining cards changed the ordinary match rate by \(-7.9\) percentage points (95\% confidence interval \(-17.1\) to 0.0). Keeping only the first card changed the rate by \(-1.3\) points and keeping only the target by 0.0 points.\footnote{We prespecified labels at \code{c3c477b}, shuffled conditions in two rounds and averaged within question. We resampled questions 10,000 times. The two-sided sign test for exclusion gave \(p=0.180\).} The interval for exclusion includes zero. The experiment did not isolate whether table selection compensated for missing cards.
+
+\subsection{P3. What did the checks catch?}\label{sec:checkeval}
+
+On 30 frozen questions, independent grading of rows, order, interpretation and required downloads accepted 17 answers with review off and 18 with deterministic checks. No \code{checks} submission needed a second outer round. The net gain of one therefore cannot be attributed to retries. Full review also yielded 18 correct answers, increasing calls from 77 to 156 and median response time from 6.67 to 14.13 seconds. Graders accepted six of seven answers marked doubtful.
+
+\paperfigure{d30}{P08-date/OMS-RAG-d30}{D30 in the historical browser study.}{At revision \code{f34286e}, each row is an independent submission. The deterministic check accepted an incorrect bound.}
+
+D30 asked for minimum and maximum order amounts by currency on November 11, 2026. The table-selection plan bound 739936, a day in 3826, in place of 82498 (\fig{d30}). At \code{f34286e} the post-execution date comparison covered reviewed datasets and order-sales plans only. A pre-execution check added in \code{bad7d2b} rejected the same bound in offline replay. We did not resubmit D30.
+
+Development case P00123 asked for the number of distinct customer and invoice pairs on orders placed November 3--7, 2025. The customer ID had to be nonblank, the invoice number positive and the pair absent from regular invoices on any date. Both header-based references and the released line-based query returned zero on operational data. Online checks let the query through with registration dates in place of order dates. Synthetic records exposed a difference, but zero invoice numbers on the lines initially masked the role of the date (\tbl{datecontrol}).
+
+\begin{table}[!htbp]
+\centering\tabstyle
+\caption{Distinct customer and invoice pairs in P00123. The two references use headers. The reconstructed query uses lines.}
+\label{tab:datecontrol}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Line invoice number & Date used by line query & Ref.~A & Ref.~B & Line query\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{A}\quad Mixed and edge-case fixtures, each with the same counts}\\[2pt]
+Default zero & Registration date & 2 & 2 & 0\\
+Copied from header & Registration date & 2 & 2 & 1\\
+Copied from header & Order date & 2 & 2 & 1\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{B}\quad Order 206 alone, with an order date of November 5 and no regular invoice}\\[2pt]
+0 & Registration on November 5 & 1 & 1 & 0\\
+606 & Registration on November 5 & 1 & 1 & 1\\
+606 & Registration on November 8 & 1 & 1 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Copying invoice numbers from headers recovered only one pair because order 207 lacked a line. For order 206 alone, moving registration outside the week after supplying a valid key reduced the line-based pair count from one to zero. Both references stayed at one. D30 at \code{f34286e} used the wrong value. P00123 used the wrong event field. In a second development case, P00089, a single blank barcode alias left a zero-count group where both references returned no rows.
+
+\subsection{End-to-end agreement}\label{sec:sealed}
+
+In one archived run on 114 sealed questions, 96 answers were ordinary matches and 84 were strict passes (73.7\%). Witness checks flagged 12 of the 96 matches (12.5\%), accounting for the gap in Equation~\eqref{eq:strict}. Agreement on the operational database alone left these discrepancies undetected. The archive lacks the detail needed to explain any of the 12 flags.

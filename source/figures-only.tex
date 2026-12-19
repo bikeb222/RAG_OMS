@@ -14,10 +14,10 @@
 \definecolor{accent}{gray}{0}
 \definecolor{slate}{gray}{0.22}
 \hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
-  pdftitle={Evaluating retrieval-augmented query planning in an order management system},
+  pdftitle={Retrieval-augmented text-to-SQL with a bounded planning agent for an order management database},
   pdfauthor={Guowei Zhao},
   pdfsubject={Business definitions and semantic evaluation of natural language database queries},
-  pdfkeywords={retrieval-augmented generation, text-to-SQL, order management, semantic evaluation}}
+  pdfkeywords={text-to-SQL, retrieval-augmented generation, LLM agent, query planning, hybrid retrieval, order management}}
 \urlstyle{same}
 % The portable source archive collects the same vector originals under figures/.
 \IfFileExists{figures/deck/middle.pdf}
@@ -45,7 +45,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{slate}\textsc{OMS-RAG}}
-\fancyhead[R]{\small\color{slate}\itshape Retrieval-augmented query planning for order management}
+\fancyhead[R]{\small\color{slate}\itshape Retrieval-augmented text-to-SQL with a bounded planning agent}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{.3pt}
 \titleformat{\section}{\color{ink}\fontsize{14}{17}\selectfont\bfseries}{\thesection}{.65em}{}
@@ -56,7 +56,7 @@
 % setspace resets floats to single spacing. Restore double spacing inside them.
 \DeclareCaptionFont{doublecaption}{\doublespacing}
 \captionsetup{font={small,doublecaption},labelfont=lab,labelsep=period,singlelinecheck=false,skip=6pt}
-\captionsetup{hypcap=false}
+\captionsetup[table]{position=above}
 \newcommand{\paperfigure}[5][!htbp]{%
   \begin{figure}[#1]
     \centering
@@ -67,13 +67,28 @@
 \newcommand{\tbl}[1]{Table~\ref{tab:#1}}
 \newcommand{\code}[1]{{\small\texttt{#1}}}
 \newcommand{\tabstyle}{\small\doublespacing\setlength{\tabcolsep}{5pt}}
+% Use the existing caption typography and booktabs rules for both new exhibits.
+\newcounter{listing}
+\newcounter{algorithm}
+\newcommand{\listingname}{Listing}
+\newcommand{\algorithmname}{Algorithm}
+\newcommand{\listingprefix}{lst}
+\newcommand{\algorithmprefix}{alg}
+\newenvironment{exhibit}[3]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+  \refstepcounter{#1}\label{\csname #1prefix\endcsname:#2}%
+  {\small\doublespacing\noindent\textbf{\csname #1name\endcsname~\csname the#1\endcsname.} #3\par}%
+  \vspace{6pt}\hrule height\heavyrulewidth\vspace{3pt}
+  \singlespacing\small\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \renewcommand{\arraystretch}{1.16}%
+}{\par\vspace{3pt}\hrule height\heavyrulewidth\end{minipage}\par\medskip}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\renewcommand{\bibfont}{\normalsize\raggedright}
+\renewcommand{\bibfont}{\normalsize\raggedright\interlinepenalty=10000}
 \setlength{\bibsep}{7pt}
 \newcommand{\paperbyline}{\textbf{Author} Guowei Zhao\qquad\textbf{Professor} Erik K. Grimmelmann}
 
-% Reuse the original figure calls in manuscript order, with one figure per page.
-\hypersetup{pdftitle={Figures for Evaluating retrieval-augmented query planning in an order management system},pdfsubject={Figures 1 to 10 with captions}}
+% The figure volume follows the captions in the five article sections.
+\hypersetup{pdftitle={Figures for Retrieval-augmented text-to-SQL with a bounded planning agent for an order management database},pdfsubject={Figures 1 to 10 with captions}}
 \fancyhead[R]{\small\color{slate}\itshape Guowei Zhao\quad / \quad Figures for the accompanying manuscript}
 \fancyfoot[C]{\small Figure \thepage\ of 10}
 \renewcommand{\paperfigure}[5][!htbp]{%
@@ -83,14 +98,14 @@
   \captionof{figure}{\textbf{#4} #5}\label{fig:#2}
   \vfill\null\par\endgroup\clearpage}
 \begin{document}
-\paperfigure{scope}{P07/OMS-RAG-warehouse-scope}{One product, three inventory totals.}{The five synthetic rows illustrate how the product page adds W2 and W6 to W1. The company-wide search also includes W9.}
-\paperfigure{system}{deck/middle}{Model-assisted planning.}{The model returns a JSON plan. The middle layer sends SQL and bound parameters to a read-only database session.}
-\paperfigure{sales}{deck/sales}{From a sales question to one row.}{The example simplifies the join and assumes comparable units. The bars show sample totals before \code{TOP 1} selects A1024. The OMS counts days from December 28, 1800.}
-\paperfigure{knowledge}{P02/OMS-RAG-knowledge}{Sources of field information.}{The application inventory and indexed snapshot overlap only partly. Catalog counts reflect permissions on November 25, 2026.}
-\paperfigure{hybrid}{deck/hybrid}{Rank fusion for the sales question in \fig{sales}.}{The bars use separate scales. This English example falls outside the retrieval benchmark.}
-\paperfigure{routes}{deck/routes}{Paths to the compiler.}{The highlighted route uses a reviewed dataset. A rule supplies a template directly, while table selection requires a field lookup.}
-\paperfigure{verification}{P11/OMS-RAG-verification}{Online checks and offline replay.}{Online checks can trigger replanning. Offline replay holds the query fixed and varies the records. Panel (c) pools both revised sealed sets.}
-\paperfigure{rivals}{P05/OMS-RAG-fusion-cases}{Two ways to rank second.}{The all-warehouse card lost a tie in \mbox{ALL-05} and trailed the product page card on score in \mbox{ALL-09}.}
-\paperfigure{outcomes}{charts-green/G06}{Scores under the revised configuration.}{The first two segments count ordinary matches. The 100 fresh tuning responses above the line fall outside the paired comparison.}
-\paperfigure{agent}{P08/OMS-RAG-agent}{Online review of an order date.}{Panel (a) shows the retry process. Panel (b) compares independent D30 submissions. November 11, 2026 corresponds to OMS day 82498.}
+\paperfigure{scope}{P07/OMS-RAG-warehouse-scope}{One product, three inventory totals.}{The product page includes W1, W2 and W6. A company-wide search also includes W9. The five rows are synthetic.}
+\paperfigure{middle}{deck/middle}{The middle layer separates planning from execution.}{The model returns a JSON plan. The middle layer alone sends SQL and parameters to the read-only session.}
+\paperfigure{system}{deck/system}{How an OMS query runs.}{The four columns trace the question from input to delivery. Dashed arrows return a reason to the planner. A persistent block sends the request to clarification.}
+\paperfigure{knowledge}{P02/OMS-RAG-knowledge}{Three sources serve different purposes.}{The index supplies definitions, the application inventory narrows table selection and the live catalog determines field visibility. Counts for the latter two sources are from November 25, 2026.}
+\paperfigure{hybrid}{deck/hybrid}{Two rankings for “What sold the most today?”}{Bars use separate scales. Both methods rank the product sales card first, so it receives \(2/61\). This English example is separate from the Chinese benchmark.}
+\paperfigure{rivals}{P05/OMS-RAG-fusion-cases}{Two ways for the intended scope to finish second.}{Both questions ask for all warehouses. The identifier breaks a tie in ALL-05. In ALL-09 the product page wins on score.}
+\paperfigure{sales}{deck/sales}{From a sales question to one row.}{The middle layer performs the SQL step. The illustration simplifies the join and assumes comparable units. The bars show sample totals before selection of the leader.}
+\paperfigure{loop}{deck/loop}{A planning loop with tools and memory.}{The illustrated second round is a scripted example. In OMS-RAG the middle layer controls database access, checks and delivery.}
+\paperfigure{verification}{P11/OMS-RAG-verification}{Online checks and offline replay.}{The agent can change the plan during a request. Witness checks vary the records under a fixed plan. Panel (c) pools the two sealed sets.}
+\paperfigure{d30}{P08-date/OMS-RAG-d30}{D30 in the historical browser study.}{At revision \code{f34286e}, each row is an independent submission. The deterministic check accepted an incorrect bound.}
 \end{document}

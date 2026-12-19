@@ -1,27 +1,54 @@
-\Needspace{7\baselineskip}
 \section{Discussion}\label{sec:discussion}
 
-\subsection{Locating the source of a failure}
+\subsection{Where each mechanism can fail}\label{sec:failures}
 
-Clarification is appropriate when several warehouse scopes are plausible \citep{bhaskar2023}. Even with an explicit scope, a paraphrase can affect recognition \citep{chang2023}. Supplying the required card alone isolates that step. The template fixes the calculation, but editing a card before indexing could change its rank.
+A refusal can reflect either a missing definition or unfamiliar wording. A plausible answer can conceal either a wrong event or an incorrect bound. Each failure calls for a different remedy (\tbl{failures}).
 
-RRF needed five cards for full benchmark coverage, while BM25 needed three for the separate rule suite. The model had other business guidance, and neither shortening the list nor excluding the card produced a clear change in ordinary matches.
+\begin{table}[!htbp]
+\centering\tabstyle
+\setlength{\tabcolsep}{4pt}
+\caption{Four failure types and the next test for each mechanism. The proposed changes have yet to be evaluated.}
+\label{tab:failures}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{29mm}>{\raggedright\arraybackslash}p{26mm}YY@{}}
+\toprule
+Failure and case & Mechanism & Evidence & Proposed change\\
+\midrule
+R. Missing card \newline EN-W1 & P1 \newline Retrieval & The required card fell outside the first five. & Rerank by the scope requested in context.\\
+G. Unfamiliar wording \newline EN-alt2 & P2 \newline Fixed rule & The target alone left the wording unrecognized. & Test more paraphrases. Load the card by ID once a rule matches.\\
+I. Wrong event \newline P00123 & P2 and P3 \newline Plan and checks & Registration and placement can straddle a cutoff. & Check the event and counting unit against the card.\\
+B. Wrong bound \newline D30 at \code{f34286e} & P2 \newline Date binding & A later check rejected the serial in replay. & Show the date recovered from the bound value.\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\subsection{Interpreting changes across runs}
+\noindent\textbf{Retrieval and recognition.} The benchmark covered only four target cards. RRF ranked the target first for seven of eight direct questions but only two of eight with distractors. Mentioning a second scope can make it competitive even when the user explicitly asks for the first. The top five BM25 schema fragments contained only 32 of 330 required table--column occurrences. Full card recall on this benchmark gives little assurance of field coverage elsewhere.
 
-The gain on paraphrases may reflect better handling of familiar tasks. Targeted sampling, concurrent revisions, possible data changes and unseeded generation limit attribution. Repeated runs on development and browser questions reveal variability but cannot estimate it on sealed tasks.
+At depth one the gate cost six answers and prevented no errors on the rule suite. Direct lookup could recover a missing card once a rule recognizes a request. It would leave EN-alt2 unresolved because no rule chose an identifier. Broader templates carry a different risk. They can accept a request while ignoring a qualifier.
 
-Interleaving repeated runs on a fixed snapshot would help distinguish configuration effects from variation between runs. Holding out task families would test transfer beyond paraphrases.
+\noindent\textbf{Interpretation and binding.} Calendar validation requires a recognizable period and date column. The service has no general check that the field represents the intended event. A registration date in the requested week survives a bounds check regardless of when the customer placed the order.
 
-\subsection{What a verification record can establish}
+\noindent\textbf{Limits of replay.} A witness is informative only if its records respect the constraints \(C\) in Section~\ref{sec:meaning}. A default invoice number of zero can suppress a qualifying line. Whether an order can lack lines or a barcode alias can be blank depends on the application. Violating such a constraint could produce a false flag. The sealed archive lacks per-fixture outputs, so the development replays illustrate possible mechanisms without diagnosing the 12 sealed discrepancies.
 
-Converting the bound value back to a date would expose the D30 error. Distinguishing order and registration dates in P00123 requires a qualifying line with dates on opposite sides of the cutoff \citep{zhong2020}. Neither reference establishes whether orders without lines are valid. An audit needs the SQL, parameters, fixture versions, defaulted fields, both reference outputs and reasons for skipped comparisons.
+\noindent\textbf{Run variation.} At fixed settings, grades changed between runs on 4 of 20 questions without probes and 5 of 20 with probes. One response per question gives a fragile basis for comparison.
+
+\noindent\textbf{Access.} The current application requires no sign-in and uses a shared read-only identity.
+
+\subsection{Tests that would distinguish the remaining explanations}\label{sec:next}
+
+Annotate which scopes are mentioned and which are requested. Compare RRF with a cross-encoder reranker on new cards that name competing scopes. Measure first place and recall at five. For fixed rules, compare direct card lookup with the gate on paired paraphrases and requests containing unsupported conditions. Count false acceptances alongside recovered answers.
+
+For P2 and P3, encode the measure, scope, event and counting unit explicitly. Compare them with the chosen fields and aggregates before execution. Vary order and registration dates independently around a cutoff and measure missed conflicts and unnecessary blocks. Displaying the calendar date decoded from each bound would make value errors visible to users.
+
+Generate fixtures under documented business constraints and retain the SQL, parameters, fixture version, defaulted fields, both reference outputs and reasons for skipped comparisons. To estimate run variation, interleave configurations on a fixed snapshot, obtain at least two independent responses per question and condition, and hold out entire task families.
+
+\subsection{Lessons for other databases}\label{sec:transfer}
+
+Start with two screens that give different answers to the same question. Trace each calculation to its source and record the distinction on a definition card. Expose consequential choices in a plan that a local compiler can inspect. Give the agent a reason for each retry and stop when the problem persists. Test plans on records where their predictions differ. Repeating a question tests planning stability. Varying the records tests what the plan computes.
 
 \section{Conclusion}\label{sec:conclusion}
 
-For W1, expanding the list restored the answer of 12 units when the rule recognized the request. The benefit of a longer list for model planning remains uncertain. Even when totals agree, testing records that separate competing interpretations can reveal a hidden error.
+OMS-RAG retrieves application definitions to navigate a large schema, compiles structured plans locally and gives a bounded agent explicit reasons to retry. Fusion recovered definitions even when a rival scope ranked first. A missing identifier stopped fixed rules, while its effect on model planning remained uncertain. Additional model review yielded no more correct answers than deterministic checks. The next priorities are to verify events and counting units against the definition and let recognized rules load their cards directly.
 
 \section*{Data and code availability}
 \phantomsection\addcontentsline{toc}{section}{Data and code availability}
-
-The source package includes exported observations, an evidence guide and verification scripts. Run \mbox{\path{verify_counts.py}} to check exports and \mbox{\path{fixture_replay.py}} for the SQLite cases. Operational data, logs, sealed prompts and pairing keys remain private, precluding live model replication.
+Code is available at \url{https://github.com/bikeb222/RAG_OMS}. The package includes data and replay scripts. Development history, operational rows and sealed questions remain private.

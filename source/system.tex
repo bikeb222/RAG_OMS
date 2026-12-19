@@ -1,0 +1,195 @@
+\Needspace{7\baselineskip}
+\section{System}\label{sec:system}
+
+\subsection{How an OMS query runs}\label{sec:flow}
+
+Consider a user who asks “What sold the most today?” and then “What about yesterday? Send me a spreadsheet.” The middle layer saves the export request and resolves the follow-up to a question about yesterday's sales. The same product can lead on one day and trail on the other, so carrying the previous answer forward would be a mistake. The system needs to preserve the measure and change the period.
+
+\paperfigure{system}{deck/system}{How an OMS query runs.}{The four columns trace the question from input to delivery. Dashed arrows return a reason to the planner. A persistent block sends the request to clarification.}
+
+For a new query, the service screens out requests to change data and retrieves up to five definition cards. A recognized rule can supply a plan directly. Otherwise the model can choose a reviewed dataset or select tables and request their fields. The middle layer validates the plan, compiles a parameterized \code{SELECT} and executes it. A planning error can prompt one more attempt at that step. After execution, a blocking check can send the question back for replanning within a limit of three rounds. A released answer can include a table and the requested file.
+
+The retrieval steps in \fig{system} decide which definitions the planner sees (P1). The three routes determine who chooses the calculation (P2). The bounded agent decides when to accept, retry or withhold an answer (P3). We describe the system at revision \code{b2f0f36}. Section~\ref{sec:setup} identifies the versions used for individual evaluations.
+
+\subsection{Business definitions as retrieval units}\label{sec:knowledge}
+
+Suppose a buyer asks which items on a purchase order have yet to arrive. Three quantity columns record units ordered, received and cancelled. Their names leave open whether to subtract cancellations, how to handle missing values and whether to show a fully received line. The purchasing application resolves all three choices. A definition card makes those choices retrievable together.
+
+\begin{exhibit}{listing}{card}{Outstanding purchase lines. The English rendering abbreviates the bilingual aliases and the summary.}
+\begin{verbatim}
+{
+  "id": "po.open_lines", "scope": "PO",
+  "title": "Outstanding lines on a purchase order",
+  "aliases": "open PO outstanding purchase order unreceived lines",
+  "summary": "Open = ordered - received - cancelled. Keep positive values.",
+  "pointers": ["/oms/purchase_order_dashboard_surface/open_line_definition",
+               "/oms/purchase_order_dashboard_surface/quantity_definitions"],
+  "columns": {"dbo.plog": ["Id", "PUR_CD", "PUR_NUM", "COMM_LN",
+               "PROD_CD", "DEF_UT", "LOG_QTY", "HDL_CHG", "CAN_QTY"],
+              "dbo.inv": ["Id", "PROD_CD", "UNIT_NM", "DEF_UNIT"]},
+  "code": ["PO/server.py:230", "PO/server.py:266"]
+}
+\end{verbatim}
+\end{exhibit}
+
+In Listing~\ref{lst:card}, \code{id} is the stable key that a rule can require. The \code{scope} names the application area. The \code{title} and bilingual \code{aliases} help find the card. The \code{summary} states how to calculate the measure. The \code{pointers} identify supporting definitions in the knowledge snapshot, \code{columns} lists required fields and \code{code} traces the definition to the application source.
+
+For a line with ten units ordered, six received and two cancelled, the buyer should see two outstanding units. If the cancellation field is null, the card instead treats it as zero and the buyer sees four. The application excludes a line once the balance reaches zero. The full card also specifies the purchase flag, requires a nonblank purchase number and sets the order in which to check unit fields.
+
+The builder resolves the pointers and checks the fields before replacing the index. A failed check leaves the previous index intact.
+
+\paperfigure{knowledge}{P02/OMS-RAG-knowledge}{Three sources serve different purposes.}{The index supplies definitions, the application inventory narrows table selection and the live catalog determines field visibility. Counts for the latter two sources are from November 25, 2026.}
+
+The local index contains 18 definition cards and 131 schema fragments. The inventory of 24 applications lists 52 tables with 1,791 fields. Sixteen of those tables lie outside the indexed schema snapshot (\fig{knowledge}). A planner confined to that snapshot would miss them even with perfect retrieval. The live catalog exposes the tables, views and individual fields readable by the current database identity. This separation lets a card explain a calculation without granting access to any of its inputs.
+
+\FloatBarrier
+\subsection{Hybrid retrieval and rank fusion}\label{sec:rrf}
+
+A literal match is useful when the question names a field such as \code{PUR\_NUM}. A request about goods that have “yet to arrive” may use none of the terms in an English title. We therefore search cards twice. SQLite FTS5 ranks lexical matches with BM25 \citep{robertson2009,fts5}. It preserves identifiers, splits Chinese text into overlapping character pairs and gives titles and aliases six times the weight of body text. Multilingual E5-small \citep{e52024} represents the question and each card's title, aliases and summary as mean-pooled 384-dimensional vectors. It ranks cards by cosine similarity. If the encoder or a compatible vector index is unavailable in automatic mode, the service records the reason and uses BM25.
+
+\paperfigure{hybrid}{deck/hybrid}{Two rankings for “What sold the most today?”}{Bars use separate scales. Both methods rank the product sales card first, so it receives \(2/61\). This English example is separate from the Chinese benchmark.}
+
+Reciprocal rank fusion (RRF) uses positions to combine the two rankings \citep{cormack2009,bruch2023}. Let \(L_m(q)\) be the first five cards returned by method \(m\) and \(r_m(d,q)\) the position of card \(d\), starting at one. A card absent from a list receives no contribution from it. We sort by decreasing score, break ties by ascending identifier and retain up to five cards.
+\begin{equation}
+ s(d,q)=\sum_{\substack{m\in\{\mathrm{BM25},\,\mathrm{E5}\}\\ d\in L_m(q)}}\frac{1}{60+r_m(d,q)} .
+ \label{eq:rrf}
+\end{equation}
+
+The constant 60 in Equation~\eqref{eq:rrf} gives agreement considerable weight. Moving from fifth to first on one list adds only \(1/61-1/65\approx0.0010\). A card ranked fifth on both lists scores \(2/65\approx0.0308\), almost twice the \(1/61\approx0.0164\) earned by a sole first place. Every shared card therefore outranks every card found by only one method. In \fig{hybrid}, the all-warehouse card moves from fifth on both lists to third overall.
+
+\paperfigure{rivals}{P05/OMS-RAG-fusion-cases}{Two ways for the intended scope to finish second.}{Both questions ask for all warehouses. The identifier breaks a tie in ALL-05. In ALL-09 the product page wins on score.}
+
+Agreement can also favor the wrong scope (\fig{rivals}). In ALL-09, the product page ranks \((1,2)\) and all warehouses rank \((3,1)\) in BM25 and E5 respectively. The product page scores \(1/61+1/62=0.032522\) after rounding, ahead of \(1/63+1/61=0.032266\) for the requested scope. In ALL-05 the lists are disjoint. Each leader earns \(1/61\), so the identifier settles first place without using any evidence about scope. Fusion could thus move targets closer to the top on average while leaving the number of first places unchanged. Section~\ref{sec:ranking} tests that possibility.
+
+This behavior gives the cutoff a practical meaning. Retaining a single card forces a choice even when the identifier alone settles a tie. Retaining five lets a rule check for a specific definition further down the list. A model also sees the competing definitions and must decide which of the scopes mentioned in the question the user actually requested.
+
+\FloatBarrier
+\subsection{Three routes from a question to a plan}\label{sec:routes}
+
+For the Chinese W1 request, BM25 and E5 place the single-warehouse card third and fifth. Its score of \(1/63+1/65\) puts it fourth. A planner that reads only the first definition would miss it. What happens with all five depends on the route.
+
+The service tries local rules first. If they leave the question unresolved, automatic mode can invoke the model. Its first action can select a reviewed dataset or request fields for selected tables. The choice determines how much of the interpretation the model must supply (\tbl{routes}). The remaining actions include requests for clarification and refusals (Section~\ref{sec:agent}).
+
+\begin{table}[!htbp]
+\centering\tabstyle
+\setlength{\tabcolsep}{4pt}
+\caption{Who decides what to count? Each route assigns a different part of the calculation to local code.}
+\label{tab:routes}
+\begin{tabularx}{\linewidth}{@{}lYYY@{}}
+\toprule
+Decision & Fixed rule & Reviewed dataset & Table selection\\
+\midrule
+Calculation & Local template & Model chooses from defined measures & Model specifies relations and operations\\
+Model input & None required & Cards, dataset options, table summaries & Same input, then selected fields\\
+Local checks & Card ID and parameters & Groups, measures, filters and sort keys & Fields, joins, types and date bounds\\
+Coverage & Recognized requests & Combinations within one dataset & Custom joins and multiple stages\\
+Main risk & Missing card or unfamiliar wording & Wrong dataset for the event & Wrong event or counting unit\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Fixed rule.} For the request in \fig{scope}, the rule extracts the product and warehouse and looks for \code{inventory.warehouse} anywhere in the candidate list. This identifier gate ties the calculation to an available definition. Without the identifier the rule returns \code{unsupported}. That ends a rules-only run. Automatic mode can still seek another plan. Once the gate opens, the template determines the calculation and the card supplies its explanation and sources.
+
+The template binds \code{DEMO-01} to \code{PROD\_CD} and the text code \code{1} to \code{WHS\_NUM}. The template tests whether the product exists. This avoids multiplying inventory rows when a product key repeats. For product \(p\) and warehouse set \(S\), let \(\mathcal R(p,S)\) contain the matching inventory rows with stock \(h_i\) and reservations \(b_i\).
+\begin{equation}
+ A(p,S)=\sum_{i\in\mathcal R(p,S)}[z(h_i)-z(b_i)],\qquad
+ z(x)=\begin{cases}0 & \text{if }x\text{ is null},\\ x & \text{otherwise}.\end{cases}
+ \label{eq:stock}
+\end{equation}
+
+The two W1 rows contribute \(15-3=12\) units in Equation~\eqref{eq:stock}. W2 has missing stock and one reservation, contributing \(-1\). W6 adds five units, so the product page shows \(12-1+5=16\). Including W9 adds nine more and gives 25. The single-warehouse rule also distinguishes a missing row from a row with zero availability.
+
+\noindent\textbf{Reviewed dataset.} For today's top seller, the model can choose invoiced sales, group by product, sum invoiced quantity, filter on invoice day and request the largest total. The dataset already defines the header-to-line join. The middle layer applies business defaults and checks that the requested fields and operations belong together. Choosing ordered sales would shift the event to order placement, even if the grouping and ranking stayed the same.
+
+\noindent\textbf{Table selection.} A request that depends on a relationship outside one dataset can start with \code{discover}. The model selects tables by name. It then receives field descriptions for those tables and proposes a relational plan. For example, counting customers whose invoices have matching lines requires a test for the presence of a line and a separate choice of which identifiers to count.
+
+\subsection{The plan language and local compiler}\label{sec:compiler}
+
+The relational JSON Schema restricts the reply to a status of \code{ready}, \code{clarify} or \code{unsupported} and a fixed set of plan fields. A ready plan specifies a base relation, joins, outputs, filters before and after aggregation, ordering and a limit. It can rank within partitions and refer to earlier results in \code{stages}. Each stage uses the same relational operations. The compiler accepts a reference to an earlier output only if that stage produced the named field.
+
+\begin{exhibit}{listing}{buyers}{Counting customers on invoices with matching lines. Excerpt from the prepared two-stage plan. Empty fields and unrelated options are omitted.}
+\begin{verbatim}
+{
+  "status": "ready",
+  "stages": [{
+    "base": "dbo.invoice",
+    "joins": [{"table": "dbo.invt_log", "kind": "exists",
+      "keys": [
+        {"left": "dbo.invoice.CUS_ID", "right": "dbo.invt_log.CUS_ID"},
+        {"left": "dbo.invoice.INVS_NUM", "right": "dbo.invt_log.INVS_NUM"}
+      ]}],
+    "outputs": [{"field": "dbo.invoice.CUS_ID", "label": "Buyer",
+                 "aggregate": "none"}]
+  }],
+  "base": "step1",
+  "outputs": [{"field": "step1.Buyer", "label": "customers",
+               "aggregate": "count_distinct", "text_mode": "nonblank"}]
+}
+\end{verbatim}
+\end{exhibit}
+
+Listing~\ref{lst:buyers} makes two different decisions about identity. First, a line must match both the customer and invoice number. The \code{exists} join lets a header qualify once even if it has ten lines. Second, the outer stage excludes blank buyers and counts each distinct customer once, even if that customer has ten qualifying invoices. The \code{document\_identity} option controls how document keys are compared, including whether to trim spaces. In the demonstration, both a blank identifier and customer A have a matching line. The first stage retains both headers. The second counts just one customer. Changing the final expression to count rows would return two. The aggregate fixes the unit \(\upsilon\). A date predicate would make a further choice of event \(\varepsilon\).
+
+The compiler resolves physical identifiers against the local catalog and checks that each keyed join connects the new relation to an earlier one. It binds user values as parameters and translates intermediate stages into common table expressions within one read-only statement. The service pages results in groups of up to 100 rows. A read-only account, permission checks before execution, a 15-second statement timeout and a three-second lock wait limit access and resource use. None can tell whether the buyer meant customers or invoices.
+
+\paperfigure{sales}{deck/sales}{From a sales question to one row.}{The middle layer performs the SQL step. The illustration simplifies the join and assumes comparable units. The bars show sample totals before selection of the leader.}
+
+In \fig{sales}, the middle layer binds today's business date to the invoice day and returns A1024 with 128 units. The OMS stores a day as the elapsed days since December 28, 1800. The day number for November 11, 2026 is 82498. A well-typed integer can therefore select the wrong century. When the service recognizes both the requested period and the date field, it checks generated bounds before execution. It can realign a shifted window, including a whole year displaced by one day, and rejects remaining outlying bounds beyond a one-day margin. This check tests the value bound to the chosen field. A registration date in the right week can still answer the wrong question.
+
+\FloatBarrier
+\subsection{A bounded agent}\label{sec:agent}
+
+An agent can plan an action, use a tool, observe the result and reconsider the plan in light of the observation (\fig{loop}). For today's top seller, a useful observation would be that the plan covered the past 90 days. The next attempt should keep the ranking and change the period. OMS-RAG limits both the actions that can implement such a change and the evidence that can trigger another attempt.
+
+\paperfigure{loop}{deck/loop}{A planning loop with tools and memory.}{The illustrated second round is a scripted example. In OMS-RAG the middle layer controls database access, checks and delivery.}
+
+\noindent\textbf{Actions.} The router accepts six statuses (\tbl{actions}). A \code{ready} reply selects a reviewed dataset at this step. After \code{discover}, a second schema gives \code{ready} the narrower meaning of a completed relational plan. The model cannot submit arbitrary SQL for execution. The service retrieves cards, looks up fields and handles exports. Optional read-only probes expose at most 20 rows per call, with six calls shared across all rounds of one question. They are disabled by default.
+
+\begin{table}[!htbp]
+\centering\tabstyle
+\caption{The six actions available at the routing step.}
+\label{tab:actions}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Status & Model decision & Middle layer response\\
+\midrule
+\code{ready} & Choose a reviewed dataset. & Validate, compile and execute.\\
+\code{discover} & Select relevant tables. & Load fields and request a plan.\\
+\code{describe} & Describe a schema object. & List readable names or fields.\\
+\code{overview} & Summarize the catalog. & Count visible objects or fields.\\
+\code{clarify} & A user choice is missing. & Ask for the missing detail.\\
+\code{unsupported} & The request exceeds scope. & Decline the request.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\noindent\textbf{Inner loop.} A field missing from a reviewed dataset may still exist in a table. On an initial clarification or refusal, the router gets a second chance to inspect fields via \code{discover}. At the table step it rechecks the supplied fields. A validation error, compilation failure, database rejection or timeout can also trigger a retry with the previous plan and up to 220 characters of diagnostic text. Each step allows at most two attempts. A timeout consumes the shared timeout retry allowance.
+
+\noindent\textbf{Outer loop.} Once rows are available, the agent checks applicable periods, requested rank limits and unrequested daily grouping. For eligible sales totals it reconciles each currency separately with the dashboard. A warning can accompany an answer. A blocking issue requires a new plan or clarification. Algorithm~\ref{alg:loop} gives the stopping rule.
+
+\begin{exhibit}{algorithm}{loop}{Result checks and replanning for one question \(q\). \(\mathit{Answer}\) includes the inner loop.}
+\begin{tabularx}{\linewidth}{@{}rY@{}}
+1 & \(a\gets\mathit{Answer}(q)\), \(r\gets a\), \(V\gets\varnothing\), \(s\gets\mathrm{skipped}\)\\
+2 & \textbf{if} mode is \code{off} \textbf{return} \(a\)\\
+3 & \textbf{for} round \(j=1,2,3\) \textbf{do}\\
+4 & \quad \textbf{if} \(a\) timed out \textbf{return} the timeout with checks skipped\\
+5 & \quad \textbf{if} \(a\) has no answer or \((a.\mathrm{intent},a.\mathrm{plan})\in V\) \textbf{break}\\
+6 & \quad Add \((a.\mathrm{intent},a.\mathrm{plan})\) to \(V\) and set \(r\gets a\)\\
+7 & \quad \(B\gets\) blocking issues from checks and reconciliation on \(r\)\\
+8 & \quad \(v\gets\mathit{Review}(q,r)\) if mode is \code{full} and \(B=\varnothing\), otherwise skip review\\
+9 & \quad \textbf{if} \(B\ne\varnothing\) \textbf{then} \(s\gets\mathrm{blocked}\), reason \(\gets\) messages in \(B\)\\
+10 & \quad \textbf{else if} \(v\) requests revision \textbf{then} \(s\gets\mathrm{doubtful}\), reason \(\gets v.\mathrm{reason}\)\\
+11 & \quad \textbf{else return} \(r\) with its pass, warning or unreviewed status\\
+12 & \quad \textbf{if} \(j=3\) or an explicit plan was supplied \textbf{break}\\
+13 & \quad \(a\gets\mathit{Answer}(q,r.\mathrm{plan},\mathrm{first\ 500\ characters\ of\ reason})\)\\
+14 & \textbf{if} \(s=\mathrm{blocked}\) \textbf{return} clarification without rows, SQL or parameters\\
+15 & \textbf{return} \(r\) with status \(s\) and any outstanding review concern\\
+\end{tabularx}
+\end{exhibit}
+
+The default \code{checks} mode uses deterministic feedback. In \code{full} mode a reviewer can inspect up to five sample rows after the checks find no block. A verdict of \code{revise} can trigger another round and leaves an unresolved answer marked doubtful. A verdict of \code{unsure} marks the answer unreviewed. In either mode the agent stops when an intent and plan recur, even if an intervening round proposed something different. The \code{off} mode bypasses the outer loop.
+
+Self-correction without external evidence can be unreliable \citep{huang2024}. OMS-RAG retains the link between observations and actions in ReAct \citep{yao2023react}. The local controller specifies the available actions and decides which observations justify another attempt. For example, a request for the top five products and a dataset plan with a limit of ten give the controller two numbers to compare. The planner can revise that limit without changing the measure. A repeated plan supplies no new evidence. A check that never compares the requested event with the chosen column will miss that error in every round.
+
+\noindent\textbf{Context and delivery.} For “What about yesterday?” a rule can replace the date in the preceding question. When rules cannot resolve the reference, a model rewrites the turn as a standalone question without receiving result rows for that rewrite. Separating the file request before planning lets the same checks govern the displayed answer and the subsequent export.

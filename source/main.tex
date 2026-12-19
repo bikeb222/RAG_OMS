@@ -14,10 +14,10 @@
 \definecolor{accent}{gray}{0}
 \definecolor{slate}{gray}{0.22}
 \hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
-  pdftitle={Evaluating retrieval-augmented query planning in an order management system},
+  pdftitle={Retrieval-augmented text-to-SQL with a bounded planning agent for an order management database},
   pdfauthor={Guowei Zhao},
   pdfsubject={Business definitions and semantic evaluation of natural language database queries},
-  pdfkeywords={retrieval-augmented generation, text-to-SQL, order management, semantic evaluation}}
+  pdfkeywords={text-to-SQL, retrieval-augmented generation, LLM agent, query planning, hybrid retrieval, order management}}
 \urlstyle{same}
 % The portable source archive collects the same vector originals under figures/.
 \IfFileExists{figures/deck/middle.pdf}
@@ -45,7 +45,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{slate}\textsc{OMS-RAG}}
-\fancyhead[R]{\small\color{slate}\itshape Retrieval-augmented query planning for order management}
+\fancyhead[R]{\small\color{slate}\itshape Retrieval-augmented text-to-SQL with a bounded planning agent}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{.3pt}
 \titleformat{\section}{\color{ink}\fontsize{14}{17}\selectfont\bfseries}{\thesection}{.65em}{}
@@ -67,29 +67,45 @@
 \newcommand{\tbl}[1]{Table~\ref{tab:#1}}
 \newcommand{\code}[1]{{\small\texttt{#1}}}
 \newcommand{\tabstyle}{\small\doublespacing\setlength{\tabcolsep}{5pt}}
+% Use the existing caption typography and booktabs rules for both new exhibits.
+\newcounter{listing}
+\newcounter{algorithm}
+\newcommand{\listingname}{Listing}
+\newcommand{\algorithmname}{Algorithm}
+\newcommand{\listingprefix}{lst}
+\newcommand{\algorithmprefix}{alg}
+\newenvironment{exhibit}[3]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+  \refstepcounter{#1}\label{\csname #1prefix\endcsname:#2}%
+  {\small\doublespacing\noindent\textbf{\csname #1name\endcsname~\csname the#1\endcsname.} #3\par}%
+  \vspace{6pt}\hrule height\heavyrulewidth\vspace{3pt}
+  \singlespacing\small\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \renewcommand{\arraystretch}{1.16}%
+}{\par\vspace{3pt}\hrule height\heavyrulewidth\end{minipage}\par\medskip}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\renewcommand{\bibfont}{\normalsize\raggedright}
+\renewcommand{\bibfont}{\normalsize\raggedright\interlinepenalty=10000}
 \setlength{\bibsep}{7pt}
 \newcommand{\paperbyline}{\textbf{Author} Guowei Zhao\qquad\textbf{Professor} Erik K. Grimmelmann}
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
  {\fontsize{20}{24}\selectfont\bfseries\color{ink}
- Evaluating retrieval-augmented query planning\\[2pt]in an order management system\par}
+ Retrieval-augmented text-to-SQL with a bounded\\[2pt]planning agent for an order management database\par}
  \vspace{5pt}\paperbyline\par
 \end{center}
 \begin{list}{}{\setlength{\leftmargin}{4mm}\setlength{\rightmargin}{4mm}}
 \item[]\small
 \noindent\textbf{Abstract.}\enspace
-A query can match a reference total while applying the wrong business definition. We tested retrieval, planning and verification in a bilingual order management system. Reciprocal rank fusion placed the intended definition among the first five candidates for all 40 Chinese questions but ranked it first only 22 times. For 50 separate requests supported by fixed rules, expanding the list from one to five raised correct answers from 44 to 50. When a language model planned 38 development queries, excluding a prespecified card changed the ordinary match rate by \(-7.9\) percentage points (95\% confidence interval \(-17.1\) to 0.0). With one archived run per configuration, strict passes increased only on paraphrases of development tasks. Checks on synthetic records flagged 12 of 96 ordinary matches in the revised run. In separate replays, a missing invoice number masked a date error and a blank barcode alias exposed a grouping error.\par
-\medskip\noindent\textbf{Keywords.}\enspace Hybrid retrieval, text-to-SQL, order management, semantic evaluation
+A large enterprise schema can make fields hard to find and still leave open which warehouses count toward available stock. OMS-RAG retrieves application definitions, compiles a language model’s structured plans into read-only SQL locally and uses a bounded agent to check results. Reciprocal rank fusion favors definitions found by both retrievers, fixed rules require a matching card identifier, and separate retry limits govern planning errors and failed result checks. Fusion placed the intended definition in the top five for all 40 Chinese questions and first for 22, while synthetic records flagged 12 of 96 ordinary matches in a separate sealed evaluation. A valid date range can still refer to the wrong event, motivating explicit checks of event fields and counting units against the retrieved definition.\par
+\medskip\noindent\textbf{Keywords.}\enspace Text-to-SQL, retrieval-augmented generation, LLM agent, query planning, hybrid retrieval, order management
 \end{list}
 \input{introduction}
-\input{methods}
+\input{principles}
+\input{system}
 \input{evaluation}
-\input{results}
 \input{discussion}
 \FloatBarrier
+\clearpage
 \phantomsection
 \markboth{References}{References}
 \addcontentsline{toc}{section}{References}

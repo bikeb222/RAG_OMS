@@ -5,7 +5,7 @@
 % Keep counters and cross-references in the prose. Each table has one label.
 \long\def\countTable#1\label#2#3\endCountTable{\refstepcounter{table}\label{#2}}
 \newcommand{\countTextPages}{%
-  \fancyhead[R]{\small\color{slate}\itshape Text-only page count (figures, tables and reference list omitted)}%
+  \fancyhead[R]{\small\color{slate}\itshape Manuscript with listings and algorithm, without figures, tables or references}%
   \fancypagestyle{plain}[fancy]{}%
   \RenewDocumentCommand{\paperfigure}{o m m m m}{%
     \refstepcounter{figure}\label{fig:##2}}%

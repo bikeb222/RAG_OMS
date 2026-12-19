@@ -1,12 +1,12 @@
 # OMS-RAG
 
-**Evaluating retrieval-augmented query planning in an order management system**
+**Retrieval-augmented text-to-SQL with a bounded planning agent for an order management database**
 
 Guowei Zhao · December 2026
 
-An inventory query for one product can return 12, 16 or 25 available units. Each answer uses the same calculation, but the warehouse scope changes. This study asks how a bilingual order management system retrieves the right business definition, when the planner uses it and how to check an answer that agrees with a reference total.
+The same product has 12 available units in one warehouse, 16 on the product page and 25 across the company. OMS-RAG retrieves the business definition behind each total, compiles a structured plan into read-only SQL and uses a bounded agent to check the result. The paper traces these decisions and shows how an apparently correct total can hide a date error.
 
-[Evaluation results](results/README.md) · [Application code](oms_rag/) · [Illustrated paper](paper/OMS-RAG-Paper.pdf) · [Latest three-part edition](paper/15-page-edition/) · [Presentations](presentation/)
+[Read the illustrated paper](paper/OMS-RAG-Paper.pdf) · [Three-part edition](paper/three-part/) · [LaTeX source](source/) · [Evaluation results](results/README.md) · [Application code](oms_rag/) · [Presentations](presentation/)
 
 ## Run the synthetic demo
 
@@ -67,10 +67,11 @@ For Windows supervisor tests, install [the Windows requirements](requirements-wi
 
 | File | Contents |
 | --- | --- |
-| Latest three-part edition | [Main text, 15 pages](paper/15-page-edition/01-OMS-RAG-Main-Text-15p.pdf) · [Figures and tables, 9 pages](paper/15-page-edition/02-OMS-RAG-Figures-and-Tables.pdf) · [References, 3 pages](paper/15-page-edition/03-OMS-RAG-References.pdf) |
-| [Illustrated paper](paper/OMS-RAG-Paper.pdf) | The complete 20-page paper with 10 figures, six tables and 18 references |
-| [Manuscript](paper/OMS-RAG-Manuscript.pdf) and [figures](paper/OMS-RAG-Figures.pdf) | The illustrated edition with tables and references in a 15-page manuscript, plus a 10-page companion with each figure and its caption |
+| [Illustrated paper](paper/OMS-RAG-Paper.pdf) | 24 pages, including 10 figures, 7 tables, 2 listings, 1 algorithm, 4 equations and 22 references |
+| [Three-part edition](paper/three-part/) | [Main text, 17 pages](paper/three-part/OMS-RAG-01-Main-Text.pdf) · [References, 3 pages](paper/three-part/OMS-RAG-02-References.pdf) · [Figures with captions, 10 pages](paper/three-part/OMS-RAG-03-Figures.pdf) |
+| [Manuscript with references](paper/OMS-RAG-Manuscript.pdf) | 20 pages with tables, listings and algorithm. Pair with the [figure volume](paper/OMS-RAG-Figures.pdf). |
 | [LaTeX source](source/) | Manuscript, bibliography, vector graphics, public data and verification scripts |
+| [Earlier 15-page edition](paper/15-page-edition/) | Archived text, figures and tables, and references from the previous edition |
 | [Animated presentation](presentation/OMS-RAG.html) | Nine interactive slides with 59 animation steps and a five-question offline demo |
 | [PowerPoint](presentation/OMS-RAG.pptx) | Fifteen slides with speaker notes. Separate slides show the retry, export and follow-up paths. |
 
@@ -82,7 +83,8 @@ Click or press **Right Arrow** to advance, **Left Arrow** to go back and **1–9
 
 * **Retrieval.** On 40 Chinese questions, reciprocal rank fusion placed the target definition first 22 times and in the first five all 40 times. [Ranking summaries](source/data/retrieval_extras.csv)
 * **Planning.** On 50 different requests supported by fixed rules, expanding the candidate list from one to five increased correct answers from 44 to 50. On 38 development questions handled by the model, excluding a prespecified card changed the ordinary match rate by −7.9 percentage points. The 95% interval from −17.1 to 0.0 includes zero. [Rule results](source/data/rule_prefixes.csv) · [Paired estimates](source/data/ablation_summary.csv)
-* **Verification.** Strict passes stayed at 40 of 54 held-out originals and rose from 37 to 44 of 60 sealed paraphrases across two archived configurations. The revised runs produced 96 ordinary matches in total. Additional checks flagged 12 of them for review. The records do not establish the cause of those flags. [Archived scores](source/data/scores.csv) · [Flag histories](source/data/flag_audit.csv)
+* **Agent checks.** On 30 frozen questions, independent graders accepted 17 answers with checks off and 18 with deterministic checks. The latter required no second outer round. Full review also yielded 18 correct answers, while model calls rose from 77 to 156. [Browser results](source/data/web.csv)
+* **End-to-end evaluation.** In one run on 114 sealed questions, 96 answers matched the ordinary criteria and 84 passed the strict criteria. Synthetic checks flagged 12 of the 96 matches. The archive does not establish the cause of each flag. [Archived scores](source/data/scores.csv) · [Flag histories](source/data/flag_audit.csv)
 
 The presentation uses a November 29 catalog snapshot. Figure 4 in the paper uses November 25. These snapshots differ by six readable columns. The sales walkthrough uses sample quantities. The scripted retry illustrates the system design. Neither example contributes to the reported scores.
 
@@ -95,13 +97,12 @@ The script `verify_counts.py` checks the exported rankings, rule observations, a
 From `source/`, run the following commands with Tectonic. The first run may need to download TeX packages.
 
 ```sh
-tectonic main-text-15p.tex
 tectonic main.tex
 tectonic manuscript.tex
 tectonic figures-only.tex
 ```
 
-XeLaTeX with BibTeX also works. See the [build instructions](source/README.md#build-and-edit) for the compilation sequence.
+XeLaTeX with BibTeX also works. See the [build instructions](source/README.md#building-the-paper) for the compilation sequence.
 
 ## Scope and credits
 
